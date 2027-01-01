@@ -337,18 +337,19 @@ const CHAPTERS=[
  {min:8,max:10,name:"Глава 4 • Королевский Гран-при",desc:"Элита автоспорта: болиды, гиперкары и битва за титул Короля Трека."}
 ];
 
+/* Радиусы скорректированы (-6.5%) для комфортного прохождения без мёртвых арок */
 const LEVELS=[
- {name:"Кик-скутер",emoji:"🛴",radius:19.2,color:"#4de1ff",dark:"#0a75a1",points:0,lore:"Твой первый транспорт во дворе. Маленький, юркий, с него начинается легенда."},
- {name:"Электробайк",emoji:"🛵",radius:23.8,color:"#65e8b7",dark:"#148260",points:3,lore:"Бесшумный городской скутер курьеров. Уже быстрее ветра в переулках."},
- {name:"Классика Турбо",emoji:"🚗",radius:28.5,color:"#ffca68",dark:"#b8681f",points:8,lore:"Дедушкин седан с прикрученной турбиной из гаража. Ревет громко, едет бодро."},
- {name:"Уличный Хэтч",emoji:"🚙",radius:33.2,color:"#a58aff",dark:"#5c3bb5",points:20,lore:"Король ночных парковок с неоновой подсветкой дна и мощным сабвуфером."},
- {name:"Ночное Такси",emoji:"🚕",radius:38.8,color:"#ffe36b",dark:"#b38514",points:50,lore:"Знает каждый срез в мегаполисе и проскакивает любой светофор на жёлтый."},
- {name:"Перехватчик",emoji:"🚓",radius:44.4,color:"#71a9ff",dark:"#2a53a8",points:120,lore:"Мощный движок V8 и проблесковые огни, перед которыми расступается весь трафик."},
- {name:"Монстр-Пикап",emoji:"🛻",radius:50.2,color:"#ff965e",dark:"#ad4321",points:280,lore:"Лифтованная подвеска и огромные колёса — проедет там, где кончается асфальт."},
- {name:"Дрифт-Корч",emoji:"🏎️",radius:56.8,color:"#ff596c",dark:"#9e1a3d",points:640,lore:"Минимум лишнего веса, максимум угла. Живёт в облаке дыма от покрышек."},
- {name:"Болид Формулы",emoji:"🏁",radius:63.5,color:"#d4e2f4",dark:"#5f7394",points:1500,lore:"Чистая аэродинамика и карбон. Проходит шпильки с перегрузкой в 4G."},
- {name:"Гиперкар Апекс",emoji:"🚀",radius:71.2,color:"#ffd35d",dark:"#ad730e",points:3400,lore:"Штучный шедевр инженерии. Разгон до сотни быстрее, чем ты моргнёшь."},
- {name:"Король Трека",emoji:"👑",radius:79.0,color:"#64f3ff",dark:"#1176a6",points:8000,lore:"Абсолютная вершина автоспорта. Две такие легенды вызывают Мега-Финиш!"}
+ {name:"Кик-скутер",emoji:"🛴",radius:18.0,color:"#4de1ff",dark:"#0a75a1",points:0,lore:"Твой первый транспорт во дворе. Маленький, юркий, с него начинается легенда."},
+ {name:"Электробайк",emoji:"🛵",radius:22.2,color:"#65e8b7",dark:"#148260",points:3,lore:"Бесшумный городской скутер курьеров. Уже быстрее ветра в переулках."},
+ {name:"Классика Турбо",emoji:"🚗",radius:26.6,color:"#ffca68",dark:"#b8681f",points:8,lore:"Дедушкин седан с прикрученной турбиной из гаража. Ревет громко, едет бодро."},
+ {name:"Уличный Хэтч",emoji:"🚙",radius:31.0,color:"#a58aff",dark:"#5c3bb5",points:20,lore:"Король ночных парковок с неоновой подсветкой дна и мощным сабвуфером."},
+ {name:"Ночное Такси",emoji:"🚕",radius:36.2,color:"#ffe36b",dark:"#b38514",points:50,lore:"Знает каждый срез в мегаполисе и проскакивает любой светофор на жёлтый."},
+ {name:"Перехватчик",emoji:"🚓",radius:41.5,color:"#71a9ff",dark:"#2a53a8",points:120,lore:"Мощный движок V8 и проблесковые огни, перед которыми расступается весь трафик."},
+ {name:"Монстр-Пикап",emoji:"🛻",radius:46.9,color:"#ff965e",dark:"#ad4321",points:280,lore:"Лифтованная подвеска и огромные колёса — проедет там, где кончается асфальт."},
+ {name:"Дрифт-Корч",emoji:"🏎️",radius:53.1,color:"#ff596c",dark:"#9e1a3d",points:640,lore:"Минимум лишнего веса, максимум угла. Живёт в облаке дыма от покрышек."},
+ {name:"Болид Формулы",emoji:"🏁",radius:59.3,color:"#d4e2f4",dark:"#5f7394",points:1500,lore:"Чистая аэродинамика и карбон. Проходит шпильки с перегрузкой в 4G."},
+ {name:"Гиперкар Апекс",emoji:"🚀",radius:66.5,color:"#ffd35d",dark:"#ad730e",points:3400,lore:"Штучный шедевр инженерии. Разгон до сотни быстрее, чем ты моргнёшь."},
+ {name:"Король Трека",emoji:"👑",radius:73.8,color:"#64f3ff",dark:"#1176a6",points:8000,lore:"Абсолютная вершина автоспорта. Две такие легенды вызывают Мега-Финиш!"}
 ];
 
 const REWARDS={3:25,4:50,5:100,6:200,7:400,8:800,9:1500,10:5000};
@@ -599,7 +600,7 @@ let combo=0,comboTime=0,comboBest=0;
 let selectedBooster=null,bonusType=null;
 let scoreReward=0;
 let partyElapsed=0;
-let lastFrameTime=0,lastPhysicsTime=0,acc=0,previewAge=0;
+let lastFrameTime=0,lastPhysicsTime=0,previewAge=0;
 let shakeTime=0,shakePower=0;
 let dropCount=0,storyTimer=null;
 let selectedCarInfo=0;
@@ -611,7 +612,6 @@ const particlesMax=130;
 function resetFrameClock(){
  lastFrameTime=0;
  lastPhysicsTime=0;
- acc=0;
 }
 
 /* ---------- МИССИИ ---------- */
@@ -866,8 +866,8 @@ function createSprite(level){
  g.fillStyle="#fff";
  g.fillText(l.emoji,cx,cy+1);
 
- if(r>=22){
-  const badgeR=Math.max(5.5,r*.2);
+ if(r>=20){
+  const badgeR=Math.max(5.2,r*.2);
   g.fillStyle="#0d1522dd";
   g.beginPath();
   g.arc(cx,cy+r*.67,badgeR,0,Math.PI*2);
@@ -1141,7 +1141,7 @@ function drop(){
  const x=clamp(pointerX,cup.left+r+3,cup.right-r-3);
  const y=Math.max(getAimY(currentLevel),cup.top+r+4);
 
- const o=obj(currentLevel,x,y,{vy:35,av:(Math.random()-.5)*1.4});
+ const o=obj(currentLevel,x,y,{vy:35,av:(Math.random()-.5)*1.2});
  objects.push(o);
  currentDrop=o;
 
@@ -1324,8 +1324,8 @@ function merge(a,b){
  persistAll();
  updateUI();
 
- const n=obj(level,x,y,{vx:(a.vx+b.vx)*.1,vy:-48,scale:.55});
- n.lock=.18;
+ const n=obj(level,x,y,{vx:(a.vx+b.vx)*.15,vy:-42,scale:.58});
+ n.lock=.16;
  objects.push(n);
  maxLevel=Math.max(maxLevel,level);
 
@@ -1351,67 +1351,109 @@ function remove(o){
  updateUI();
 }
 
-function resolveWalls(o,applyFloorFriction){
+function resolveWalls(o,subDt){
  if(o.x-o.r<cup.left){
   o.x=cup.left+o.r;
-  if(o.vx<0)o.vx*=-.22;
+  if(o.vx<0)o.vx=Math.abs(o.vx)>75?-o.vx*.15:0;
   o.touched=true;
  }
  if(o.x+o.r>cup.right){
   o.x=cup.right-o.r;
-  if(o.vx>0)o.vx*=-.22;
+  if(o.vx>0)o.vx=Math.abs(o.vx)>75?-o.vx*.15:0;
   o.touched=true;
  }
  if(o.y+o.r>cup.bottom){
   o.y=cup.bottom-o.r;
   markContact(o);
-  if(o.vy>0)o.vy=Math.abs(o.vy)<65?0:-o.vy*.16;
-  if(applyFloorFriction)o.vx*=.88;
+  if(o.vy>0)o.vy=Math.abs(o.vy)>75?-o.vy*.12:0;
+  /* Мягкое сопротивление качению по дну без прилипания */
+  o.vx*=Math.pow(.45,subDt);
+  o.av+=((o.vx/o.r)-o.av)*Math.min(1,subDt*16);
  }
 }
 
 function collide(a,b){
- const dx=b.x-a.x,dy=b.y-a.y;
+ let dx=b.x-a.x,dy=b.y-a.y;
  const min=a.r+b.r;
  const d2=dx*dx+dy*dy;
  if(d2>=min*min)return;
 
  markContact(a,b);
- const d=Math.sqrt(d2)||.001;
+
+ /* Лёгкий сдвиг при идеально симметричном вертикальном падении, чтобы шар не балансировал */
+ if(Math.abs(dx)<.01)dx=(a.x<(cup.left+cup.right)*.5?.02:-.02);
+
+ const d=Math.sqrt(d2)||.0001;
  const nx=dx/d,ny=dy/d;
  const over=min-d;
 
- const ma=a.r*a.r,mb=b.r*b.r,tot=ma+mb;
- a.x-=nx*over*.82*mb/tot;a.y-=ny*over*.82*mb/tot;
- b.x+=nx*over*.82*ma/tot;b.y+=ny*over*.82*ma/tot;
+ const invMa=1/(a.r*a.r);
+ const invMb=1/(b.r*b.r);
+ const invMassSum=invMa+invMb;
+
+ /* Выталкивание пропорционально обратной массе с допуском slop от дрожания */
+ const slop=.08;
+ if(over>slop){
+  const corr=(over-slop)*.9/invMassSum;
+  a.x-=nx*corr*invMa;
+  a.y-=ny*corr*invMa;
+  b.x+=nx*corr*invMb;
+  b.y+=ny*corr*invMb;
+ }
 
  const rvx=b.vx-a.vx,rvy=b.vy-a.vy;
  const vn=rvx*nx+rvy*ny;
  if(vn<0){
-  const impulse=-.42*vn/(1/ma+1/mb);
-  a.vx-=impulse*nx/ma;a.vy-=impulse*ny/ma;
-  b.vx+=impulse*nx/mb;b.vy+=impulse*ny/mb;
+  const restitution=vn<-85?.14:0;
+  const j=-(1+restitution)*vn/invMassSum;
+
+  a.vx-=j*nx*invMa;
+  a.vy-=j*ny*invMa;
+  b.vx+=j*nx*invMb;
+  b.vy+=j*ny*invMb;
+
+  /* Низкое тангенциальное трение (0.06) + естественное вращение при скатывании */
+  const tx=-ny,ty=nx;
+  const vt=rvx*tx+rvy*ty;
+  const mu=.06;
+  let jt=-vt/invMassSum;
+  const maxF=j*mu;
+  if(jt>maxF)jt=maxF;
+  else if(jt<-maxF)jt=-maxF;
+
+  a.vx-=jt*tx*invMa;
+  a.vy-=jt*ty*invMa;
+  b.vx+=jt*tx*invMb;
+  b.vy+=jt*ty*invMb;
+
+  a.av-=(jt*invMa/a.r)*.85;
+  b.av-=(jt*invMb/b.r)*.85;
  }
 }
 
 function physics(dt){
- for(const o of objects){
-  if(!o.alive)continue;
-  o.age+=dt;
-  o.lock=Math.max(0,o.lock-dt);
-  o.vy+=1650*dt;
-  o.vx=clamp(o.vx,-1500,1500);
-  o.vy=clamp(o.vy,-1500,1500);
-  o.x+=o.vx*dt;
-  o.y+=o.vy*dt;
-  o.rot+=o.av*dt;
-  o.av*=Math.pow(.995,dt*120);
-  o.vx*=Math.pow(.985,dt*60);
-  o.scale+=(1-o.scale)*(1-Math.exp(-12*dt));
-  resolveWalls(o,true);
- }
+ const substeps=8;
+ const subDt=dt/substeps;
 
- for(let k=0;k<3;k++){
+ for(let s=0;s<substeps;s++){
+  for(const o of objects){
+   if(!o.alive)continue;
+   o.age+=subDt;
+   o.lock=Math.max(0,o.lock-subDt);
+
+   o.vy+=1650*subDt;
+   o.vx=clamp(o.vx,-1500,1500);
+   o.vy=clamp(o.vy,-1500,1500);
+
+   o.x+=o.vx*subDt;
+   o.y+=o.vy*subDt;
+   o.rot+=o.av*subDt;
+
+   o.vx*=Math.pow(.985,subDt*60);
+   o.av*=Math.pow(.92,subDt*60);
+   o.scale+=(1-o.scale)*(1-Math.exp(-12*subDt));
+  }
+
   for(let i=0;i<objects.length;i++){
    const a=objects[i];
    if(!a.alive)continue;
@@ -1425,7 +1467,27 @@ function physics(dt){
     }
    }
   }
-  for(const o of objects)if(o.alive)resolveWalls(o,false);
+
+  for(const o of objects){
+   if(o.alive)resolveWalls(o,subDt);
+  }
+ }
+
+ /* Порог засыпания: гасим остаточные микро-колебания лежащих машин */
+ for(const o of objects){
+  if(!o.alive)continue;
+  const speed=Math.hypot(o.vx,o.vy);
+  if(o.touched&&speed<10&&Math.abs(o.av)<.12){
+   const damp=Math.exp(-18*dt);
+   o.vx*=damp;
+   o.vy*=damp;
+   o.av*=damp;
+   if(Math.hypot(o.vx,o.vy)<.12&&Math.abs(o.av)<.12){
+    o.vx=0;
+    o.vy=0;
+    o.av=0;
+   }
+  }
  }
 
  objects=objects.filter(o=>o.alive);
@@ -2247,18 +2309,8 @@ function frame(now){
  lastPhysicsTime=now;
  const deltaTime=Math.min(Math.max(rawDt,0),.05);
 
- if(!paused){
-  acc+=deltaTime;
-  const fixedStep=1/120;
-  let subSteps=0;
-  while(acc>=fixedStep&&subSteps<8){
-   update(fixedStep);
-   acc-=fixedStep;
-   subSteps++;
-  }
-  if(subSteps>=8)acc=0;
- }else{
-  acc=0;
+ if(!paused&&deltaTime>0){
+  update(deltaTime);
  }
 
  render();
