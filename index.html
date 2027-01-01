@@ -887,7 +887,6 @@ let sprites=[];
 
 function resizeCanvas(){
  const rect=area.getBoundingClientRect();
- /* Игнорируем нулевые размеры при сворачивании/переходе окна */
  if(rect.width<80||rect.height<120)return;
 
  const hadCup=cup.right>cup.left&&cup.bottom>cup.top;
@@ -1817,7 +1816,6 @@ function renderGarageTab(tab){
  }
 
  if(tab==="upgrades"){
-  /* Переключатель частоты кадров FPS */
   const fpsPanel=document.createElement("div");
   fpsPanel.className="fps-panel";
   const activeFpsOpt=FPS_OPTIONS.find(o=>o.value===targetFps)||FPS_OPTIONS[2];
@@ -2186,7 +2184,6 @@ function renderEffects(){
 }
 
 function render(){
- /* Полная очистка физических пикселей canvas без артефактов и шлейфов */
  ctx.save();
  ctx.setTransform(1,0,0,1,0,0);
  ctx.clearRect(0,0,canvas.width,canvas.height);
@@ -2239,10 +2236,10 @@ function frame(now){
   lastPhysicsTime=now;
  }
 
- /* Ограничитель FPS для 30 / 60 / 120; режим 0 (Макс) не ограничивается */
+ /* Ограничитель FPS с допуском -2 мс (режим 0 = Макс без ограничений) */
  if(targetFps>0){
-  const interval=1000/targetFps;
-  if(now-lastFrameTime<interval-.5)return;
+  const interval=1000/targetFps-2;
+  if(now-lastFrameTime<interval)return;
  }
  lastFrameTime=now;
 
