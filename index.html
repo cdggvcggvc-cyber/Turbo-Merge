@@ -198,6 +198,13 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .claim{padding:6px 9px;border-radius:7px;background:#ffc85b;color:#241708;font-size:8px;font-weight:900}
 .claim:disabled{background:#39495b;color:#aab9cc;opacity:1}
 
+.fps-panel{background:#111b28;border:1px solid #34465b;border-radius:10px;padding:8px 9px;text-align:left;margin-bottom:8px}
+.fps-head{display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:900;margin-bottom:6px}
+.fps-head span:last-child{color:#42e8ff;font-size:9px}
+.fps-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.fps-btn{padding:7px 3px;border-radius:8px;background:#192638;border:1px solid #34465b;font-size:9px;font-weight:900;color:#c7d5e6;white-space:nowrap}
+.fps-btn.active{background:#17404b;border-color:var(--cyan);color:#7beeff;box-shadow:0 0 8px rgba(66,232,255,.22)}
+
 .daily-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:8px 0 10px}
 .daily-day{background:#111b28;border:1px solid #304158;border-radius:10px;padding:7px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:8px}
 .daily-day.day7{grid-column:span 2}
@@ -376,11 +383,18 @@ const DAILY_REWARDS=[
  {day:7,label:"+450 🪙 + 🔧",coins:450,booster:"tune"}
 ];
 
+const FPS_OPTIONS=[
+ {value:30,label:"30 FPS"},
+ {value:60,label:"60 FPS"},
+ {value:120,label:"120 FPS"},
+ {value:0,label:"Макс (240+)"}
+];
+
 const STORAGE={
  best:"tm_best_v4",coins:"tm_coins_v4",unlocked:"tm_unlocked_v4",
  hyper:"tm_hyper_v4",charges:"tm_charges_v4",themes:"tm_themes_v4",
  theme:"tm_theme_v4",missions:"tm_missions_v4",upgrades:"tm_upgrades_v4",
- daily:"tm_daily_v4",stats:"tm_stats_v4",sound:"tm_sound_v4"
+ daily:"tm_daily_v4",stats:"tm_stats_v4",sound:"tm_sound_v4",fps:"tm_fps_v4"
 };
 
 function migrateV3(){
@@ -420,7 +434,7 @@ function save(key,value){
  try{localStorage.setItem(key,JSON.stringify(value))}catch(_){}
 }
 
-/* ---------- АДАПТЕР ПЛАТФОРМ (Яндекс Игры / RuStore / PWA) ---------- */
+/* ---------- ЕДИНЫЕ ФУНКЦИИ РЕКЛАМЫ И SDK ---------- */
 const PlatformSDK=(()=>{
  let ysdk=null;
  let player=null;
@@ -477,7 +491,7 @@ const PlatformSDK=(()=>{
    paused=wasPaused;
    if(soundEnabled&&audio&&audio.state==="suspended")audio.resume().catch(()=>{});
    if(!paused)gameplayStart();
-   lastTime=0;
+   resetFrameClock();
    if(rewarded&&typeof onReward==="function")onReward();
    if(typeof onClose==="function")onClose(rewarded);
   };
@@ -502,6 +516,7 @@ const PlatformSDK=(()=>{
   lastInterstitialAt=now;
   if(ysdk?.adv?.showFullscreenAdv){
    return new Promise(resolve=>{
+    adActive=true;
     const wasPaused=paused;
     paused=true;
     gameplayStop();
@@ -509,13 +524,19 @@ const PlatformSDK=(()=>{
     ysdk.adv.showFullscreenAdv({
      callbacks:{
       onClose:()=>{
+       adActive=false;
        paused=wasPaused;
        if(soundEnabled&&audio&&audio.state==="suspended")audio.resume().catch(()=>{});
        if(!paused)gameplayStart();
-       lastTime=0;
+       resetFrameClock();
        resolve();
       },
-      onError:()=>{paused=wasPaused;lastTime=0;resolve();}
+      onError:()=>{
+       adActive=false;
+       paused=wasPaused;
+       resetFrameClock();
+       resolve();
+      }
      }
     });
    });
@@ -525,6 +546,14 @@ const PlatformSDK=(()=>{
 
  return {init,syncCloud,gameplayStart,gameplayStop,showRewarded,showInterstitial};
 })();
+
+function showRewardedAd(onReward,onDone){
+ PlatformSDK.showRewarded(onReward,onDone);
+}
+
+function showInterstitialAd(){
+ return PlatformSDK.showInterstitial(partyElapsed);
+}
 
 /* ---------- СОСТОЯНИЕ ИГРЫ ---------- */
 let width=0,height=0,dpr=1;
@@ -555,17 +584,22 @@ if(!Array.isArray(stats.carMerges)||stats.carMerges.length<11)stats.carMerges=Ar
 const today=new Date().toISOString().slice(0,10);
 let dailyState=Object.assign({streak:0,lastClaim:""},read(STORAGE.daily,{}));
 
+let targetFps=Number(read(STORAGE.fps,120));
+if(![0,30,60,120].includes(targetFps))targetFps=120;
+
 let currentLevel=0,nextLevel=0,maxLevel=0;
 let pointerX=0,craneX=0,canDrop=true,currentDrop=null;
 let contactTimer=-1;
-let gameEnded=false,paused=false,secondChanceUsed=false;
+let gameEnded=false,paused=false;
+let secondChanceUsed=false,secondChancePending=false;
+let rewardDoubled=false,doubleCoinsPending=false;
 let overflowTimer=0,graceTimer=0;
 
 let combo=0,comboTime=0,comboBest=0;
 let selectedBooster=null,bonusType=null;
-let scoreReward=0,rewardDoubled=false;
-let partyElapsed=0,partyStart=performance.now();
-let lastTime=0,acc=0,previewAge=0;
+let scoreReward=0;
+let partyElapsed=0;
+let lastFrameTime=0,lastPhysicsTime=0,acc=0,previewAge=0;
 let shakeTime=0,shakePower=0;
 let dropCount=0,storyTimer=null;
 let selectedCarInfo=0;
@@ -573,6 +607,12 @@ let selectedCarInfo=0;
 let soundEnabled=read(STORAGE.sound,true)!==false;
 let audio=null,audioOut=null;
 const particlesMax=130;
+
+function resetFrameClock(){
+ lastFrameTime=0;
+ lastPhysicsTime=0;
+ acc=0;
+}
 
 /* ---------- МИССИИ ---------- */
 const MISSION_STAGES={
@@ -629,6 +669,7 @@ function persistAll(){
  save(STORAGE.upgrades,upgrades);
  save(STORAGE.daily,dailyState);
  save(STORAGE.stats,stats);
+ save(STORAGE.fps,targetFps);
  PlatformSDK.syncCloud();
 }
 
@@ -778,6 +819,7 @@ function createSprite(level){
  const c=document.createElement("canvas");
  c.width=s;c.height=s;
  const g=c.getContext("2d");
+ g.setTransform(1,0,0,1,0,0);
  g.scale(dpr,dpr);
  const cx=size/2,cy=size/2;
 
@@ -843,15 +885,23 @@ function createSprite(level){
 
 let sprites=[];
 
-function resize(){
+function resizeCanvas(){
  const rect=area.getBoundingClientRect();
+ /* Игнорируем нулевые размеры при сворачивании/переходе окна */
+ if(rect.width<80||rect.height<120)return;
+
+ const hadCup=cup.right>cup.left&&cup.bottom>cup.top;
+ const prevCup={left:cup.left,right:cup.right,top:cup.top,bottom:cup.bottom};
+
  width=rect.width;
  height=rect.height;
  dpr=Math.min(devicePixelRatio||1,2);
 
  canvas.width=Math.round(width*dpr);
  canvas.height=Math.round(height*dpr);
- ctx.setTransform(dpr,0,0,dpr,0,0);
+
+ ctx.setTransform(1,0,0,1,0,0);
+ ctx.scale(dpr,dpr);
 
  const cw=Math.min(width*.84,430);
  const cx=width/2;
@@ -862,20 +912,35 @@ function resize(){
  cup.bottom=Math.max(cup.top+160,height-12);
  overflowY=cup.top+Math.min(34,height*.07);
 
- pointerX=clamp(pointerX||cx,cup.left+15,cup.right-15);
- craneX=pointerX;
+ if(hadCup){
+  const oldW=prevCup.right-prevCup.left;
+  const oldH=prevCup.bottom-prevCup.top;
+  const newW=cup.right-cup.left;
+  const newH=cup.bottom-cup.top;
+
+  const pRatio=clamp((pointerX-prevCup.left)/oldW,0,1);
+  pointerX=cup.left+pRatio*newW;
+  const cRatio=clamp((craneX-prevCup.left)/oldW,0,1);
+  craneX=cup.left+cRatio*newW;
+
+  for(const o of objects){
+   const rx=(o.x-prevCup.left)/oldW;
+   const fromBottom=(prevCup.bottom-o.y)/oldH;
+   o.x=clamp(cup.left+rx*newW,cup.left+o.r,cup.right-o.r);
+   o.y=clamp(cup.bottom-fromBottom*newH,cup.top+o.r,cup.bottom-o.r);
+  }
+ }else{
+  pointerX=clamp(pointerX||cx,cup.left+15,cup.right-15);
+  craneX=pointerX;
+ }
 
  sprites=LEVELS.map((_,i)=>createSprite(i));
  $("comboDisplay").style.top=(overflowY+10)+"px";
-
- for(const o of objects){
-  o.x=clamp(o.x,cup.left+o.r,cup.right-o.r);
-  if(o.y+o.r>cup.bottom)o.y=cup.bottom-o.r;
- }
 }
 
-window.addEventListener("resize",resize);
-window.addEventListener("orientationchange",()=>setTimeout(resize,120));
+window.addEventListener("resize",resizeCanvas);
+window.addEventListener("orientationchange",()=>setTimeout(resizeCanvas,100));
+window.addEventListener("pageshow",()=>setTimeout(resizeCanvas,100));
 
 /* ---------- МЯГКИЙ ДОФАМИНОВЫЙ ЗВУК (WebAudio) ---------- */
 const PENTA=[0,2,4,7,9,12,14,16,19,21,24];
@@ -887,7 +952,6 @@ function initAudio(){
   if(!A)return;
   audio=new A();
 
-  /* Мягкий фильтр + компрессор исключают перегруз и резкость */
   const lpf=audio.createBiquadFilter();
   lpf.type="lowpass";
   lpf.frequency.value=4800;
@@ -944,38 +1008,20 @@ function glide(start,end,dur=.1,wave="sine",vol=.08,delay=0){
  o.start(t);o.stop(t+dur+.025);
 }
 
-/* Приятный мягкий «блуб» при сбросе */
-function playDrop(){
- glide(290,145,.075,"sine",.065);
-}
+function playDrop(){glide(290,145,.075,"sine",.065)}
 
-/* Мелодичный дофаминовый отклик при слиянии (нарастает с комбо и уровнем) */
 function playMerge(level,chain){
  const idx=Math.min(PENTA.length-1,Math.max(0,(chain-1)));
- const root=293.66*Math.pow(2,PENTA[idx]/12); /* D4 пентатоника */
-
- /* 1. Сочный пузырьковый поп */
+ const root=293.66*Math.pow(2,PENTA[idx]/12);
  glide(root*.68,root*1.16,.055,"sine",.075);
-
- /* 2. Чистая тёплая нота маримбы/колокольчика */
  note(root,.22,"sine",.09,.008);
  note(root*2,.13,"triangle",.022,.01);
-
- /* 3. Средние и высокие уровни: тёплый саб-удар вместо резких сирен */
- if(level>=3){
-  glide(115,56,.14,"sine",.095);
- }
-
- /* 4. Светлая гармония мажорного трезвучия для высоких уровней */
+ if(level>=3)glide(115,56,.14,"sine",.095);
  if(level>=5){
   note(root*1.25,.24,"sine",.055,.035);
   note(root*1.5,.28,"sine",.05,.07);
  }
-
- /* 5. Кристальный верхний блеск для элитных моделей */
- if(level>=8){
-  note(root*2,.32,"sine",.045,.105);
- }
+ if(level>=8)note(root*2,.32,"sine",.045,.105);
 }
 
 function playMegaFinish(){
@@ -1022,8 +1068,13 @@ $("soundButton").addEventListener("click",()=>{
  soundEnabled=!soundEnabled;
  save(STORAGE.sound,soundEnabled);
  updateUI();
- if(soundEnabled){initAudio();playReward();}
- else if(audio&&audio.state==="running"){audio.suspend().catch(()=>{});}
+ if(soundEnabled){
+  initAudio();
+  playReward();
+ }else{
+  if(audio&&audio.state==="running")audio.suspend().catch(()=>{});
+  if(navigator.vibrate){try{navigator.vibrate(0)}catch(_){}}
+ }
 });
 
 /* ---------- ФИЗИКА И ОБЪЕКТЫ ---------- */
@@ -1187,13 +1238,13 @@ function fireworks(){
 function effects(dt){
  for(let i=particles.length-1;i>=0;i--){
   const p=particles[i];
-  p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=420*dt;p.vx*=.985;
+  p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=420*dt;p.vx*=Math.pow(.985,dt*60);
   if(p.life<=0)particles.splice(i,1);
  }
  for(let i=rings.length-1;i>=0;i--){
   const rg=rings[i];
   rg.life-=dt;
-  rg.r+=(rg.maxR-rg.r)*Math.min(1,dt*10);
+  rg.r+=(rg.maxR-rg.r)*(1-Math.exp(-10*dt));
   if(rg.life<=0)rings.splice(i,1);
  }
  for(let i=texts.length-1;i>=0;i--){
@@ -1301,7 +1352,7 @@ function remove(o){
  updateUI();
 }
 
-function resolveWalls(o){
+function resolveWalls(o,applyFloorFriction){
  if(o.x-o.r<cup.left){
   o.x=cup.left+o.r;
   if(o.vx<0)o.vx*=-.22;
@@ -1316,7 +1367,7 @@ function resolveWalls(o){
   o.y=cup.bottom-o.r;
   markContact(o);
   if(o.vy>0)o.vy=Math.abs(o.vy)<65?0:-o.vy*.16;
-  o.vx*=.88;
+  if(applyFloorFriction)o.vx*=.88;
  }
 }
 
@@ -1355,10 +1406,10 @@ function physics(dt){
   o.x+=o.vx*dt;
   o.y+=o.vy*dt;
   o.rot+=o.av*dt;
-  o.av*=.995;
+  o.av*=Math.pow(.995,dt*120);
   o.vx*=Math.pow(.985,dt*60);
-  o.scale+=(1-o.scale)*Math.min(1,dt*12);
-  resolveWalls(o);
+  o.scale+=(1-o.scale)*(1-Math.exp(-12*dt));
+  resolveWalls(o,true);
  }
 
  for(let k=0;k<3;k++){
@@ -1375,7 +1426,7 @@ function physics(dt){
     }
    }
   }
-  for(const o of objects)if(o.alive)resolveWalls(o);
+  for(const o of objects)if(o.alive)resolveWalls(o,false);
  }
 
  objects=objects.filter(o=>o.alive);
@@ -1383,7 +1434,7 @@ function physics(dt){
 }
 
 function overflow(dt){
- if(graceTimer>0){graceTimer-=dt;overflowTimer=0;return;}
+ if(graceTimer>0){graceTimer=Math.max(0,graceTimer-dt);overflowTimer=0;return;}
  let longest=0;
  for(const o of objects){
   const settled=o.touched&&o.age>.4&&Math.abs(o.vy)<68&&Math.abs(o.vx)<75;
@@ -1426,30 +1477,39 @@ function endGame(){
  $("finalTime").textContent=timeText(partyElapsed);
  $("gameOverLore").textContent=getCurrentChapter().desc;
 
- $("secondChanceButton").style.display=secondChanceUsed?"none":"block";
- $("doubleCoinsButton").textContent="📺 ЗАБРАТЬ x2 МОНЕТ (+"+fmt(scoreReward)+" 🪙)";
- $("doubleCoinsButton").disabled=false;
- $("doubleCoinsButton").style.display=!rewardDoubled?"block":"none";
+ const scBtn=$("secondChanceButton");
+ scBtn.style.display=secondChanceUsed?"none":"block";
+ scBtn.disabled=secondChanceUsed||secondChancePending;
+
+ const dblBtn=$("doubleCoinsButton");
+ dblBtn.textContent="📺 ЗАБРАТЬ x2 МОНЕТ (+"+fmt(scoreReward)+" 🪙)";
+ dblBtn.disabled=rewardDoubled||doubleCoinsPending;
+ dblBtn.style.display=!rewardDoubled&&scoreReward>0?"block":"none";
 
  $("gameOver").classList.add("show");
  updateUI();
 }
 
 $("doubleCoinsButton").addEventListener("click",()=>{
- if(rewardDoubled||scoreReward<=0)return;
+ if(rewardDoubled||doubleCoinsPending||scoreReward<=0)return;
  const btn=$("doubleCoinsButton");
+ doubleCoinsPending=true;
  btn.disabled=true;
  btn.textContent="ЗАГРУЗКА...";
- PlatformSDK.showRewarded(()=>{
+ showRewardedAd(()=>{
+  if(rewardDoubled)return;
   coins+=scoreReward;
   rewardDoubled=true;
+  doubleCoinsPending=false;
   persistAll();
   updateUI();
   playReward();
   $("earnedCoins").textContent="Награда удвоена: +"+fmt(scoreReward*2)+" 🪙";
   btn.textContent="✓ НАГРАДА ПОЛУЧЕНА";
+  btn.disabled=true;
  },(ok)=>{
-  if(!ok){
+  doubleCoinsPending=false;
+  if(!ok&&!rewardDoubled){
    btn.disabled=false;
    btn.textContent="📺 ЗАБРАТЬ x2 МОНЕТ (+"+fmt(scoreReward)+" 🪙)";
   }
@@ -1457,11 +1517,14 @@ $("doubleCoinsButton").addEventListener("click",()=>{
 });
 
 function secondChance(){
- if(!gameEnded||secondChanceUsed)return;
+ if(!gameEnded||secondChanceUsed||secondChancePending)return;
  const btn=$("secondChanceButton");
+ secondChancePending=true;
  btn.disabled=true;
- PlatformSDK.showRewarded(()=>{
+ showRewardedAd(()=>{
+  if(secondChanceUsed)return;
   secondChanceUsed=true;
+  secondChancePending=false;
   gameEnded=false;
   graceTimer=1.8;
   $("gameOver").classList.remove("show");
@@ -1475,25 +1538,30 @@ function secondChance(){
   });
   overflowTimer=0;
   if(!canDrop&&contactTimer<0)contactTimer=.2;
+  resetFrameClock();
   PlatformSDK.gameplayStart();
   floating(width/2,height*.45,"ВТОРОЙ ШАНС!","#ff8ba0");
   playTune();
   vibrate([20,40,20]);
- },()=>{btn.disabled=false;});
+ },(ok)=>{
+  secondChancePending=false;
+  if(!ok&&!secondChanceUsed)btn.disabled=false;
+ });
 }
 
 $("secondChanceButton").addEventListener("click",secondChance);
 
 async function restart(){
- const prevTime=partyElapsed;
  $("restartButton").disabled=true;
- await PlatformSDK.showInterstitial(prevTime);
+ await showInterstitialAd();
  $("restartButton").disabled=false;
 
  objects=[];particles=[];rings=[];texts=[];
  score=0;overflowTimer=0;graceTimer=0;
  gameEnded=false;paused=false;
- secondChanceUsed=false;rewardDoubled=false;scoreReward=0;
+ secondChanceUsed=false;secondChancePending=false;
+ rewardDoubled=false;doubleCoinsPending=false;
+ scoreReward=0;
  combo=0;comboTime=0;comboBest=0;
  selectedBooster=null;
 
@@ -1509,8 +1577,8 @@ async function restart(){
  $("garageOverlay").classList.remove("show");
  $("dailyOverlay").classList.remove("show");
 
- partyStart=performance.now();
- partyElapsed=0;acc=0;lastTime=0;
+ partyElapsed=0;
+ resetFrameClock();
  PlatformSDK.gameplayStart();
  spawnInitial();
  updateUI();
@@ -1528,6 +1596,8 @@ function openBonus(type){
  $("bonusIcon").textContent=d.icon;
  $("bonusTitle").textContent="Пополнение: "+d.title;
  $("bonusDescription").textContent=d.description;
+ $("bonusAdButton").disabled=false;
+ $("bonusAdButton").textContent="▶ ПОЛУЧИТЬ ЗА ПРОСМОТР";
  $("bonusBuyButton").textContent="🪙 КУПИТЬ ЗА "+price+" МОНЕТ";
  $("bonusBuyButton").disabled=coins<price;
  $("bonusNote").textContent="Цена покупки за заезд: 80 → 160 → 300 🪙. Реклама даёт +1 заряд бесплатно.";
@@ -1546,7 +1616,7 @@ $("bonusAdButton").addEventListener("click",()=>{
  const type=bonusType,btn=$("bonusAdButton");
  btn.disabled=true;
  btn.textContent="ЗАГРУЗКА…";
- PlatformSDK.showRewarded(()=>{
+ showRewardedAd(()=>{
   charges[type]++;
   adUses[type]=(adUses[type]||0)+1;
   save(STORAGE.charges,charges);
@@ -1660,7 +1730,7 @@ function openDaily(){
 function closeDaily(){
  $("dailyOverlay").classList.remove("show");
  paused=false;
- lastTime=0;acc=0;
+ resetFrameClock();
  PlatformSDK.gameplayStart();
 }
 
@@ -1747,6 +1817,30 @@ function renderGarageTab(tab){
  }
 
  if(tab==="upgrades"){
+  /* Переключатель частоты кадров FPS */
+  const fpsPanel=document.createElement("div");
+  fpsPanel.className="fps-panel";
+  const activeFpsOpt=FPS_OPTIONS.find(o=>o.value===targetFps)||FPS_OPTIONS[2];
+  fpsPanel.innerHTML='<div class="fps-head"><span>⚡ Частота кадров (FPS)</span><span>'+activeFpsOpt.label+'</span></div>';
+  const fpsGrid=document.createElement("div");
+  fpsGrid.className="fps-grid";
+  FPS_OPTIONS.forEach(opt=>{
+   const b=document.createElement("button");
+   b.type="button";
+   b.className="fps-btn"+(targetFps===opt.value?" active":"");
+   b.textContent=opt.label;
+   b.addEventListener("click",()=>{
+    targetFps=opt.value;
+    save(STORAGE.fps,targetFps);
+    resetFrameClock();
+    renderGarageTab("upgrades");
+    playReward();
+   });
+   fpsGrid.appendChild(b);
+  });
+  fpsPanel.appendChild(fpsGrid);
+  root.appendChild(fpsPanel);
+
   const list=document.createElement("div");
   list.className="upgrade-list";
   UPGRADES.forEach(u=>{
@@ -1791,7 +1885,7 @@ function renderGarageTab(tab){
    list.appendChild(card);
   });
   root.appendChild(list);
-  $("garageNote").textContent="Апгрейды работают постоянно во всех будущих заездах.";
+  $("garageNote").textContent="Апгрейды действуют во всех заездах. Настрой FPS под мощность устройства.";
  }
 
  if(tab==="themes"){
@@ -1889,7 +1983,7 @@ function closeGarage(){
  paused=false;
  $("hint").style.display=dropCount>=2?"none":"block";
  $("hint").textContent="ВОДИ ПАЛЬЦЕМ • ОТПУСТИ ДЛЯ СБРОСА";
- lastTime=0;acc=0;
+ resetFrameClock();
  PlatformSDK.gameplayStart();
 }
 
@@ -2015,8 +2109,6 @@ function findLandingY(x,r){
 function drawAim(){
  if(!canDrop||gameEnded||selectedBooster||paused)return;
  const r=LEVELS[currentLevel].radius;
- const targetX=clamp(pointerX,cup.left+r+3,cup.right-r-3);
- craneX+=(targetX-craneX)*.42;
  const x=clamp(craneX,cup.left+r+3,cup.right-r-3);
  const y=getAimY(currentLevel);
  const landY=findLandingY(x,r);
@@ -2094,7 +2186,11 @@ function renderEffects(){
 }
 
 function render(){
- ctx.clearRect(0,0,width,height);
+ /* Полная очистка физических пикселей canvas без артефактов и шлейфов */
+ ctx.save();
+ ctx.setTransform(1,0,0,1,0,0);
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ ctx.restore();
 
  ctx.save();
  ctx.strokeStyle=theme.grid;
@@ -2117,7 +2213,12 @@ function render(){
 
 function update(dt){
  if(gameEnded||paused)return;
- partyElapsed=(performance.now()-partyStart)/1000;
+ partyElapsed+=dt;
+
+ const r=LEVELS[currentLevel].radius;
+ const targetX=clamp(pointerX,cup.left+r+3,cup.right-r-3);
+ craneX+=(targetX-craneX)*(1-Math.exp(-22*dt));
+
  if(!canDrop&&contactTimer>=0){
   contactTimer-=dt;
   if(contactTimer<=0)spawnNext();
@@ -2127,42 +2228,61 @@ function update(dt){
  effects(dt);
  overflow(dt);
  updateCombo(dt);
- if(shakeTime>0)shakeTime-=dt;
+ if(shakeTime>0)shakeTime=Math.max(0,shakeTime-dt);
 }
 
-function frame(ts){
- if(!lastTime)lastTime=ts;
- const elapsed=clamp((ts-lastTime)/1000,0,.033);
- lastTime=ts;
+function frame(now){
+ requestAnimationFrame(frame);
+
+ if(!lastFrameTime){
+  lastFrameTime=now;
+  lastPhysicsTime=now;
+ }
+
+ /* Ограничитель FPS для 30 / 60 / 120; режим 0 (Макс) не ограничивается */
+ if(targetFps>0){
+  const interval=1000/targetFps;
+  if(now-lastFrameTime<interval-.5)return;
+ }
+ lastFrameTime=now;
+
+ const rawDt=(now-lastPhysicsTime)/1000;
+ lastPhysicsTime=now;
+ const deltaTime=Math.min(Math.max(rawDt,0),.05);
+
  if(!paused){
-  acc+=elapsed;
-  while(acc>=1/120){
-   update(1/120);
-   acc-=1/120;
+  acc+=deltaTime;
+  const fixedStep=1/120;
+  let subSteps=0;
+  while(acc>=fixedStep&&subSteps<8){
+   update(fixedStep);
+   acc-=fixedStep;
+   subSteps++;
   }
+  if(subSteps>=8)acc=0;
  }else{
   acc=0;
  }
+
  render();
- requestAnimationFrame(frame);
 }
 
 document.addEventListener("visibilitychange",()=>{
  if(document.hidden){
   if(audio&&audio.state==="running")audio.suspend().catch(()=>{});
-  lastTime=0;
+  resetFrameClock();
  }else{
   if(soundEnabled&&audio&&audio.state==="suspended"&&!paused)audio.resume().catch(()=>{});
-  lastTime=0;
+  resetFrameClock();
+  setTimeout(resizeCanvas,100);
  }
 });
-window.addEventListener("blur",()=>{lastTime=0;});
+window.addEventListener("blur",resetFrameClock);
 
 /* ---------- ЗАПУСК ---------- */
 initEvolution();
-resize();
+resizeCanvas();
 applyTheme();
-partyStart=performance.now();
 spawnInitial();
 updateUI();
 renderMissionChips();
