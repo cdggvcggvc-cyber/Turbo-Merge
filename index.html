@@ -34,7 +34,7 @@ button:disabled{opacity:.42;cursor:not-allowed}
 .brand{font-size:clamp(14px,4vw,18px);font-weight:900;letter-spacing:1.6px;font-style:italic;line-height:1}
 .brand span{color:var(--cyan)}
 .chapter-badge{font-size:8px;color:#8ea3bd;font-weight:700;letter-spacing:.4px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.header-actions{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.header-actions{display:flex;align-items:center;gap:5px;flex-shrink:0}
 .wallet,.garage-header,.sound-btn,.daily-btn{border-radius:9px;font-weight:900}
 .wallet{padding:6px 8px;background:#332b1c;border:1px solid #75603a;color:#ffd77b;font-size:11px;font-variant-numeric:tabular-nums}
 .daily-btn{
@@ -43,12 +43,21 @@ button:disabled{opacity:.42;cursor:not-allowed}
 }
 .daily-btn.ready{
  background:linear-gradient(145deg,#4d3a16,#2c220e);border-color:#ffd35d;
- box-shadow:0 0 12px rgba(255,200,91,.35);animation:pulseBtn 1.5s infinite
+ box-shadow:0 0 12px rgba(255,200,91,.38);animation:pulseBtn 1.5s infinite
 }
 .daily-dot{position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:#ff465d;border:1.5px solid #10151e;display:none}
 .daily-btn.ready .daily-dot{display:block}
 @keyframes pulseBtn{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
-.garage-header{padding:6px 8px;background:linear-gradient(145deg,#263c50,#192b3c);border:1px solid #456079;font-size:10px}
+
+/* Золотисто-оранжевый акцент на кнопке Гаража */
+.garage-header{
+ padding:6px 9px;
+ background:linear-gradient(145deg,#382914,#221a10);
+ border:1px solid #ffae42;
+ color:#ffe09c;
+ font-size:10px;
+ box-shadow:0 0 12px rgba(255,174,66,.28),inset 0 1px 0 rgba(255,232,163,.2)
+}
 .sound-btn{width:31px;height:31px;background:#242e3d;border:1px solid #39495c;font-size:14px}
 
 .stats{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:5px}
@@ -68,12 +77,27 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
  pointer-events:auto;z-index:2
 }
 .mission-chip{
- flex:1;max-width:33.33%;min-width:0;background:#101a29e0;border:1px solid #34465c;
+ position:relative;flex:1;max-width:33.33%;min-width:0;background:#101a29e0;border:1px solid #34465c;
  border-radius:8px;padding:4px 5px;font-size:8px;font-weight:800;color:#d6e2ef;
  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;backdrop-filter:blur(4px)
 }
-.mission-chip.ready{background:linear-gradient(130deg,#244b38,#344b2a);border-color:#7bdb8b;color:#d6ffce;box-shadow:0 0 10px #5bda6b44}
+/* Переливающийся блик на готовых к сбору миссиях */
+.mission-chip.ready{
+ background:linear-gradient(130deg,#25573f,#3e642e);
+ border-color:#8cff9c;color:#e7ffe0;
+ box-shadow:0 0 12px rgba(102,240,124,.38)
+}
+.mission-chip.ready::after{
+ content:"";position:absolute;top:-20%;left:-60%;width:45%;height:140%;
+ background:linear-gradient(100deg,transparent,rgba(255,255,255,.38),transparent);
+ transform:skewX(-20deg);animation:shimmerSweep 2.1s infinite
+}
 .mission-chip.claimed{opacity:.58;border-color:#4f6647;color:#9fc699}
+
+@keyframes shimmerSweep{
+ 0%{left:-65%}
+ 45%,100%{left:135%}
+}
 
 .hint{
  position:absolute;top:56%;left:16px;right:16px;transform:translateY(-50%);
@@ -105,25 +129,58 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
  flex:none;padding:4px 7px calc(env(safe-area-inset-bottom,0px) + 4px);
  background:linear-gradient(180deg,#151c27,#10151e);border-top:1px solid #293444;z-index:3
 }
-.boosters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:4px}
+.boosters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:5px}
 .booster{
- min-width:0;min-height:38px;padding:3px 2px;border-radius:9px;
+ position:relative;overflow:hidden;min-width:0;min-height:39px;padding:3px 2px;border-radius:9px;
  background:linear-gradient(145deg,#253448,#192333);border:1px solid #394d65;
  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px
 }
-.booster.selected{border-color:var(--cyan);background:linear-gradient(145deg,#164455,#172b3c);box-shadow:0 0 12px rgba(66,232,255,.28)}
+/* Подсветка доступного бустера (Заряд > 0) с плавным пульсирующим бликом */
+.booster.has-charge{
+ border-color:#4bdff4;
+ background:linear-gradient(145deg,#1e3b50,#162638);
+ box-shadow:0 0 11px rgba(66,232,255,.22),inset 0 1px 0 rgba(125,240,255,.18);
+ animation:boosterPulse 2.4s ease-in-out infinite
+}
+.booster.has-charge::after{
+ content:"";position:absolute;top:-20%;left:-70%;width:42%;height:140%;
+ background:linear-gradient(100deg,transparent,rgba(255,255,255,.18),transparent);
+ transform:skewX(-20deg);animation:shimmerSweep 3.2s infinite
+}
+.booster.empty{
+ background:linear-gradient(145deg,#1a222f,#141a24);
+ border-color:#2d394b;opacity:.84
+}
+.booster.empty .booster-count{color:#f5bd60}
+.booster.selected{
+ border-color:#ffbe55;background:linear-gradient(145deg,#473316,#261c0f);
+ box-shadow:0 0 14px rgba(255,190,85,.42)
+}
+@keyframes boosterPulse{
+ 0%,100%{box-shadow:0 0 8px rgba(66,232,255,.18)}
+ 50%{box-shadow:0 0 15px rgba(66,232,255,.36)}
+}
 .booster-title{font-size:clamp(9px,2.7vw,12px);font-weight:900;white-space:nowrap}
-.booster-count{color:#aab9cc;font-size:9px;font-weight:800}
+.booster-count{color:#cde9f8;font-size:9px;font-weight:800}
 
-.evolution-button{display:block;width:100%;padding:0;background:transparent;text-align:left;border-radius:8px}
-.evolution-title{display:flex;justify-content:space-between;margin:0 3px 3px;color:#9aa8bb;font-size:8px;font-weight:900;letter-spacing:.8px}
-.evolution-title span:last-child{color:#4bdff4}
+/* Нижняя панель эволюции с золотисто-оранжевым акцентом на кнопке ГАРАЖ › */
+.evolution-button{
+ display:block;width:100%;padding:3px 4px 2px;background:rgba(255,174,66,.04);
+ border:1px solid rgba(255,174,66,.45);
+ box-shadow:0 0 10px rgba(255,174,66,.12);
+ text-align:left;border-radius:9px
+}
+.evolution-title{display:flex;justify-content:space-between;align-items:center;margin:0 3px 3px;color:#9aa8bb;font-size:8px;font-weight:900;letter-spacing:.8px}
+.evolution-title span:last-child{
+ color:#ffd77b;background:rgba(255,174,66,.16);padding:1px 6px;border-radius:5px;
+ border:1px solid rgba(255,174,66,.55);box-shadow:0 0 8px rgba(255,174,66,.22)
+}
 .evolution{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:2px}
 .evo-item{
- min-width:0;height:29px;background:#1c2634;border:1px solid #2c3a4c;border-radius:6px;
+ min-width:0;height:28px;background:#1c2634;border:1px solid #2c3a4c;border-radius:6px;
  display:flex;flex-direction:column;align-items:center;justify-content:center
 }
-.evo-item .emoji{font-size:clamp(11px,3vw,16px);line-height:1}
+.evo-item .emoji{font-size:clamp(11px,3vw,15px);line-height:1}
 .evo-item .level{color:#8e9bad;font-size:7px;margin-top:1px}
 .evo-item.locked{opacity:.42;background:#111823}
 .evo-item.unlocked{border-color:#3b6572;background:#17313b}
@@ -198,12 +255,13 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .claim{padding:6px 9px;border-radius:7px;background:#ffc85b;color:#241708;font-size:8px;font-weight:900}
 .claim:disabled{background:#39495b;color:#aab9cc;opacity:1}
 
-.fps-panel{background:#111b28;border:1px solid #34465b;border-radius:10px;padding:8px 9px;text-align:left;margin-bottom:8px}
+.fps-panel,.audio-panel{background:#111b28;border:1px solid #34465b;border-radius:10px;padding:8px 9px;text-align:left;margin-bottom:8px}
 .fps-head{display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:900;margin-bottom:6px}
 .fps-head span:last-child{color:#42e8ff;font-size:9px}
 .fps-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
-.fps-btn{padding:7px 3px;border-radius:8px;background:#192638;border:1px solid #34465b;font-size:9px;font-weight:900;color:#c7d5e6;white-space:nowrap}
-.fps-btn.active{background:#17404b;border-color:var(--cyan);color:#7beeff;box-shadow:0 0 8px rgba(66,232,255,.22)}
+.audio-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.fps-btn,.audio-toggle{padding:7px 4px;border-radius:8px;background:#192638;border:1px solid #34465b;font-size:9px;font-weight:900;color:#c7d5e6;white-space:nowrap}
+.fps-btn.active,.audio-toggle.active{background:#17404b;border-color:var(--cyan);color:#7beeff;box-shadow:0 0 8px rgba(66,232,255,.22)}
 
 .daily-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:8px 0 10px}
 .daily-day{background:#111b28;border:1px solid #304158;border-radius:10px;padding:7px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:8px}
@@ -216,7 +274,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
  .header{padding-top:calc(env(safe-area-inset-top) + 2px);gap:3px}
  .brand-row{min-height:25px}.sound-btn,.daily-btn{width:28px;height:28px}.stat{padding:2px}
  .footer{padding-top:3px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 3px)}
- .booster{min-height:33px}.evo-item{height:25px}.modal{padding:10px}.garage-card{min-height:72px}
+ .booster{min-height:33px}.evo-item{height:24px}.modal{padding:10px}.garage-card{min-height:72px}
 }
 @media(min-width:700px){
  .game-area{
@@ -337,7 +395,6 @@ const CHAPTERS=[
  {min:8,max:10,name:"Глава 4 • Королевский Гран-при",desc:"Элита автоспорта: болиды, гиперкары и битва за титул Короля Трека."}
 ];
 
-/* Радиусы скорректированы (-6.5%) для комфортного прохождения без мёртвых арок */
 const LEVELS=[
  {name:"Кик-скутер",emoji:"🛴",radius:18.0,color:"#4de1ff",dark:"#0a75a1",points:0,lore:"Твой первый транспорт во дворе. Маленький, юркий, с него начинается легенда."},
  {name:"Электробайк",emoji:"🛵",radius:22.2,color:"#65e8b7",dark:"#148260",points:3,lore:"Бесшумный городской скутер курьеров. Уже быстрее ветра в переулках."},
@@ -395,7 +452,8 @@ const STORAGE={
  best:"tm_best_v4",coins:"tm_coins_v4",unlocked:"tm_unlocked_v4",
  hyper:"tm_hyper_v4",charges:"tm_charges_v4",themes:"tm_themes_v4",
  theme:"tm_theme_v4",missions:"tm_missions_v4",upgrades:"tm_upgrades_v4",
- daily:"tm_daily_v4",stats:"tm_stats_v4",sound:"tm_sound_v4",fps:"tm_fps_v4"
+ daily:"tm_daily_v4",stats:"tm_stats_v4",sound:"tm_sound_v4",
+ sfx:"tm_sfx_v4",nature:"tm_nature_v4",fps:"tm_fps_v4"
 };
 
 function migrateV3(){
@@ -606,7 +664,11 @@ let dropCount=0,storyTimer=null;
 let selectedCarInfo=0;
 
 let soundEnabled=read(STORAGE.sound,true)!==false;
-let audio=null,audioOut=null;
+let sfxEnabled=read(STORAGE.sfx,true)!==false;
+let natureEnabled=read(STORAGE.nature,true)!==false;
+
+let audio=null,audioOut=null,natureGain=null,noiseBuffer=null,pinkBuffer=null;
+let lastImpactTime=0;
 const particlesMax=130;
 
 function resetFrameClock(){
@@ -670,6 +732,9 @@ function persistAll(){
  save(STORAGE.daily,dailyState);
  save(STORAGE.stats,stats);
  save(STORAGE.fps,targetFps);
+ save(STORAGE.sound,soundEnabled);
+ save(STORAGE.sfx,sfxEnabled);
+ save(STORAGE.nature,natureEnabled);
  PlatformSDK.syncCloud();
 }
 
@@ -745,8 +810,12 @@ function updateUI(){
  });
 
  for(const type of ["tow","shake","tune"]){
-  $(type+"Count").textContent="Заряд: "+charges[type];
-  $(type+"Button").classList.toggle("selected",selectedBooster===type);
+  const count=charges[type]||0;
+  const btn=$(type+"Button");
+  btn.classList.toggle("selected",selectedBooster===type);
+  btn.classList.toggle("has-charge",count>0&&selectedBooster!==type);
+  btn.classList.toggle("empty",count<=0);
+  $(type+"Count").textContent=count>0?("Заряд: "+count):"0 • 📺 Бонус";
  }
 }
 
@@ -927,6 +996,8 @@ function resizeCanvas(){
    const fromBottom=(prevCup.bottom-o.y)/oldH;
    o.x=clamp(cup.left+rx*newW,cup.left+o.r,cup.right-o.r);
    o.y=clamp(cup.bottom-fromBottom*newH,cup.top+o.r,cup.bottom-o.r);
+   o.sleeping=false;
+   o.sleepTimer=0;
   }
  }else{
   pointerX=clamp(pointerX||cx,cup.left+15,cup.right-15);
@@ -941,8 +1012,41 @@ window.addEventListener("resize",resizeCanvas);
 window.addEventListener("orientationchange",()=>setTimeout(resizeCanvas,100));
 window.addEventListener("pageshow",()=>setTimeout(resizeCanvas,100));
 
-/* ---------- МЯГКИЙ ДОФАМИНОВЫЙ ЗВУК (WebAudio) ---------- */
-const PENTA=[0,2,4,7,9,12,14,16,19,21,24];
+/* ---------- ХАЛЯЛЬНАЯ ЗВУКОВАЯ СИСТЕМА (100% Web Audio API, без музыки и инструментов) ---------- */
+function buildNoiseBuffers(ctxAudio){
+ const sr=ctxAudio.sampleRate;
+ const lenW=sr*2;
+ const wb=ctxAudio.createBuffer(1,lenW,sr);
+ const wd=wb.getChannelData(0);
+ for(let i=0;i<lenW;i++)wd[i]=Math.random()*2-1;
+ noiseBuffer=wb;
+
+ /* Розовый шум (4 секунды) для мягкого фона природы (ветер/ручей/дождь) */
+ const lenP=sr*4;
+ const pb=ctxAudio.createBuffer(1,lenP,sr);
+ const pd=pb.getChannelData(0);
+ let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+ for(let i=0;i<lenP;i++){
+  const w=Math.random()*2-1;
+  b0=.99886*b0+w*.0555179;
+  b1=.99332*b1+w*.0750759;
+  b2=.96900*b2+w*.1538520;
+  b3=.86650*b3+w*.3104856;
+  b4=.55000*b4+w*.5329522;
+  b5=-.7616*b5-w*.0168980;
+  pd[i]=(b0+b1+b2+b3+b4+b5+b6+w*.5362)*.075;
+  b6=w*.115926;
+ }
+ pinkBuffer=pb;
+}
+
+function updateNatureGain(){
+ if(!audio||!natureGain)return;
+ const target=(soundEnabled&&natureEnabled&&!document.hidden)?.065:0;
+ const t=audio.currentTime;
+ natureGain.gain.cancelScheduledValues(t);
+ natureGain.gain.setTargetAtTime(target,t,.25);
+}
 
 function initAudio(){
  if(!soundEnabled)return;
@@ -950,117 +1054,253 @@ function initAudio(){
   const A=window.AudioContext||window.webkitAudioContext;
   if(!A)return;
   audio=new A();
+  buildNoiseBuffers(audio);
 
   const lpf=audio.createBiquadFilter();
   lpf.type="lowpass";
-  lpf.frequency.value=4800;
-  lpf.Q.value=.6;
+  lpf.frequency.value=4200;
+  lpf.Q.value=.55;
 
   const comp=audio.createDynamicsCompressor();
   comp.threshold.value=-16;
-  comp.knee.value=18;
+  comp.knee.value=20;
   comp.ratio.value=6;
-  comp.attack.value=.004;
-  comp.release.value=.15;
+  comp.attack.value=.005;
+  comp.release.value=.16;
 
   const master=audio.createGain();
-  master.gain.value=.85;
-
+  master.gain.value=.9;
   master.connect(lpf);
   lpf.connect(comp);
   comp.connect(audio.destination);
   audioOut=master;
+
+  /* Фоновый слой природы: мягкий ветер + спокойный дождь/ручей */
+  natureGain=audio.createGain();
+  natureGain.gain.value=0;
+  natureGain.connect(audio.destination);
+
+  const streamSrc=audio.createBufferSource();
+  streamSrc.buffer=pinkBuffer;
+  streamSrc.loop=true;
+  const streamFilter=audio.createBiquadFilter();
+  streamFilter.type="bandpass";
+  streamFilter.frequency.value=820;
+  streamFilter.Q.value=.45;
+  const streamLevel=audio.createGain();
+  streamLevel.gain.value=.55;
+
+  const lfo1=audio.createOscillator();
+  lfo1.type="sine";
+  lfo1.frequency.value=.07;
+  const lfo1Gain=audio.createGain();
+  lfo1Gain.gain.value=220;
+  lfo1.connect(lfo1Gain);
+  lfo1Gain.connect(streamFilter.frequency);
+  lfo1.start();
+
+  streamSrc.connect(streamFilter);
+  streamFilter.connect(streamLevel);
+  streamLevel.connect(natureGain);
+  streamSrc.start();
+
+  const windSrc=audio.createBufferSource();
+  windSrc.buffer=pinkBuffer;
+  windSrc.loop=true;
+  const windFilter=audio.createBiquadFilter();
+  windFilter.type="lowpass";
+  windFilter.frequency.value=240;
+  const windLevel=audio.createGain();
+  windLevel.gain.value=.85;
+
+  const lfo2=audio.createOscillator();
+  lfo2.type="sine";
+  lfo2.frequency.value=.045;
+  const lfo2Gain=audio.createGain();
+  lfo2Gain.gain.value=85;
+  lfo2.connect(lfo2Gain);
+  lfo2Gain.connect(windFilter.frequency);
+  lfo2.start();
+
+  windSrc.connect(windFilter);
+  windFilter.connect(windLevel);
+  windLevel.connect(natureGain);
+  windSrc.start();
  }
  if(audio.state==="suspended")audio.resume().catch(()=>{});
+ updateNatureGain();
 }
 
-function note(freq,dur=.18,wave="sine",vol=.07,delay=0){
- if(!soundEnabled)return;
+function sfxReady(){
+ if(!soundEnabled||!sfxEnabled)return false;
  initAudio();
- if(!audio||!audioOut)return;
+ return Boolean(audio&&audioOut);
+}
+
+/* Вспомогательные примитивы чистого саунд-дизайна (без нот/мелодий) */
+function synthPulse(fStart,fEnd,dur,vol,delay=0,wave="sine",attack=.008){
+ if(!sfxReady())return;
+ const t=audio.currentTime+delay;
  const o=audio.createOscillator();
  const g=audio.createGain();
- const t=audio.currentTime+delay;
  o.type=wave;
- o.frequency.setValueAtTime(Math.max(30,freq),t);
+ o.frequency.setValueAtTime(Math.max(24,fStart),t);
+ o.frequency.exponentialRampToValueAtTime(Math.max(24,fEnd),t+dur);
  g.gain.setValueAtTime(.0001,t);
- g.gain.linearRampToValueAtTime(vol,t+.009);
+ g.gain.linearRampToValueAtTime(vol,t+attack);
  g.gain.exponentialRampToValueAtTime(.0001,t+dur);
- o.connect(g);g.connect(audioOut);
- o.start(t);o.stop(t+dur+.025);
+ o.connect(g);
+ g.connect(audioOut);
+ o.start(t);
+ o.stop(t+dur+.03);
 }
 
-function glide(start,end,dur=.1,wave="sine",vol=.08,delay=0){
- if(!soundEnabled)return;
- initAudio();
- if(!audio||!audioOut)return;
- const o=audio.createOscillator();
+function synthAir(fStart,fEnd,dur,vol,delay=0,type="bandpass",q=1.2,attack=.01){
+ if(!sfxReady()||!noiseBuffer)return;
+ const t=audio.currentTime+delay;
+ const src=audio.createBufferSource();
+ src.buffer=noiseBuffer;
+ src.loop=true;
+
+ const flt=audio.createBiquadFilter();
+ flt.type=type;
+ flt.frequency.setValueAtTime(Math.max(40,fStart),t);
+ flt.frequency.exponentialRampToValueAtTime(Math.max(40,fEnd),t+dur);
+ flt.Q.value=q;
+
  const g=audio.createGain();
- const t=audio.currentTime+delay;
- o.type=wave;
- o.frequency.setValueAtTime(Math.max(30,start),t);
- o.frequency.exponentialRampToValueAtTime(Math.max(30,end),t+dur);
  g.gain.setValueAtTime(.0001,t);
- g.gain.linearRampToValueAtTime(vol,t+.007);
+ g.gain.linearRampToValueAtTime(vol,t+attack);
  g.gain.exponentialRampToValueAtTime(.0001,t+dur);
- o.connect(g);g.connect(audioOut);
- o.start(t);o.stop(t+dur+.025);
+
+ src.connect(flt);
+ flt.connect(g);
+ g.connect(audioOut);
+ src.start(t);
+ src.stop(t+dur+.03);
 }
 
-function playDrop(){glide(290,145,.075,"sine",.065)}
+/* Сброс фишки: мягкий аэродинамический свист + пневмо-щёлчок */
+function playDrop(){
+ synthAir(1500,360,.11,.08,0,"bandpass",1.1,.012);
+ synthPulse(230,95,.045,.055,0,"sine",.005);
+}
 
-function playMerge(level,chain){
- const idx=Math.min(PENTA.length-1,Math.max(0,(chain-1)));
- const root=293.66*Math.pow(2,PENTA[idx]/12);
- glide(root*.68,root*1.16,.055,"sine",.075);
- note(root,.22,"sine",.09,.008);
- note(root*2,.13,"triangle",.022,.01);
- if(level>=3)glide(115,56,.14,"sine",.095);
- if(level>=5){
-  note(root*1.25,.24,"sine",.055,.035);
-  note(root*1.5,.28,"sine",.05,.07);
+/* Столкновение фишек: глухой мягкий стук по силе удара (анти-спам 60 мс) */
+function playImpact(speed){
+ if(speed<95)return;
+ const now=performance.now();
+ if(now-lastImpactTime<60)return;
+ lastImpactTime=now;
+ const power=clamp((speed-95)/460,.08,1);
+ synthPulse(135+power*40,48,.055,.02+.085*power,0,"sine",.004);
+ synthAir(520,180,.035,.015+.035*power,0,"lowpass",.7,.004);
+}
+
+/* 11 уникальных процедурных эффектов слияния (Ур. 1 -> 11), мягкие частоты, без инструментов */
+function playMerge(level){
+ switch(level){
+  case 0:
+   /* Уровень 1 (Самокат): лёгкий звонкий электронный поп */
+   synthPulse(260,460,.048,.075,0,"sine",.005);
+   synthPulse(460,210,.055,.05,.042,"sine",.004);
+   break;
+  case 1:
+   /* Уровень 2 (Электробайк): звонкий поп + мягкий жужжащий электро-импульс */
+   synthPulse(290,520,.052,.075,0,"sine",.005);
+   synthPulse(165,240,.11,.045,.025,"triangle",.012);
+   synthAir(950,550,.06,.03,.02,"bandpass",2.2);
+   break;
+  case 2:
+   /* Уровень 3 (Классика): короткий мягкий пневмо-щелчок + тёплый низкий бум */
+   synthAir(1300,480,.04,.065,0,"bandpass",2.4,.004);
+   synthPulse(145,58,.13,.095,.01,"sine",.006);
+   break;
+  case 3:
+   /* Уровень 4 (Уличный Хэтч): глубокий пневмо-импульс + плотный мягкий бум мотора */
+   synthAir(1150,340,.065,.075,0,"bandpass",1.8,.006);
+   synthPulse(130,48,.16,.11,.012,"sine",.006);
+   synthPulse(195,95,.09,.045,.02,"triangle",.008);
+   break;
+  case 4:
+   /* Уровень 5 (Такси): сочный двойной импульс с глубоким басом */
+   synthPulse(125,52,.09,.095,0,"sine",.005);
+   synthPulse(110,44,.15,.11,.062,"sine",.005);
+   synthAir(900,320,.07,.055,.055,"bandpass",1.5,.006);
+   break;
+  case 5:
+   /* Уровень 6 (Перехватчик / Внедорожник): мощный двойной удар + плотный воздушный выдох */
+   synthPulse(118,46,.11,.105,0,"sine",.005);
+   synthPulse(98,38,.18,.125,.065,"sine",.006);
+   synthAir(640,210,.14,.08,.04,"lowpass",.9,.008);
+   break;
+  case 6:
+   /* Уровень 7 (Монстр-Пикап): быстрый турбо-подхват + сброс давления */
+   synthPulse(110,44,.16,.115,0,"sine",.006);
+   synthAir(550,2100,.12,.07,0,"bandpass",2.6,.01);
+   synthAir(2100,480,.13,.085,.115,"bandpass",1.4,.006);
+   break;
+  case 7:
+   /* Уровень 8 (Дрифт-Корч / Спорткар): нарастающий турбо-свист + двойной сброс вестгейта */
+   synthPulse(120,42,.18,.12,0,"sine",.006);
+   synthAir(720,2700,.13,.085,0,"bandpass",3.2,.008);
+   synthAir(2400,620,.09,.09,.125,"bandpass",1.8,.004);
+   synthAir(1900,520,.08,.06,.195,"bandpass",2.0,.004);
+   break;
+  case 8:
+   /* Уровень 9 (Болид Формулы): глубокий бархатистый импульс + объёмное воздушное эхо */
+   synthPulse(135,38,.24,.135,0,"sine",.008);
+   synthAir(620,1800,.15,.08,0,"bandpass",2.0,.01);
+   synthAir(1400,420,.18,.07,.10,"lowpass",.9,.01);
+   synthAir(1050,320,.16,.045,.21,"lowpass",.8,.01);
+   break;
+  case 9:
+   /* Уровень 10 (Гиперкар Апекс): мощный бархатный вакуум-сдвиг + глубокое многоступенчатое эхо */
+   synthPulse(145,34,.30,.145,0,"sine",.01);
+   synthPulse(210,70,.20,.065,.02,"triangle",.012);
+   synthAir(480,2200,.18,.09,0,"bandpass",1.7,.012);
+   synthAir(1600,380,.22,.075,.12,"lowpass",.85,.01);
+   synthAir(1200,280,.22,.048,.24,"lowpass",.75,.01);
+   synthAir(850,220,.20,.028,.36,"lowpass",.7,.01);
+   break;
+  default:
+   /* Уровень 11 (Король Трека / Легенда): максимальный бархатный супер-разряд с объёмным эхом */
+   synthPulse(160,32,.38,.155,0,"sine",.012);
+   synthPulse(95,30,.42,.12,.04,"sine",.015);
+   synthAir(420,2600,.22,.10,0,"bandpass",1.6,.012);
+   synthAir(2000,340,.28,.085,.14,"lowpass",.8,.01);
+   synthAir(1450,260,.26,.055,.28,"lowpass",.75,.01);
+   synthAir(950,200,.24,.032,.42,"lowpass",.7,.01);
+   break;
  }
- if(level>=8)note(root*2,.32,"sine",.045,.105);
 }
 
-function playMegaFinish(){
- const chord=[523.25,659.25,783.99,987.77,1046.5];
- glide(130,48,.35,"sine",.12);
- chord.forEach((f,i)=>{
-  note(f,.38,"sine",.075,i*.055);
-  note(f*2,.22,"triangle",.022,i*.055+.02);
- });
-}
-
-function playUnlock(level){
- const notes=level>=7?[523.25,659.25,783.99,1046.5]:[523.25,659.25,783.99];
- notes.forEach((f,i)=>note(f,.26,"sine",.07,i*.075));
- vibrate([20,35,20]);
-}
+function playMegaFinish(){playMerge(10)}
+function playUnlock(level){playMerge(clamp(level,0,10));vibrate([20,35,20]);}
 
 function playReward(){
- note(987.77,.11,"sine",.065,0);
- note(1318.51,.22,"sine",.075,.065);
+ synthPulse(340,560,.048,.065,0,"sine",.005);
+ synthAir(1400,700,.045,.045,.03,"bandpass",2.2,.004);
 }
 
 function playShake(){
- glide(135,62,.22,"sine",.09);
- note(440,.11,"sine",.04,.02);
- note(587.33,.12,"sine",.04,.07);
- note(783.99,.16,"sine",.045,.12);
+ synthAir(260,85,.24,.10,0,"lowpass",.8,.015);
+ synthPulse(115,48,.20,.095,0,"sine",.008);
 }
 
 function playTune(){
- [523.25,659.25,783.99,1046.5].forEach((f,i)=>note(f,.16,"sine",.055,i*.045));
+ synthAir(500,1900,.14,.07,0,"bandpass",2.1,.008);
+ synthPulse(180,320,.09,.07,.02,"sine",.006);
 }
 
 function playTow(){
- glide(330,680,.13,"sine",.065);
- note(880,.15,"sine",.045,.07);
+ synthAir(320,1200,.13,.07,0,"bandpass",1.8,.008);
+ synthPulse(220,390,.08,.055,.02,"sine",.006);
 }
 
 function playGameOver(){
- [523.25,440,392].forEach((f,i)=>note(f,.26,"sine",.055,i*.11));
+ synthAir(850,180,.35,.075,0,"lowpass",.8,.015);
+ synthPulse(110,42,.28,.09,0,"sine",.01);
 }
 
 $("soundButton").addEventListener("click",()=>{
@@ -1071,6 +1311,7 @@ $("soundButton").addEventListener("click",()=>{
   initAudio();
   playReward();
  }else{
+  updateNatureGain();
   if(audio&&audio.state==="running")audio.suspend().catch(()=>{});
   if(navigator.vibrate){try{navigator.vibrate(0)}catch(_){}}
  }
@@ -1084,8 +1325,16 @@ function obj(level,x,y,opts={}){
   r:LEVELS[level].radius,
   rot:opts.rot||0,av:opts.av||0,
   scale:opts.scale||1,
-  lock:0,alive:true,age:0,over:0,touched:false
+  lock:0,alive:true,age:0,over:0,touched:false,
+  sleeping:false,sleepTimer:0
  };
+}
+
+function wakeAll(){
+ for(const o of objects){
+  o.sleeping=false;
+  o.sleepTimer=0;
+ }
 }
 
 function spawnInitial(){
@@ -1141,7 +1390,7 @@ function drop(){
  const x=clamp(pointerX,cup.left+r+3,cup.right-r-3);
  const y=Math.max(getAimY(currentLevel),cup.top+r+4);
 
- const o=obj(currentLevel,x,y,{vy:35,av:(Math.random()-.5)*1.2});
+ const o=obj(currentLevel,x,y,{vy:35,av:(Math.random()-.5)*.9});
  objects.push(o);
  currentDrop=o;
 
@@ -1288,6 +1537,7 @@ function merge(a,b){
   coins+=bonusCoins;
   stats.mergesTotal++;
   stats.carMerges[10]=(stats.carMerges[10]||0)+1;
+  wakeAll();
   fireworks();
   shockwave(x,y,95,"#64f3ff");
   floating(x,y,"МЕГА-ФИНИШ! +10 000","#64f3ff");
@@ -1324,7 +1574,8 @@ function merge(a,b){
  persistAll();
  updateUI();
 
- const n=obj(level,x,y,{vx:(a.vx+b.vx)*.15,vy:-42,scale:.58});
+ wakeAll();
+ const n=obj(level,x,y,{vx:(a.vx+b.vx)*.12,vy:-40,scale:.58});
  n.lock=.16;
  objects.push(n);
  maxLevel=Math.max(maxLevel,level);
@@ -1332,7 +1583,7 @@ function merge(a,b){
  burst(x,y,LEVELS[level].color,20+level*2,1+level*.04);
  shockwave(x,y,LEVELS[level].radius,LEVELS[level].color);
  floating(x,y-10,"+"+fmt(points)+(mult>1?" x"+mult:""),LEVELS[level].color);
- playMerge(level,combo);
+ playMerge(level);
  vibrate(14);
 
  if(level>=7){shakeTime=.17;shakePower=level*.38;}
@@ -1347,72 +1598,97 @@ function remove(o){
  floating(o.x,o.y-12,"ЭВАКУИРОВАНО","#ffb86b");
  playTow();
  objects=objects.filter(x=>x.alive);
+ wakeAll();
  save(STORAGE.charges,charges);
  updateUI();
 }
 
 function resolveWalls(o,subDt){
+ if(o.sleeping)return;
+ const atLeft=o.x-o.r<=cup.left+.5;
+ const atRight=o.x+o.r>=cup.right-.5;
+ const atBottom=o.y+o.r>=cup.bottom-.5;
+
  if(o.x-o.r<cup.left){
   o.x=cup.left+o.r;
-  if(o.vx<0)o.vx=Math.abs(o.vx)>75?-o.vx*.15:0;
+  if(o.vx<0){
+   if(o.vx<-110)playImpact(Math.abs(o.vx));
+   o.vx=Math.abs(o.vx)>75?-o.vx*.14:0;
+  }
   o.touched=true;
  }
  if(o.x+o.r>cup.right){
   o.x=cup.right-o.r;
-  if(o.vx>0)o.vx=Math.abs(o.vx)>75?-o.vx*.15:0;
+  if(o.vx>0){
+   if(o.vx>110)playImpact(Math.abs(o.vx));
+   o.vx=Math.abs(o.vx)>75?-o.vx*.14:0;
+  }
   o.touched=true;
+ }
+ if(atLeft||atRight){
+  o.av*=Math.pow(.08,subDt);
+  if(Math.abs(o.vy)<45)o.vy*=Math.pow(.45,subDt);
  }
  if(o.y+o.r>cup.bottom){
   o.y=cup.bottom-o.r;
   markContact(o);
-  if(o.vy>0)o.vy=Math.abs(o.vy)>75?-o.vy*.12:0;
-  /* Мягкое сопротивление качению по дну без прилипания */
-  o.vx*=Math.pow(.45,subDt);
-  o.av+=((o.vx/o.r)-o.av)*Math.min(1,subDt*16);
+  if(o.vy>0){
+   if(o.vy>110)playImpact(o.vy);
+   o.vy=Math.abs(o.vy)>75?-o.vy*.11:0;
+  }
+  o.vx*=Math.pow(.25,subDt);
+  if(Math.abs(o.vx)>25)o.av+=((o.vx/o.r)-o.av)*Math.min(1,subDt*14);
+  else o.av*=Math.pow(.04,subDt);
+ }else if(atBottom){
+  o.av*=Math.pow(.08,subDt);
  }
 }
 
 function collide(a,b){
+ if(a.sleeping&&b.sleeping)return;
+
  let dx=b.x-a.x,dy=b.y-a.y;
  const min=a.r+b.r;
  const d2=dx*dx+dy*dy;
  if(d2>=min*min)return;
 
  markContact(a,b);
-
- /* Лёгкий сдвиг при идеально симметричном вертикальном падении, чтобы шар не балансировал */
  if(Math.abs(dx)<.01)dx=(a.x<(cup.left+cup.right)*.5?.02:-.02);
 
  const d=Math.sqrt(d2)||.0001;
  const nx=dx/d,ny=dy/d;
  const over=min-d;
 
+ const rvx=b.vx-a.vx,rvy=b.vy-a.vy;
+ const vn=rvx*nx+rvy*ny;
+
+ /* Будим спящую фишку только при реальном столкновении или заметном перекрытии */
+ if((a.sleeping||b.sleeping)&&(Math.abs(vn)>18||over>1.2)){
+  a.sleeping=b.sleeping=false;
+  a.sleepTimer=b.sleepTimer=0;
+ }
+
  const invMa=1/(a.r*a.r);
  const invMb=1/(b.r*b.r);
  const invMassSum=invMa+invMb;
 
- /* Выталкивание пропорционально обратной массе с допуском slop от дрожания */
- const slop=.08;
+ /* Допуск перекрытия (slop = 0.6 px) + мягкая коррекция исключают дрожание в углах */
+ const slop=.6;
  if(over>slop){
-  const corr=(over-slop)*.9/invMassSum;
-  a.x-=nx*corr*invMa;
-  a.y-=ny*corr*invMa;
-  b.x+=nx*corr*invMb;
-  b.y+=ny*corr*invMb;
+  const corr=(over-slop)*.42/invMassSum;
+  if(!a.sleeping){a.x-=nx*corr*invMa;a.y-=ny*corr*invMa;}
+  if(!b.sleeping){b.x+=nx*corr*invMb;b.y+=ny*corr*invMb;}
  }
 
- const rvx=b.vx-a.vx,rvy=b.vy-a.vy;
- const vn=rvx*nx+rvy*ny;
  if(vn<0){
-  const restitution=vn<-85?.14:0;
+  if(vn<-95)playImpact(-vn);
+  const restitution=vn<-95?.13:0;
   const j=-(1+restitution)*vn/invMassSum;
 
-  a.vx-=j*nx*invMa;
-  a.vy-=j*ny*invMa;
-  b.vx+=j*nx*invMb;
-  b.vy+=j*ny*invMb;
+  if(!a.sleeping){a.vx-=j*nx*invMa;a.vy-=j*ny*invMa;}
+  if(!b.sleeping){b.vx+=j*nx*invMb;b.vy+=j*ny*invMb;}
 
-  /* Низкое тангенциальное трение (0.06) + естественное вращение при скатывании */
+  /* Низкое тангенциальное трение (0.06) для свободного скатывания */
   const tx=-ny,ty=nx;
   const vt=rvx*tx+rvy*ty;
   const mu=.06;
@@ -1421,13 +1697,14 @@ function collide(a,b){
   if(jt>maxF)jt=maxF;
   else if(jt<-maxF)jt=-maxF;
 
-  a.vx-=jt*tx*invMa;
-  a.vy-=jt*ty*invMa;
-  b.vx+=jt*tx*invMb;
-  b.vy+=jt*ty*invMb;
-
-  a.av-=(jt*invMa/a.r)*.85;
-  b.av-=(jt*invMb/b.r)*.85;
+  if(!a.sleeping){
+   a.vx-=jt*tx*invMa;a.vy-=jt*ty*invMa;
+   a.av-=(jt*invMa/a.r)*.65;
+  }
+  if(!b.sleeping){
+   b.vx+=jt*tx*invMb;b.vy+=jt*ty*invMb;
+   b.av-=(jt*invMb/b.r)*.65;
+  }
  }
 }
 
@@ -1440,6 +1717,9 @@ function physics(dt){
    if(!o.alive)continue;
    o.age+=subDt;
    o.lock=Math.max(0,o.lock-subDt);
+   o.scale+=(1-o.scale)*(1-Math.exp(-12*subDt));
+
+   if(o.sleeping)continue;
 
    o.vy+=1650*subDt;
    o.vx=clamp(o.vx,-1500,1500);
@@ -1450,8 +1730,7 @@ function physics(dt){
    o.rot+=o.av*subDt;
 
    o.vx*=Math.pow(.985,subDt*60);
-   o.av*=Math.pow(.92,subDt*60);
-   o.scale+=(1-o.scale)*(1-Math.exp(-12*subDt));
+   o.av*=Math.pow(.86,subDt*60);
   }
 
   for(let i=0;i<objects.length;i++){
@@ -1473,20 +1752,24 @@ function physics(dt){
   }
  }
 
- /* Порог засыпания: гасим остаточные микро-колебания лежащих машин */
+ /* Порог засыпания: полное гашение микро-дрожи и бесконечного вращения */
  for(const o of objects){
-  if(!o.alive)continue;
+  if(!o.alive||o.sleeping)continue;
   const speed=Math.hypot(o.vx,o.vy);
-  if(o.touched&&speed<10&&Math.abs(o.av)<.12){
-   const damp=Math.exp(-18*dt);
+  if(o.touched&&speed<12&&Math.abs(o.av)<.25){
+   const damp=Math.exp(-16*dt);
    o.vx*=damp;
    o.vy*=damp;
    o.av*=damp;
-   if(Math.hypot(o.vx,o.vy)<.12&&Math.abs(o.av)<.12){
+   o.sleepTimer+=dt;
+   if(o.sleepTimer>.18||(speed<.35&&Math.abs(o.av)<.08)){
     o.vx=0;
     o.vy=0;
     o.av=0;
+    o.sleeping=true;
    }
+  }else{
+   o.sleepTimer=0;
   }
  }
 
@@ -1597,6 +1880,7 @@ function secondChance(){
    o.over=0;
    return true;
   });
+  wakeAll();
   overflowTimer=0;
   if(!canDrop&&contactTimer<0)contactTimer=.2;
   resetFrameClock();
@@ -1707,6 +1991,7 @@ $("bonusBuyButton").addEventListener("click",()=>{
 
 function activate(type){
  if(gameEnded||paused)return;
+ initAudio();
  if(charges[type]<=0){openBonus(type);return;}
 
  if(type==="tow"){
@@ -1724,6 +2009,7 @@ function activate(type){
  }
 
  if(type==="shake"){
+  wakeAll();
   for(const o of objects){
    o.vx+=(Math.random()-.5)*640;
    o.vy-=130+Math.random()*280;
@@ -1761,6 +2047,7 @@ function getPrevDateStr(){
 
 function openDaily(){
  if(gameEnded||$("bonusOverlay").classList.contains("show"))return;
+ initAudio();
  paused=true;
  PlatformSDK.gameplayStop();
 
@@ -1878,6 +2165,40 @@ function renderGarageTab(tab){
  }
 
  if(tab==="upgrades"){
+  /* Раздельное управление звуком: Эффекты и Фон природы */
+  const audioPanel=document.createElement("div");
+  audioPanel.className="audio-panel";
+  audioPanel.innerHTML='<div class="fps-head"><span>🔈 Настройки звука</span><span>'+(soundEnabled?"Мастер: Вкл":"Мастер: Выкл")+'</span></div>';
+  const audioGrid=document.createElement("div");
+  audioGrid.className="audio-grid";
+
+  const sfxBtn=document.createElement("button");
+  sfxBtn.type="button";
+  sfxBtn.className="audio-toggle"+(sfxEnabled?" active":"");
+  sfxBtn.textContent="🔊 Звуки эффектов: "+(sfxEnabled?"Вкл":"Выкл");
+  sfxBtn.addEventListener("click",()=>{
+   sfxEnabled=!sfxEnabled;
+   save(STORAGE.sfx,sfxEnabled);
+   if(sfxEnabled&&soundEnabled){initAudio();playReward();}
+   renderGarageTab("upgrades");
+  });
+
+  const natBtn=document.createElement("button");
+  natBtn.type="button";
+  natBtn.className="audio-toggle"+(natureEnabled?" active":"");
+  natBtn.textContent="🌿 Фон природы: "+(natureEnabled?"Вкл":"Выкл");
+  natBtn.addEventListener("click",()=>{
+   natureEnabled=!natureEnabled;
+   save(STORAGE.nature,natureEnabled);
+   if(soundEnabled){initAudio();updateNatureGain();}
+   renderGarageTab("upgrades");
+  });
+
+  audioGrid.append(sfxBtn,natBtn);
+  audioPanel.appendChild(audioGrid);
+  root.appendChild(audioPanel);
+
+  /* Переключатель частоты кадров FPS */
   const fpsPanel=document.createElement("div");
   fpsPanel.className="fps-panel";
   const activeFpsOpt=FPS_OPTIONS.find(o=>o.value===targetFps)||FPS_OPTIONS[2];
@@ -1945,7 +2266,7 @@ function renderGarageTab(tab){
    list.appendChild(card);
   });
   root.appendChild(list);
-  $("garageNote").textContent="Апгрейды действуют во всех заездах. Настрой FPS под мощность устройства.";
+  $("garageNote").textContent="Апгрейды действуют во всех заездах. Звук и FPS сохраняются автоматически.";
  }
 
  if(tab==="themes"){
@@ -2030,6 +2351,7 @@ let garageTab="cars";
 
 function openGarage(){
  if(gameEnded||$("bonusOverlay").classList.contains("show")||$("dailyOverlay").classList.contains("show"))return;
+ initAudio();
  paused=true;
  selectedBooster=null;
  PlatformSDK.gameplayStop();
@@ -2298,7 +2620,6 @@ function frame(now){
   lastPhysicsTime=now;
  }
 
- /* Ограничитель FPS с допуском -2 мс (режим 0 = Макс без ограничений) */
  if(targetFps>0){
   const interval=1000/targetFps-2;
   if(now-lastFrameTime<interval)return;
@@ -2318,10 +2639,12 @@ function frame(now){
 
 document.addEventListener("visibilitychange",()=>{
  if(document.hidden){
+  updateNatureGain();
   if(audio&&audio.state==="running")audio.suspend().catch(()=>{});
   resetFrameClock();
  }else{
   if(soundEnabled&&audio&&audio.state==="suspended"&&!paused)audio.resume().catch(()=>{});
+  updateNatureGain();
   resetFrameClock();
   setTimeout(resizeCanvas,100);
  }
