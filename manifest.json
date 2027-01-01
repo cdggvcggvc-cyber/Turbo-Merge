@@ -1,13 +1,13 @@
 {
   "id": "./",
-  "name": "Turbo Merge",
-  "short_name": "Turbo Merge",
-  "description": "Mobile web application",
+  "name": "TURBO MERGE",
+  "short_name": "TURBO MERGE",
+  "description": "Mobile HTML5 game",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#1769ed",
+  "background_color": "#0e1118",
   "theme_color": "#0e1118",
   "icons": [
     {

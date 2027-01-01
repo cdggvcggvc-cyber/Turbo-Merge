@@ -1,11 +1,10 @@
 <!DOCTYPE html>
-<html lang="ru">
-<head>
+<html lang="ru"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#0e1118">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
+
+
+
 <title>TURBO MERGE</title>
 <style>
 :root{
@@ -316,7 +315,14 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
  .footer,.header{padding-left:max(12px,calc((100vw - 620px)/2));padding-right:max(12px,calc((100vw - 620px)/2))}
 }
 </style>
-</head>
+<meta name="theme-color" content="#0e1118" data-pwa-studio="true"><meta name="mobile-web-app-capable" content="yes" data-pwa-studio="true"><meta name="apple-mobile-web-app-capable" content="yes" data-pwa-studio="true"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" data-pwa-studio="true"><meta name="apple-mobile-web-app-title" content="TURBO MERGE" data-pwa-studio="true"><meta name="application-name" content="TURBO MERGE" data-pwa-studio="true"><meta property="og:type" content="website" data-pwa-studio="true"><meta property="og:title" content="TURBO MERGE" data-pwa-studio="true"><meta name="twitter:card" content="summary_large_image" data-pwa-studio="true"><style id="pwa-app-maker-wrapper" data-pwa-studio="true">
+html,body{overscroll-behavior:none;-webkit-touch-callout:none}
+body{-webkit-user-select:none;user-select:none}
+input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:text}
+
+html,body{touch-action:manipulation;scrollbar-width:none;-ms-overflow-style:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}
+</style><link rel="manifest" href="./manifest.json" data-pwa-studio="true"><link rel="icon" sizes="192x192" href="./icon-192.png" data-pwa-studio="true"><link rel="icon" sizes="512x512" href="./icon-512.png" data-pwa-studio="true"><link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" data-pwa-studio="true"></head>
 <body>
 
 <header class="header">
@@ -3101,5 +3107,60 @@ try {
 }
 </script>
 
-</body>
-</html>
+
+<script id="pwa-studio-runtime" data-pwa-studio="true">
+try{
+ var _wl=null;
+ function _reqWL(){
+  try{if("wakeLock" in navigator&&!document.hidden){navigator.wakeLock.request("screen").then(function(w){_wl=w;}).catch(function(){});}}catch(e){}
+ }
+ document.addEventListener("pointerdown",_reqWL,{once:true,passive:true});
+ document.addEventListener("visibilitychange",function(){if(!document.hidden)_reqWL();});
+ if(window.history&&history.pushState){
+  history.pushState({pwaStudioGuard:1},"");
+  window.addEventListener("popstate",function(){
+   try{history.pushState({pwaStudioGuard:1},"");}catch(e){}
+  });
+ }
+}catch(e){}
+
+
+try{
+ function _studioResize(){
+  try{window.dispatchEvent(new Event("resize"));}catch(e){}
+ }
+ document.addEventListener("visibilitychange",function(){
+  if(!document.hidden)setTimeout(_studioResize,120);
+ });
+ window.addEventListener("pageshow",function(){setTimeout(_studioResize,120);});
+}catch(e){}
+</script><script id="pwa-studio-service-worker" data-pwa-studio="true">
+(function(){
+ try{
+  if(!("serviceWorker" in navigator))return;
+  var refreshing=false;
+  navigator.serviceWorker.addEventListener("controllerchange",function(){
+   if(refreshing)return;
+   refreshing=true;
+   try{location.reload();}catch(e){}
+  });
+  window.addEventListener("load",function(){
+   try{
+    navigator.serviceWorker.register("./sw.js",{scope:"./"}).then(function(reg){
+     reg.update().catch(function(){});
+     if(reg.waiting)reg.waiting.postMessage({type:"SKIP_WAITING"});
+     reg.addEventListener("updatefound",function(){
+      var nw=reg.installing;
+      if(!nw)return;
+      nw.addEventListener("statechange",function(){
+       if(nw.state==="installed"&&navigator.serviceWorker.controller){
+        nw.postMessage({type:"SKIP_WAITING"});
+       }
+      });
+     });
+    }).catch(function(e){console.warn("SW:",e);});
+   }catch(e){}
+  });
+ }catch(e){}
+})();
+</script></body></html>

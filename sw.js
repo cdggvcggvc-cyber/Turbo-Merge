@@ -1,5 +1,5 @@
 "use strict";
-const CACHE_NAME="pwa-turbo-merge-v1";
+const CACHE_NAME="pwa-turbo-merge-vmydgg3j7";
 const APP_FILES=["./","./index.html","./manifest.json","./icon-192.png","./icon-512.png"];
 self.addEventListener("install",event=>{
  event.waitUntil(
@@ -20,10 +20,11 @@ self.addEventListener("fetch",event=>{
  if(request.method!=="GET")return;
  const url=new URL(request.url);
  if(url.origin!==self.location.origin)return;
- if(request.mode==="navigate"){
+
+ if(request.mode==="navigate"||url.pathname.endsWith("/index.html")||url.pathname.endsWith("/")){
   event.respondWith(
-   fetch(request).then(response=>{
-    if(response.ok){
+   fetch(new Request(request,{cache:"no-store"})).then(response=>{
+    if(response&&response.ok){
      const copy=response.clone();
      caches.open(CACHE_NAME).then(cache=>cache.put(request,copy));
     }
