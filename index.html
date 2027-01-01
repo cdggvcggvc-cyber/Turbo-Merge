@@ -55,7 +55,6 @@ button:disabled{opacity:.42;cursor:not-allowed}
 .daily-btn.ready .daily-dot{display:block}
 @keyframes pulseBtn{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 
-/* Золотисто-оранжевый акцент на кнопке Гаража */
 .garage-header{
  padding:0 10px;display:flex;align-items:center;gap:3px;
  background:linear-gradient(145deg,#3b2b14,#221a10);
@@ -292,12 +291,13 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .settings-title{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:900;margin-bottom:7px}
 .settings-title span:last-child{color:#42e8ff;font-size:9.5px}
 .fps-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.lang-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
 .toggle-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid #223042;font-size:11px;font-weight:800}
 .toggle-row:last-child{border-bottom:0;padding-bottom:0}
 .toggle-btn{padding:6px 12px;border-radius:8px;background:#1e2b3c;border:1px solid #384b63;font-size:10px;font-weight:900;min-width:68px}
 .toggle-btn.active{background:#17404b;border-color:var(--cyan);color:#7beeff}
-.fps-btn{padding:8px 3px;border-radius:8px;background:#192638;border:1px solid #34465b;font-size:9.5px;font-weight:900;color:#c7d5e6;white-space:nowrap}
-.fps-btn.active{background:#17404b;border-color:var(--cyan);color:#7beeff;box-shadow:0 0 8px rgba(66,232,255,.22)}
+.fps-btn,.lang-btn{padding:8px 3px;border-radius:8px;background:#192638;border:1px solid #34465b;font-size:9.5px;font-weight:900;color:#c7d5e6;white-space:nowrap}
+.fps-btn.active,.lang-btn.active{background:#17404b;border-color:var(--cyan);color:#7beeff;box-shadow:0 0 8px rgba(66,232,255,.22)}
 
 .daily-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:8px 0 10px}
 .daily-day{background:#111b28;border:1px solid #304158;border-radius:10px;padding:7px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:8.5px}
@@ -336,33 +336,33 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}
  <div class="brand-row">
   <div class="brand-wrap">
    <div class="brand">TURBO <span>MERGE</span></div>
-   <div class="chapter-badge" id="chapterBadge">Глава 1 • Дворовый старт</div>
+   <div class="chapter-badge" id="chapterBadge"></div>
   </div>
   <div class="header-actions">
    <div class="wallet" id="wallet">🪙 0</div>
-   <button class="daily-btn" id="dailyButton" type="button" aria-label="Ежедневная награда">🎁<span class="daily-dot"></span></button>
-   <button class="garage-header" id="headerGarageButton" type="button">🏆 Гараж</button>
-   <button class="sound-btn" id="soundButton" type="button" aria-label="Звук">🔊</button>
-   <button class="menu-btn" id="pauseButton" type="button" aria-label="Меню">☰</button>
+   <button class="daily-btn" id="dailyButton" type="button" aria-label="Daily reward">🎁<span class="daily-dot"></span></button>
+   <button class="garage-header" id="headerGarageButton" type="button"></button>
+   <button class="sound-btn" id="soundButton" type="button" aria-label="Sound">🔊</button>
+   <button class="menu-btn" id="pauseButton" type="button" aria-label="Menu">☰</button>
   </div>
  </div>
  <div class="stats">
-  <div class="stat"><div class="stat-label">Счёт</div><div class="stat-value" id="score">0</div></div>
-  <div class="stat"><div class="stat-label">Рекорд</div><div class="stat-value" id="best">0</div></div>
-  <div class="stat"><div class="stat-label">Следующий</div><div class="next-stat"><span class="next-icon" id="nextIcon">🛴</span><span class="next-name" id="nextName">Кик-скутер</span></div></div>
+  <div class="stat"><div class="stat-label" id="statScoreLbl"></div><div class="stat-value" id="score">0</div></div>
+  <div class="stat"><div class="stat-label" id="statBestLbl"></div><div class="stat-value" id="best">0</div></div>
+  <div class="stat"><div class="stat-label" id="statNextLbl"></div><div class="next-stat"><span class="next-icon" id="nextIcon">🛴</span><span class="next-name" id="nextName"></span></div></div>
  </div>
 </header>
 
 <main class="game-area" id="gameArea">
  <canvas id="game"></canvas>
  <div class="missions" id="missionChips"></div>
- <div class="hint" id="hint">ВОДИ ПАЛЬЦЕМ ИЛИ СТРЕЛКАМИ • ENTER / ПРОБЕЛ — СБРОС</div>
+ <div class="hint" id="hint"></div>
  <div class="combo" id="comboDisplay"></div>
 
  <div class="story-toast" id="storyToast">
   <div class="story-toast-icon" id="storyToastIcon">🚗</div>
   <div class="story-toast-body">
-   <div class="story-toast-title" id="storyToastTitle">НОВАЯ МАШИНА ОТКРЫТА!</div>
+   <div class="story-toast-title" id="storyToastTitle"></div>
    <div class="story-toast-text" id="storyToastText"></div>
   </div>
  </div>
@@ -371,123 +371,127 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}
  <div class="overlay show" id="mainMenuOverlay"><div class="modal">
   <div class="modal-icon">🏎️</div>
   <div class="menu-logo">TURBO <span>MERGE</span></div>
-  <div class="menu-chapter" id="menuChapter">Глава 1 • Дворовый старт</div>
-  <p>Соединяй одинаковый транспорт, собирай комбо и пройди путь от дворового самоката до Короля Трека!</p>
+  <div class="menu-chapter" id="menuChapter"></div>
+  <p id="menuDesc"></p>
   <div class="menu-stats">
-   <div class="menu-stat"><small>РЕКОРД</small><strong id="menuBest">0</strong></div>
-   <div class="menu-stat"><small>БАЛАНС</small><strong id="menuCoins">🪙 0</strong></div>
-   <div class="menu-stat"><small>ГАРАЖ</small><strong id="menuUnlocked">1/11</strong></div>
+   <div class="menu-stat"><small id="menuBestLbl"></small><strong id="menuBest">0</strong></div>
+   <div class="menu-stat"><small id="menuCoinsLbl"></small><strong id="menuCoins">🪙 0</strong></div>
+   <div class="menu-stat"><small id="menuGarageLbl"></small><strong id="menuUnlocked">1/11</strong></div>
   </div>
-  <button class="btn-primary" id="startGameButton" type="button">▶ НАЧАТЬ ИГРУ</button>
-  <button class="secondary-button" id="menuNewRunButton" type="button" style="display:none;margin-top:0;margin-bottom:8px">↻ НАЧАТЬ НОВЫЙ ЗАЕЗД</button>
+  <button class="btn-primary" id="startGameButton" type="button"></button>
+  <button class="secondary-button" id="menuNewRunButton" type="button" style="display:none;margin-top:0;margin-bottom:8px"></button>
   <div class="menu-row">
-   <button class="btn-gold" id="menuGarageButton" type="button">🏆 ГАРАЖ И АПГРЕЙД</button>
-   <button class="btn-dark" id="menuDailyButton" type="button">🎁 ПОДАРОК ДНЯ</button>
+   <button class="btn-gold" id="menuGarageButton" type="button"></button>
+   <button class="btn-dark" id="menuDailyButton" type="button"></button>
   </div>
-  <button class="btn-dark" id="menuSettingsButton" type="button">⚙️ НАСТРОЙКИ И ЗВУК</button>
+  <button class="btn-dark" id="menuSettingsButton" type="button"></button>
  </div></div>
 
  <!-- ПАУЗА -->
  <div class="overlay" id="pauseOverlay"><div class="modal">
   <div class="modal-icon">⏸️</div>
-  <h1>Заезд на паузе</h1>
-  <p>Отдохни, проверь настройки графики и звука или вернись в главное меню.</p>
-  <button class="btn-primary" id="resumeButton" type="button">▶ ПРОДОЛЖИТЬ</button>
-  <button class="btn-gold" id="pauseGarageButton" type="button" style="margin-bottom:8px">🏆 ОТКРЫТЬ ГАРАЖ</button>
-  <button class="btn-dark" id="pauseSettingsButton" type="button" style="margin-bottom:8px">⚙️ НАСТРОЙКИ И ЗВУК</button>
-  <button class="secondary-button" id="pauseRestartButton" type="button" style="margin-top:0;margin-bottom:7px">↻ НАЧАТЬ ЗАНОВО</button>
-  <button class="secondary-button" id="pauseToMenuButton" type="button" style="margin-top:0">🏠 В ГЛАВНОЕ МЕНЮ</button>
+  <h1 id="pauseTitle"></h1>
+  <p id="pauseDesc"></p>
+  <button class="btn-primary" id="resumeButton" type="button"></button>
+  <button class="btn-gold" id="pauseGarageButton" type="button" style="margin-bottom:8px"></button>
+  <button class="btn-dark" id="pauseSettingsButton" type="button" style="margin-bottom:8px"></button>
+  <button class="secondary-button" id="pauseRestartButton" type="button" style="margin-top:0;margin-bottom:7px"></button>
+  <button class="secondary-button" id="pauseToMenuButton" type="button" style="margin-top:0"></button>
  </div></div>
 
  <!-- НАСТРОЙКИ -->
  <div class="overlay" id="settingsOverlay"><div class="modal">
   <div class="modal-icon">⚙️</div>
-  <h1>Настройки</h1>
+  <h1 id="settingsTitle"></h1>
   <div class="settings-group">
-   <div class="settings-title"><span>🔈 Аудио и отклик</span><span id="settingsMasterStatus">Включено</span></div>
+   <div class="settings-title"><span id="settingsLangTitle"></span><span id="settingsLangActive">RU</span></div>
+   <div class="lang-grid" id="settingsLangGrid"></div>
+  </div>
+  <div class="settings-group">
+   <div class="settings-title"><span id="settingsAudioTitle"></span><span id="settingsMasterStatus"></span></div>
    <div class="toggle-row">
-    <span>🔊 Звуки эффектов</span>
-    <button class="toggle-btn" id="toggleSfxBtn" type="button">ВКЛ</button>
+    <span id="lblSfx"></span>
+    <button class="toggle-btn" id="toggleSfxBtn" type="button"></button>
    </div>
    <div class="toggle-row">
-    <span>🌊 Фон природы (прибой)</span>
-    <button class="toggle-btn" id="toggleNatureBtn" type="button">ВКЛ</button>
+    <span id="lblNature"></span>
+    <button class="toggle-btn" id="toggleNatureBtn" type="button"></button>
    </div>
    <div class="toggle-row">
-    <span>📳 Вибрация</span>
-    <button class="toggle-btn" id="toggleVibroBtn" type="button">ВКЛ</button>
+    <span id="lblVibro"></span>
+    <button class="toggle-btn" id="toggleVibroBtn" type="button"></button>
    </div>
   </div>
   <div class="settings-group">
-   <div class="settings-title"><span>⚡ Частота кадров (FPS)</span><span id="settingsFpsLabel">120 FPS</span></div>
+   <div class="settings-title"><span id="settingsFpsTitle"></span><span id="settingsFpsLabel"></span></div>
    <div class="fps-grid" id="settingsFpsGrid"></div>
   </div>
-  <p style="margin-bottom:8px">Управление: на телефоне — палец; на Smart TV и ПК — стрелки ← → для крана, Enter / ↓ / Пробел для сброса, Назад — Пауза.</p>
-  <button class="garage-close" id="settingsCloseButton" type="button">ГОТОВО</button>
+  <p id="settingsControlsDesc" style="margin-bottom:8px"></p>
+  <button class="garage-close" id="settingsCloseButton" type="button"></button>
  </div></div>
 
  <!-- КОНЕЦ ИГРЫ -->
  <div class="overlay" id="gameOver"><div class="modal">
   <div class="modal-icon">🏁</div>
-  <h1>Заезд завершён!</h1>
-  <p id="gameOverLore">Бокс переполнен — пора подвести итоги заезда и прокачать гараж.</p>
+  <h1 id="gameOverTitle"></h1>
+  <p id="gameOverLore"></p>
   <div class="final-stats">
-   <div class="final-stat"><small>ТВОЙ СЧЁТ</small><strong id="finalScore">0</strong></div>
-   <div class="final-stat"><small>РЕКОРД</small><strong id="finalBest">0</strong></div>
-   <div class="final-stat"><small>МАКС. АВТО</small><strong id="finalCar">🛴</strong><span class="stat-sub" id="finalCarName">Ур. 1/11</span></div>
-   <div class="final-stat"><small>ВРЕМЯ ПАРТИИ</small><strong id="finalTime">00:00</strong></div>
+   <div class="final-stat"><small id="goScoreLbl"></small><strong id="finalScore">0</strong></div>
+   <div class="final-stat"><small id="goBestLbl"></small><strong id="finalBest">0</strong></div>
+   <div class="final-stat"><small id="goMaxCarLbl"></small><strong id="finalCar">🛴</strong><span class="stat-sub" id="finalCarName"></span></div>
+   <div class="final-stat"><small id="goTimeLbl"></small><strong id="finalTime">00:00</strong></div>
   </div>
-  <div class="economy-note" id="earnedCoins">Награда за заезд: +0 🪙</div>
-  <button class="second-chance" id="secondChanceButton" type="button">❤️ ВТОРОЙ ШАНС — УБРАТЬ МЕЛКИЕ</button>
-  <button class="bonus-claim" id="doubleCoinsButton" type="button">📺 ЗАБРАТЬ x2 МОНЕТ</button>
-  <button class="restart" id="restartButton" type="button">↻ НОВЫЙ ЗАЕЗД</button>
-  <button class="secondary-button" id="gameOverMenuButton" type="button" style="margin-top:0">🏠 В ГЛАВНОЕ МЕНЮ</button>
+  <div class="economy-note" id="earnedCoins"></div>
+  <button class="second-chance" id="secondChanceButton" type="button"></button>
+  <button class="bonus-claim" id="doubleCoinsButton" type="button"></button>
+  <button class="restart" id="restartButton" type="button"></button>
+  <button class="secondary-button" id="gameOverMenuButton" type="button" style="margin-top:0"></button>
  </div></div>
 
  <!-- ПОПОЛНЕНИЕ БУСТЕРА -->
  <div class="overlay" id="bonusOverlay"><div class="modal">
   <div class="modal-icon" id="bonusIcon">🎁</div>
-  <h1 id="bonusTitle">Пополнение бустера</h1>
-  <p id="bonusDescription">Выбери способ получения дополнительного заряда.</p>
-  <button class="bonus-claim" id="bonusAdButton" type="button">▶ ПОЛУЧИТЬ ЗА ПРОСМОТР</button>
-  <button class="secondary-button" id="bonusBuyButton" type="button">🪙 КУПИТЬ ЗА 80 МОНЕТ</button>
-  <button class="secondary-button" id="bonusCloseButton" type="button">ОТМЕНА</button>
+  <h1 id="bonusTitle"></h1>
+  <p id="bonusDescription"></p>
+  <button class="bonus-claim" id="bonusAdButton" type="button"></button>
+  <button class="secondary-button" id="bonusBuyButton" type="button"></button>
+  <button class="secondary-button" id="bonusCloseButton" type="button"></button>
   <div class="modal-note" id="bonusNote"></div>
  </div></div>
 
  <!-- ЕЖЕДНЕВНЫЙ ЗАЕЗД -->
  <div class="overlay" id="dailyOverlay"><div class="modal">
   <div class="modal-icon">📅</div>
-  <h1>Ежедневный заезд</h1>
-  <p>Заходи в гараж каждый день, чтобы забирать монеты и редкие бустеры.</p>
+  <h1 id="dailyTitle"></h1>
+  <p id="dailyDesc"></p>
   <div class="daily-grid" id="dailyGrid"></div>
-  <button class="bonus-claim" id="dailyClaimButton" type="button">🎁 ЗАБРАТЬ НАГРАДУ</button>
-  <button class="secondary-button" id="dailyCloseButton" type="button">ЗАКРЫТЬ</button>
+  <button class="bonus-claim" id="dailyClaimButton" type="button"></button>
+  <button class="secondary-button" id="dailyCloseButton" type="button"></button>
  </div></div>
 
  <!-- ГАРАЖ -->
  <div class="overlay" id="garageOverlay"><div class="modal">
-  <div class="garage-top"><h1>🚘 Гараж</h1><div class="garage-balance" id="garageBalance">🪙 0</div></div>
+  <div class="garage-top"><h1 id="garageTitle"></h1><div class="garage-balance" id="garageBalance">🪙 0</div></div>
   <div class="tabs">
-   <button class="tab active" id="carsTab" type="button">🚘 Авто</button>
-   <button class="tab" id="upgradesTab" type="button">⚡ Апгрейд</button>
-   <button class="tab" id="themesTab" type="button">🎨 Темы</button>
-   <button class="tab" id="missionsTab" type="button">🎯 Миссии</button>
+   <button class="tab active" id="carsTab" type="button"></button>
+   <button class="tab" id="upgradesTab" type="button"></button>
+   <button class="tab" id="themesTab" type="button"></button>
+   <button class="tab" id="missionsTab" type="button"></button>
   </div>
   <div id="garageContent"></div>
-  <button class="garage-close" id="garageCloseButton" type="button">ЗАКРЫТЬ</button>
+  <button class="garage-close" id="garageCloseButton" type="button"></button>
   <div class="modal-note" id="garageNote"></div>
  </div></div>
 </main>
 
 <footer class="footer">
  <div class="boosters">
-  <button class="booster has-charge" id="towButton" type="button"><span class="booster-title">🚜 Эвакуатор</span><span class="booster-count" id="towCount">Заряд: 1</span></button>
-  <button class="booster has-charge" id="shakeButton" type="button"><span class="booster-title">⚡ Тряска</span><span class="booster-count" id="shakeCount">Заряд: 1</span></button>
-  <button class="booster has-charge" id="tuneButton" type="button"><span class="booster-title">🔧 Тюнинг</span><span class="booster-count" id="tuneCount">Заряд: 1</span></button>
+  <button class="booster has-charge" id="towButton" type="button"><span class="booster-title" id="towTitle"></span><span class="booster-count" id="towCount"></span></button>
+  <button class="booster has-charge" id="shakeButton" type="button"><span class="booster-title" id="shakeTitle"></span><span class="booster-count" id="shakeCount"></span></button>
+  <button class="booster has-charge" id="tuneButton" type="button"><span class="booster-title" id="tuneTitle"></span><span class="booster-count" id="tuneCount"></span></button>
  </div>
  <button class="evolution-button" id="evolutionButton" type="button">
-  <div class="evolution-title"><span>ПУТЬ ЭВОЛЮЦИИ</span><span>ГАРАЖ ›</span></div>
+  <div class="evolution-title"><span id="evoPathLbl"></span><span id="evoGarageLbl"></span></div>
   <div class="evolution" id="evolution"></div>
  </button>
 </footer>
@@ -496,48 +500,484 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}
 (()=>{
 "use strict";
 
-/* ---------- СЮЖЕТ, МОДЕЛИ И БАЛАНС ---------- */
-const CHAPTERS=[
- {min:0,max:2,name:"Глава 1 • Дворовый старт",desc:"Начинаешь с электросамоката во дворе — главная цель выбраться на настоящую дорогу."},
- {min:3,max:5,name:"Глава 2 • Ночные улицы",desc:"Уличный стритрейсинг, неон и гонки под огнями ночного мегаполиса."},
- {min:6,max:7,name:"Глава 3 • Про-лига",desc:"Мощные пикапы, дым жжёной резины и первые контракты со спонсорами."},
- {min:8,max:10,name:"Глава 4 • Королевский Гран-при",desc:"Элита автоспорта: болиды, гиперкары и битва за титул Короля Трека."}
+/* ---------- ЛОКАЛИЗАЦИЯ (RU, EN, TR, ES, PT) ---------- */
+const LANG_OPTIONS=[
+ {code:"ru",label:"🇷🇺 RU"},
+ {code:"en",label:"🇬🇧 EN"},
+ {code:"tr",label:"🇹🇷 TR"},
+ {code:"es",label:"🇪🇸 ES"},
+ {code:"pt",label:"🇵🇹 PT"}
 ];
 
+const LOCALES={ru:"ru-RU",en:"en-US",tr:"tr-TR",es:"es-ES",pt:"pt-BR"};
+
+const I18N={
+ ru:{
+  garageShort:"🏆 Гараж",score:"Счёт",best:"Рекорд",next:"Следующий",
+  hintMove:"ВОДИ ПАЛЬЦЕМ ИЛИ СТРЕЛКАМИ • ENTER / ПРОБЕЛ — СБРОС",
+  hintTow:"НАЖМИ НА МАШИНУ, ЧТОБЫ ЭВАКУИРОВАТЬ (ИЛИ СНОВА НА КНОПКУ)",
+  menuDesc:"Соединяй одинаковый транспорт, собирай комбо и пройди путь от дворового самоката до Короля Трека!",
+  bestUpper:"РЕКОРД",coinsUpper:"БАЛАНС",garageUpper:"ГАРАЖ",
+  startGame:"▶ НАЧАТЬ ИГРУ",continueGame:"▶ ПРОДОЛЖИТЬ ЗАЕЗД",newRun:"↻ НАЧАТЬ НОВЫЙ ЗАЕЗД",
+  menuGarage:"🏆 ГАРАЖ И АПГРЕЙД",menuDaily:"🎁 ПОДАРОК ДНЯ",menuSettings:"⚙️ НАСТРОЙКИ И ЗВУК",
+  pauseTitle:"Заезд на паузе",pauseDesc:"Отдохни, проверь настройки графики и звука или вернись в главное меню.",
+  resume:"▶ ПРОДОЛЖИТЬ",pauseGarage:"🏆 ОТКРЫТЬ ГАРАЖ",pauseSettings:"⚙️ НАСТРОЙКИ И ЗВУК",
+  pauseRestart:"↻ НАЧАТЬ ЗАНОВО",toMenu:"🏠 В ГЛАВНОЕ МЕНЮ",
+  settingsTitle:"Настройки",langTitle:"🌐 Язык игры",audioTitle:"🔈 Аудио и отклик",
+  masterOn:"Мастер: Вкл",masterOff:"Мастер: Выкл",on:"ВКЛ",off:"ВЫКЛ",
+  sfxLbl:"🔊 Звуки эффектов",natureLbl:"🌊 Фон природы (прибой)",vibroLbl:"📳 Вибрация",
+  fpsTitle:"⚡ Частота кадров (FPS)",fpsMax:"Макс (240+)",
+  controlsDesc:"Управление: на телефоне — палец; на Smart TV и ПК — стрелки ← → для крана, Enter / ↓ / Пробел для сброса, Назад — Пауза.",
+  done:"ГОТОВО",
+  gameOverTitle:"Заезд завершён!",yourScore:"ТВОЙ СЧЁТ",maxCar:"МАКС. АВТО",partyTime:"ВРЕМЯ ПАРТИИ",
+  runReward:"Награда за заезд",rewardDoubled:"Награда удвоена",
+  secondChance:"❤️ ВТОРОЙ ШАНС — УБРАТЬ МЕЛКИЕ",
+  doubleCoins:"📺 ЗАБРАТЬ x2 МОНЕТ",loading:"ЗАГРУЗКА...",rewardGot:"✓ НАГРАДА ПОЛУЧЕНА",
+  newRace:"↻ НОВЫЙ ЗАЕЗД",
+  bonusPrefix:"Пополнение: ",getAd:"▶ ПОЛУЧИТЬ ЗА ПРОСМОТР",buyCoins:"🪙 КУПИТЬ ЗА {p} МОНЕТ",cancel:"ОТМЕНА",
+  bonusNote:"Цена покупки за заезд: 80 → 160 → 300 🪙. Реклама даёт +1 заряд бесплатно.",
+  dailyTitle:"Ежедневный заезд",dailyDesc:"Заходи в гараж каждый день, чтобы забирать монеты и редкие бустеры.",
+  dailyClaim:"🎁 ЗАБРАТЬ НАГРАДУ",dailyDone:"✓ НАГРАДА УЖЕ ПОЛУЧЕНА СЕГОДНЯ",close:"ЗАКРЫТЬ",dayWord:"ДЕНЬ",
+  garageTitle:"🚘 Гараж",tabCars:"🚘 Авто",tabUpgrades:"⚡ Апгрейд",tabThemes:"🎨 Темы",tabMissions:"🎯 Миссии",
+  charge:"Заряд: {n}",emptyBonus:"0 • 📺 Бонус",evoPath:"ПУТЬ ЭВОЛЮЦИИ",evoGarage:"ГАРАЖ ›",
+  lv:"Ур.",secret:"Секретно",collectPair:"Собери пару",startTag:"Старт",ptsTag:"очк.",
+  carMeta:"Собрано за всё время: {c} • Очки за слияние: {p}",baseTag:"База",
+  noteCars:"Нажми на открытую машину, чтобы прочитать её историю. Прогресс: {u}/11 моделей.",
+  maxLvl:"Максимальный уровень",nextLvl:"Следующий: Ур. {n}",maxShort:"МАКС",
+  noteUpgrades:"Постоянные улучшения гаража действуют во всех заездах.",
+  activeTheme:"АКТИВНА",inGarage:"В ГАРАЖЕ",chosen:"Выбрана",apply:"Применить",buy:"Купить",
+  noteThemes:"Темы меняют стиль игрового стакана и трассы.",
+  allStagesDone:"Все этапы выполнены сегодня!",stageFmt:"Этап {s}/3 • {p}/{g}",
+  claimed:"Получено",claim:"Забрать",inProgress:"В процессе",
+  noteMissions:"Ежедневные задания сбрасываются каждые сутки.",
+  claimChip:"Забрать +🪙{r}",doneChip:"✓ Готово",
+  danger:"ОПАСНОСТЬ: {s}с",sec:"с",
+  unlockTitle:"ОТКРЫТА МОДЕЛЬ УР. {n}: {name}",
+  megaFinish:"МЕГА-ФИНИШ! +10 000",kingBlast:"КОРОЛЬ ТРЕКА! +5000",
+  towed:"ЭВАКУИРОВАНО",secondChancePop:"ВТОРОЙ ШАНС!",adCharge:"+1 ЗАРЯД ПОЛУЧЕН",
+  boughtCharge:"-{p} 🪙  +1 ЗАРЯД",shakePop:"ТРЯСКА!",waitNext:"ДОЖДИСЬ СЛЕДУЮЩЕГО АВТО",
+  maxTune:"МАКС. УРОВЕНЬ ТЮНИНГА!",tunePop:"ТЮНИНГ +1!",
+  chapters:[
+   {name:"Глава 1 • Дворовый старт",desc:"Начинаешь с электросамоката во дворе — главная цель выбраться на настоящую дорогу."},
+   {name:"Глава 2 • Ночные улицы",desc:"Уличный стритрейсинг, неон и гонки под огнями ночного мегаполиса."},
+   {name:"Глава 3 • Про-лига",desc:"Мощные пикапы, дым жжёной резины и первые контракты со спонсорами."},
+   {name:"Глава 4 • Королевский Гран-при",desc:"Элита автоспорта: болиды, гиперкары и битва за титул Короля Трека."}
+  ],
+  levels:[
+   {name:"Кик-скутер",lore:"Твой первый транспорт во дворе. Маленький, юркий, с него начинается легенда."},
+   {name:"Электробайк",lore:"Бесшумный городской скутер курьеров. Уже быстрее ветра в переулках."},
+   {name:"Классика Турбо",lore:"Дедушкин седан с прикрученной турбиной из гаража. Ревет громко, едет бодро."},
+   {name:"Уличный Хэтч",lore:"Король ночных парковок с неоновой подсветкой дна и мощным сабвуфером."},
+   {name:"Ночное Такси",lore:"Знает каждый срез в мегаполисе и проскакивает любой светофор на жёлтый."},
+   {name:"Перехватчик",lore:"Мощный движок V8 и проблесковые огни, перед которыми расступается весь трафик."},
+   {name:"Монстр-Пикап",lore:"Лифтованная подвеска и огромные колёса — проедет там, где кончается асфальт."},
+   {name:"Дрифт-Корч",lore:"Минимум лишнего веса, максимум угла. Живёт в облаке дыма от покрышек."},
+   {name:"Болид Формулы",lore:"Чистая аэродинамика и карбон. Проходит шпильки с перегрузкой в 4G."},
+   {name:"Гиперкар Апекс",lore:"Штучный шедевр инженерии. Разгон до сотни быстрее, чем ты моргнёшь."},
+   {name:"Король Трека",lore:"Абсолютная вершина автоспорта. Две такие легенды вызывают Мега-Финиш!"}
+  ],
+  boosters:{
+   tow:{title:"Эвакуатор",desc:"Убирает любую выбранную машину со стакана, освобождая место."},
+   shake:{title:"Тряска",desc:"Встряхивает все машины в боксе — помогает дотянуться до слияний."},
+   tune:{title:"Тюнинг",desc:"Повышает уровень текущей машины в захвате на +1 (до 6 ур.)."}
+  },
+  themes:["Стандартный неон","Ночной трек F1","Киберпанк","Токио Дрифт","Золотой гараж","Карбон Гипер"],
+  upgrades:[
+   {name:"Магнит монет",desc:"+15% монет с каждой партии и комбо за уровень."},
+   {name:"Усиленный борт",desc:"+0.4 сек к таймеру переполнения стакана за уровень."},
+   {name:"Турбо-комбо",desc:"+15% бонусных очков при комбо-слияниях за уровень."}
+  ],
+  missions:{
+   merges:["15 слияний","45 слияний","100 слияний"],mergesChip:"слияний",
+   combo:["Комбо x3","Комбо x4","Комбо x5"],
+   level:["Собери 5 ур.","Собери 7 ур.","Собери 9 ур."]
+  }
+ },
+ en:{
+  garageShort:"🏆 Garage",score:"Score",best:"Best",next:"Next",
+  hintMove:"DRAG OR USE ARROWS • ENTER / SPACE TO DROP",
+  hintTow:"TAP A VEHICLE TO TOW IT AWAY (OR TAP BUTTON TO CANCEL)",
+  menuDesc:"Merge matching vehicles, build combos, and rise from a backyard scooter to the Track King!",
+  bestUpper:"BEST",coinsUpper:"COINS",garageUpper:"GARAGE",
+  startGame:"▶ PLAY",continueGame:"▶ CONTINUE RACE",newRun:"↻ NEW RACE",
+  menuGarage:"🏆 GARAGE & UPGRADES",menuDaily:"🎁 DAILY BONUS",menuSettings:"⚙️ SETTINGS & AUDIO",
+  pauseTitle:"Race Paused",pauseDesc:"Take a break, tweak graphics & sound settings, or return to the main menu.",
+  resume:"▶ RESUME",pauseGarage:"🏆 OPEN GARAGE",pauseSettings:"⚙️ SETTINGS & AUDIO",
+  pauseRestart:"↻ RESTART RACE",toMenu:"🏠 MAIN MENU",
+  settingsTitle:"Settings",langTitle:"🌐 Language",audioTitle:"🔈 Audio & Haptics",
+  masterOn:"Master: On",masterOff:"Master: Off",on:"ON",off:"OFF",
+  sfxLbl:"🔊 Sound Effects",natureLbl:"🌊 Nature Ambience",vibroLbl:"📳 Vibration",
+  fpsTitle:"⚡ Frame Rate (FPS)",fpsMax:"Max (240+)",
+  controlsDesc:"Controls: Touch drag on mobile; Arrow keys ← → and Enter / ↓ / Space on Smart TV & PC, Back for Pause.",
+  done:"DONE",
+  gameOverTitle:"Race Finished!",yourScore:"YOUR SCORE",maxCar:"MAX VEHICLE",partyTime:"RACE TIME",
+  runReward:"Race reward",rewardDoubled:"Reward doubled",
+  secondChance:"❤️ SECOND CHANCE — CLEAR SMALL",
+  doubleCoins:"📺 CLAIM x2 COINS",loading:"LOADING...",rewardGot:"✓ REWARD CLAIMED",
+  newRace:"↻ PLAY AGAIN",
+  bonusPrefix:"Refill: ",getAd:"▶ FREE FOR WATCHING AD",buyCoins:"🪙 BUY FOR {p} COINS",cancel:"CANCEL",
+  bonusNote:"Coin cost per race: 80 → 160 → 300 🪙. Ads grant +1 charge for free.",
+  dailyTitle:"Daily Drive",dailyDesc:"Come back every day to claim free coins and rare boosters.",
+  dailyClaim:"🎁 CLAIM REWARD",dailyDone:"✓ ALREADY CLAIMED TODAY",close:"CLOSE",dayWord:"DAY",
+  garageTitle:"🚘 Garage",tabCars:"🚘 Cars",tabUpgrades:"⚡ Upgrades",tabThemes:"🎨 Themes",tabMissions:"🎯 Missions",
+  charge:"Left: {n}",emptyBonus:"0 • 📺 Bonus",evoPath:"EVOLUTION PATH",evoGarage:"GARAGE ›",
+  lv:"Lv.",secret:"Locked",collectPair:"Merge a pair",startTag:"Starter",ptsTag:"pts",
+  carMeta:"Total merged: {c} • Merge points: {p}",baseTag:"Base",
+  noteCars:"Tap any unlocked vehicle to read its story. Progress: {u}/11 models.",
+  maxLvl:"Max level reached",nextLvl:"Next: Lv. {n}",maxShort:"MAX",
+  noteUpgrades:"Permanent garage upgrades apply to all future races.",
+  activeTheme:"ACTIVE",inGarage:"OWNED",chosen:"Selected",apply:"Apply",buy:"Buy",
+  noteThemes:"Themes customize the arena cup and track style.",
+  allStagesDone:"All stages completed today!",stageFmt:"Stage {s}/3 • {p}/{g}",
+  claimed:"Claimed",claim:"Claim",inProgress:"Active",
+  noteMissions:"Daily missions reset every 24 hours.",
+  claimChip:"Claim +🪙{r}",doneChip:"✓ Done",
+  danger:"DANGER: {s}s",sec:"s",
+  unlockTitle:"UNLOCKED LV. {n}: {name}",
+  megaFinish:"MEGA FINISH! +10,000",kingBlast:"TRACK KING! +5,000",
+  towed:"TOWED AWAY",secondChancePop:"SECOND CHANCE!",adCharge:"+1 CHARGE RECEIVED",
+  boughtCharge:"-{p} 🪙  +1 CHARGE",shakePop:"SHAKE!",waitNext:"WAIT FOR NEXT VEHICLE",
+  maxTune:"MAX TUNE LEVEL!",tunePop:"TUNED +1!",
+  chapters:[
+   {name:"Chapter 1 • Backyard Start",desc:"Starting with a backyard scooter — your goal is to hit the real asphalt."},
+   {name:"Chapter 2 • Night Streets",desc:"Underground street racing, neon lights, and roaring engines through the city."},
+   {name:"Chapter 3 • Pro League",desc:"Heavy monster pickups, tire smoke, and your first sponsor contracts."},
+   {name:"Chapter 4 • Royal Grand Prix",desc:"Elite motorsport: Formula racers, hypercars, and the Track King crown."}
+  ],
+  levels:[
+   {name:"Kick Scooter",lore:"Your first ride in the yard. Light, nimble, where every legend begins."},
+   {name:"E-Scooter",lore:"Silent urban courier bike. Already faster than the wind in tight alleys."},
+   {name:"Classic Turbo",lore:"Grandpa's sedan with a backyard turbo bolted on. Loud and spirited."},
+   {name:"Street Hatch",lore:"King of midnight meets with neon underglow and a booming subwoofer."},
+   {name:"Night Taxi",lore:"Knows every shortcut in the megacity and beats every yellow light."},
+   {name:"Interceptor",lore:"V8 muscle with flashing beacons that clears the entire midnight highway."},
+   {name:"Monster Pickup",lore:"Lifted suspension and giant tires — drives where the road ends."},
+   {name:"Drift Beast",lore:"Zero extra weight, maximum angle. Lives inside a cloud of burnt rubber."},
+   {name:"Formula Racer",lore:"Pure aerodynamics and carbon fiber. Takes hairpins at 4G."},
+   {name:"Apex Hypercar",lore:"Bespoke engineering marvel. Zero to sixty faster than a blink."},
+   {name:"Track King",lore:"The absolute pinnacle. Merging two legends triggers a Mega Finish!"}
+  ],
+  boosters:{
+   tow:{title:"Tow Truck",desc:"Removes any chosen vehicle from the arena to free up space."},
+   shake:{title:"Shake",desc:"Shakes all vehicles in the box to help trigger new merges."},
+   tune:{title:"Tune Up",desc:"Upgrades the current vehicle in the crane by +1 (up to Lv. 6)."}
+  },
+  themes:["Standard Neon","F1 Night Track","Cyberpunk","Tokyo Drift","Golden Garage","Carbon Hyper"],
+  upgrades:[
+   {name:"Coin Magnet",desc:"+15% coins from races and combo merges per level."},
+   {name:"Reinforced Rim",desc:"+0.4s added to the overflow danger timer per level."},
+   {name:"Turbo Combo",desc:"+15% bonus score on combo chains per level."}
+  ],
+  missions:{
+   merges:["15 merges","45 merges","100 merges"],mergesChip:"merges",
+   combo:["Combo x3","Combo x4","Combo x5"],
+   level:["Build Lv. 5","Build Lv. 7","Build Lv. 9"]
+  }
+ },
+ tr:{
+  garageShort:"🏆 Garaj",score:"Skor",best:"Rekor",next:"Sıradaki",
+  hintMove:"PARMAK VEYA OKLARLA SÜRÜKLE • ENTER / BOŞLUK — BIRAK",
+  hintTow:"KALDIRMAK İÇİN BİR ARACA DOKUN (İPTAL İÇİN TEKRAR BAS)",
+  menuDesc:"Aynı araçları birleştir, kombo yap ve mahalle scooterından Pist Kralına yüksel!",
+  bestUpper:"REKOR",coinsUpper:"ALTIN",garageUpper:"GARAJ",
+  startGame:"▶ OYNA",continueGame:"▶ YARIŞA DEVAM ET",newRun:"↻ YENİ YARIŞ",
+  menuGarage:"🏆 GARAJ & GELİŞTİR",menuDaily:"🎁 GÜNLÜK ÖDÜL",menuSettings:"⚙️ AYARLAR & SES",
+  pauseTitle:"Yarış Duraklatıldı",pauseDesc:"Mola ver, grafik ve ses ayarlarını düzenle ya da ana menüye dön.",
+  resume:"▶ DEVAM ET",pauseGarage:"🏆 GARAJI AÇ",pauseSettings:"⚙️ AYARLAR & SES",
+  pauseRestart:"↻ YENİDEN BAŞLAT",toMenu:"🏠 ANA MENÜ",
+  settingsTitle:"Ayarlar",langTitle:"🌐 Oyun Dili",audioTitle:"🔈 Ses ve Titreşim",
+  masterOn:"Ana Ses: Açık",masterOff:"Ana Ses: Kapalı",on:"AÇIK",off:"KAPALI",
+  sfxLbl:"🔊 Efekt Sesleri",natureLbl:"🌊 Doğa Sesi (Dalga)",vibroLbl:"📳 Titreşim",
+  fpsTitle:"⚡ Kare Hızı (FPS)",fpsMax:"Maks (240+)",
+  controlsDesc:"Kontroller: Mobilde dokunarak; Smart TV ve PC'de ← → okları ile hareket, Enter / ↓ / Boşluk ile bırak, Geri ile Duraklat.",
+  done:"TAMAM",
+  gameOverTitle:"Yarış Bitti!",yourScore:"SKORUN",maxCar:"EN YÜKSEK",partyTime:"YARIŞ SÜRESİ",
+  runReward:"Yarış ödülü",rewardDoubled:"Ödül ikiye katlandı",
+  secondChance:"❤️ İKİNCİ ŞANS — KÜÇÜKLERİ TEMİZLE",
+  doubleCoins:"📺 x2 ALTIN AL",loading:"YÜKLENİYOR...",rewardGot:"✓ ÖDÜL ALINDI",
+  newRace:"↻ TEKRAR OYNA",
+  bonusPrefix:"Yenile: ",getAd:"▶ REKLAM İZLE VE AL",buyCoins:"🪙 {p} ALTINA AL",cancel:"İPTAL",
+  bonusNote:"Yarış başı fiyat: 80 → 160 → 300 🪙. Reklam +1 hak verir.",
+  dailyTitle:"Günlük Yarış",dailyDesc:"Altın ve nadir güçlendiriciler kazanmak için her gün uğra.",
+  dailyClaim:"🎁 ÖDÜLÜ AL",dailyDone:"✓ BUGÜNÜN ÖDÜLÜ ALINDI",close:"KAPAT",dayWord:"GÜN",
+  garageTitle:"🚘 Garaj",tabCars:"🚘 Araçlar",tabUpgrades:"⚡ Yükselt",tabThemes:"🎨 Temalar",tabMissions:"🎯 Görevler",
+  charge:"Hak: {n}",emptyBonus:"0 • 📺 Bonus",evoPath:"EVRİM YOLU",evoGarage:"GARAJ ›",
+  lv:"Sv.",secret:"Gizli",collectPair:"Çift birleştir",startTag:"Başlangıç",ptsTag:"puan",
+  carMeta:"Toplam birleştirme: {c} • Birleştirme puanı: {p}",baseTag:"Temel",
+  noteCars:"Hikayesini okumak için açık bir araca dokun. İlerleme: {u}/11 model.",
+  maxLvl:"Maksimum seviye",nextLvl:"Sonraki: Sv. {n}",maxShort:"MAKS",
+  noteUpgrades:"Kalıcı garaj yükseltmeleri tüm yarışlarda geçerlidir.",
+  activeTheme:"AKTİF",inGarage:"SAHİP",chosen:"Seçildi",apply:"Uygula",buy:"Satın Al",
+  noteThemes:"Temalar oyun alanının ve pistin görünümünü değiştirir.",
+  allStagesDone:"Bugünkü tüm aşamalar tamamlandı!",stageFmt:"Aşama {s}/3 • {p}/{g}",
+  claimed:"Alındı",claim:"Al",inProgress:"Devam ediyor",
+  noteMissions:"Günlük görevler her 24 saatte bir yenilenir.",
+  claimChip:"Al +🪙{r}",doneChip:"✓ Tamam",
+  danger:"TEHLİKE: {s}sn",sec:"sn",
+  unlockTitle:"YENİ MODEL SV. {n}: {name}",
+  megaFinish:"MEGA FİNİSH! +10.000",kingBlast:"PİST KRALI! +5.000",
+  towed:"ÇEKİLDİ",secondChancePop:"İKİNCİ ŞANS!",adCharge:"+1 HAK KAZANILDI",
+  boughtCharge:"-{p} 🪙  +1 HAK",shakePop:"SARSINTI!",waitNext:"SONRAKİ ARACI BEKLE",
+  maxTune:"MAKS. MODİFİYE!",tunePop:"MODİFİYE +1!",
+  chapters:[
+   {name:"Bölüm 1 • Mahalle Başlangıcı",desc:"Bahçede scooter ile başlıyorsun — hedefin gerçek asfalta çıkmak."},
+   {name:"Bölüm 2 • Gece Sokakları",desc:"Neon ışıkları altında sokak yarışları ve gece trafiğinde hız."},
+   {name:"Bölüm 3 • Pro Lig",desc:"Güçlü arazi araçları, lastik dumanı ve ilk sponsor anlaşmaları."},
+   {name:"Bölüm 4 • Kraliyet Grand Prix",desc:"Motor sporlarının zirvesi: Formula araçları, hiper arabalar ve Pist Kralı unvanı."}
+  ],
+  levels:[
+   {name:"Kick Scooter",lore:"Mahalledeki ilk aracın. Küçük, çevik; her efsane buradan başlar."},
+   {name:"Elektrikli Motor",lore:"Sessiz şehir kurye motoru. Ara sokaklarda rüzgardan bile hızlı."},
+   {name:"Klasik Turbo",lore:"Garajda turbo takılmış dede sedanı. Gürültülü ve çok istekli."},
+   {name:"Sokak Hatch",lore:"Alt neon aydınlatmalı ve güçlü ses sistemli gece buluşmalarının kralı."},
+   {name:"Gece Taksisi",lore:"Şehrin tüm kestirmelerini bilir ve her sarı ışıktan geçer."},
+   {name:"Önleyici Polis",lore:"Güçlü V8 motoru ve çakarlarıyla tüm gece trafiğini yarar."},
+   {name:"Canavar Pikap",lore:"Yükseltilmiş süspansiyon ve dev tekerlekler — asfaltın bittiği yerde gider."},
+   {name:"Drift Canavarı",lore:"Minimum ağırlık, maksimum açı. Yanık lastik dumanının içinde yaşar."},
+   {name:"Formula Aracı",lore:"Saf aerodinamik ve karbon fiber. Virajları 4G ile döner."},
+   {name:"Apeks Hiper Araba",lore:"Özel mühendislik harikası. Göz kırpmadan yüzü görür."},
+   {name:"Pist Kralı",lore:"Zirvenin ta kendisi. İkisini birleştirmek Mega Finiş başlatır!"}
+  ],
+  boosters:{
+   tow:{title:"Çekici",desc:"Alan açmak için seçilen herhangi bir aracı sahadan kaldırır."},
+   shake:{title:"Sarsıntı",desc:"Yeni birleşmeler yakalamak için kutudaki tüm araçları sallar."},
+   tune:{title:"Modifiye",desc:"Vinçteki mevcut aracı +1 seviye yükseltir (Sv. 6'ya kadar)."}
+  },
+  themes:["Standart Neon","F1 Gece Pisti","Siberpunk","Tokyo Drift","Altın Garaj","Karbon Hiper"],
+  upgrades:[
+   {name:"Altın Mıknatısı",desc:"Seviye başına yarışlardan ve kombolardan +%15 altın."},
+   {name:"Güçlü Bariyer",desc:"Seviye başına taşma tehlike süresine +0.4 sn ekler."},
+   {name:"Turbo Kombo",desc:"Seviye başına kombo zincirlerinde +%15 bonus puan."}
+  ],
+  missions:{
+   merges:["15 birleştirme","45 birleştirme","100 birleştirme"],mergesChip:"birleş.",
+   combo:["Kombo x3","Kombo x4","Kombo x5"],
+   level:["Sv. 5 yap","Sv. 7 yap","Sv. 9 yap"]
+  }
+ },
+ es:{
+  garageShort:"🏆 Garaje",score:"Puntos",best:"Récord",next:"Siguiente",
+  hintMove:"DESLIZA O USA FLECHAS • ENTER / ESPACIO — SOLTAR",
+  hintTow:"TOCA UN VEHÍCULO PARA RETIRARLO (O PULSA DE NUEVO)",
+  menuDesc:"¡Fusiona vehículos iguales, encadena combos y pasa de un patinete al Rey de la Pista!",
+  bestUpper:"RÉCORD",coinsUpper:"MONEDAS",garageUpper:"GARAJE",
+  startGame:"▶ JUGAR",continueGame:"▶ CONTINUAR CARRERA",newRun:"↻ NUEVA CARRERA",
+  menuGarage:"🏆 GARAJE Y MEJORAS",menuDaily:"🎁 REGALO DIARIO",menuSettings:"⚙️ AJUSTES Y AUDIO",
+  pauseTitle:"Carrera en Pausa",pauseDesc:"Descansa, ajusta gráficos y sonido o vuelve al menú principal.",
+  resume:"▶ CONTINUAR",pauseGarage:"🏆 ABRIR GARAJE",pauseSettings:"⚙️ AJUSTES Y AUDIO",
+  pauseRestart:"↻ REINICIAR",toMenu:"🏠 MENÚ PRINCIPAL",
+  settingsTitle:"Ajustes",langTitle:"🌐 Idioma",audioTitle:"🔈 Audio y Vibración",
+  masterOn:"General: Sí",masterOff:"General: No",on:"SÍ",off:"NO",
+  sfxLbl:"🔊 Efectos de Sonido",natureLbl:"🌊 Sonido de Olas",vibroLbl:"📳 Vibración",
+  fpsTitle:"⚡ Tasa de FPS",fpsMax:"Máx (240+)",
+  controlsDesc:"Controles: Táctil en móvil; flechas ← → y Enter / ↓ / Espacio en Smart TV y PC, Atrás para Pausa.",
+  done:"LISTO",
+  gameOverTitle:"¡Carrera Terminada!",yourScore:"TU PUNTUACIÓN",maxCar:"MÁX. VEHÍCULO",partyTime:"TIEMPO",
+  runReward:"Recompensa",rewardDoubled:"Recompensa doble",
+  secondChance:"❤️ SEGUNDA OPORTUNIDAD — QUITAR PEQUEÑOS",
+  doubleCoins:"📺 OBTENER x2 MONEDAS",loading:"CARGANDO...",rewardGot:"✓ RECOMPENSA OBTENIDA",
+  newRace:"↻ JUGAR DE NUEVO",
+  bonusPrefix:"Recarga: ",getAd:"▶ GRATIS VIENDO ANUNCIO",buyCoins:"🪙 COMPRAR POR {p}",cancel:"CANCELAR",
+  bonusNote:"Costo por carrera: 80 → 160 → 300 🪙. El anuncio da +1 carga gratis.",
+  dailyTitle:"Carrera Diaria",dailyDesc:"Entra cada día al garaje para reclamar monedas y potenciadores.",
+  dailyClaim:"🎁 RECLAMAR PREMIO",dailyDone:"✓ YA RECLAMADO HOY",close:"CERRAR",dayWord:"DÍA",
+  garageTitle:"🚘 Garaje",tabCars:"🚘 Autos",tabUpgrades:"⚡ Mejoras",tabThemes:"🎨 Temas",tabMissions:"🎯 Misiones",
+  charge:"Cargas: {n}",emptyBonus:"0 • 📺 Bonus",evoPath:"RUTA DE EVOLUCIÓN",evoGarage:"GARAJE ›",
+  lv:"Nv.",secret:"Oculto",collectPair:"Une un par",startTag:"Inicial",ptsTag:"pts",
+  carMeta:"Total fusionado: {c} • Puntos por fusión: {p}",baseTag:"Base",
+  noteCars:"Toca un vehículo desbloqueado para leer su historia. Progreso: {u}/11.",
+  maxLvl:"Nivel máximo",nextLvl:"Siguiente: Nv. {n}",maxShort:"MÁX",
+  noteUpgrades:"Las mejoras permanentes aplican en todas tus carreras.",
+  activeTheme:"ACTIVO",inGarage:"EN GARAJE",chosen:"Elegido",apply:"Aplicar",buy:"Comprar",
+  noteThemes:"Los temas cambian el estilo de la caja y la pista.",
+  allStagesDone:"¡Todas las etapas completadas hoy!",stageFmt:"Etapa {s}/3 • {p}/{g}",
+  claimed:"Listo",claim:"Reclamar",inProgress:"En curso",
+  noteMissions:"Las misiones diarias se reinician cada 24 horas.",
+  claimChip:"Cobrar +🪙{r}",doneChip:"✓ Listo",
+  danger:"PELIGRO: {s}s",sec:"s",
+  unlockTitle:"DESBLOQUEADO NV. {n}: {name}",
+  megaFinish:"¡MEGA FINAL! +10 000",kingBlast:"¡REY DE PISTA! +5000",
+  towed:"RETIRADO",secondChancePop:"¡SEGUNDA OPORTUNIDAD!",adCharge:"+1 CARGA OBTENIDA",
+  boughtCharge:"-{p} 🪙  +1 CARGA",shakePop:"¡SACUDIDA!",waitNext:"ESPERA AL SIGUIENTE AUTO",
+  maxTune:"¡NIVEL MÁX. DE TUNING!",tunePop:"¡TUNING +1!",
+  chapters:[
+   {name:"Capítulo 1 • Inicio en el Patio",desc:"Empiezas con un patinete en el patio — tu meta es salir a la carretera."},
+   {name:"Capítulo 2 • Calles Nocturnas",desc:"Carreras callejeras, luces de neón y motores rugiendo en la noche."},
+   {name:"Capítulo 3 • Liga Pro",desc:"Grandes camionetas, humo de neumático y primeros patrocinadores."},
+   {name:"Capítulo 4 • Gran Premio Real",desc:"La élite del motor: monoplazas, hiperdeportivos y el trono de la pista."}
+  ],
+  levels:[
+   {name:"Patinete",lore:"Tu primer transporte en el patio. Ágil y ligero, aquí empieza la leyenda."},
+   {name:"Moto Eléctrica",lore:"Scooter urbano silencioso. Ya supera al viento por los callejones."},
+   {name:"Clásico Turbo",lore:"El sedán del abuelo con un turbo casero. Ruge fuerte y corre con alma."},
+   {name:"Hatch Callejero",lore:"Rey de los encuentros nocturnos con luces de neón y potente bajo."},
+   {name:"Taxi Nocturno",lore:"Conoce cada atajo de la ciudad y cruza cada semáforo a tiempo."},
+   {name:"Interceptor",lore:"Motor V8 y sirenas luminosas que abren paso en el tráfico nocturno."},
+   {name:"Monster Pickup",lore:"Suspensión elevada y ruedas gigantes — avanza donde acaba el asfalto."},
+   {name:"Bestia Drift",lore:"Peso mínimo y ángulo máximo. Vive envuelto en humo de caucho."},
+   {name:"Fórmula Uno",lore:"Pura aerodinámica y fibra de carbono. Toma curvas a 4G."},
+   {name:"Hiperauto Ápex",lore:"Obra maestra de ingeniería. Acelera antes de que parpadees."},
+   {name:"Rey de la Pista",lore:"La cima absoluta. ¡Unir dos leyendas desata el Mega Final!"}
+  ],
+  boosters:{
+   tow:{title:"Grúa",desc:"Retira cualquier vehículo elegido de la caja para liberar espacio."},
+   shake:{title:"Sacudida",desc:"Agita todos los vehículos para facilitar nuevas fusiones."},
+   tune:{title:"Tuning",desc:"Sube +1 nivel el vehículo actual de la grúa (hasta Nv. 6)."}
+  },
+  themes:["Neón Estándar","Pista F1 Noche","Ciberpunk","Tokio Drift","Garaje Dorado","Carbono Hiper"],
+  upgrades:[
+   {name:"Imán de Monedas",desc:"+15% de monedas por carrera y combos por nivel."},
+   {name:"Borde Reforzado",desc:"+0.4s extra en el temporizador de desborde por nivel."},
+   {name:"Turbo Combo",desc:"+15% de puntos extra en cadenas de combo por nivel."}
+  ],
+  missions:{
+   merges:["15 fusiones","45 fusiones","100 fusiones"],mergesChip:"fusiones",
+   combo:["Combo x3","Combo x4","Combo x5"],
+   level:["Logra Nv. 5","Logra Nv. 7","Logra Nv. 9"]
+  }
+ },
+ pt:{
+  garageShort:"🏆 Garagem",score:"Pontos",best:"Recorde",next:"Próximo",
+  hintMove:"ARRASTE OU USE SETAS • ENTER / ESPAÇO — SOLTAR",
+  hintTow:"TOQUE NUM VEÍCULO PARA REBOCAR (OU TOQUE NOVAMENTE)",
+  menuDesc:"Combine veículos iguais, faça combos e evolua do patinete até o Rei da Pista!",
+  bestUpper:"RECORDE",coinsUpper:"MOEDAS",garageUpper:"GARAGEM",
+  startGame:"▶ JOGAR",continueGame:"▶ CONTINUAR CORRIDA",newRun:"↻ NOVA CORRIDA",
+  menuGarage:"🏆 GARAGEM E MELHORIAS",menuDaily:"🎁 PRÊMIO DIÁRIO",menuSettings:"⚙️ AJUSTES E SOM",
+  pauseTitle:"Corrida Pausada",pauseDesc:"Descanse, ajuste gráficos e áudio ou volte ao menu principal.",
+  resume:"▶ CONTINUAR",pauseGarage:"🏆 ABRIR GARAGEM",pauseSettings:"⚙️ AJUSTES E SOM",
+  pauseRestart:"↻ REINICIAR",toMenu:"🏠 MENU PRINCIPAL",
+  settingsTitle:"Ajustes",langTitle:"🌐 Idioma",audioTitle:"🔈 Áudio e Vibração",
+  masterOn:"Geral: Sim",masterOff:"Geral: Não",on:"SIM",off:"NÃO",
+  sfxLbl:"🔊 Efeitos Sonoros",natureLbl:"🌊 Som da Natureza",vibroLbl:"📳 Vibração",
+  fpsTitle:"⚡ Taxa de FPS",fpsMax:"Máx (240+)",
+  controlsDesc:"Controles: Toque no celular; setas ← → e Enter / ↓ / Espaço na Smart TV e PC, Voltar para Pausa.",
+  done:"PRONTO",
+  gameOverTitle:"Corrida Encerrada!",yourScore:"SUA PONTUAÇÃO",maxCar:"MÁX. VEÍCULO",partyTime:"TEMPO",
+  runReward:"Prêmio da corrida",rewardDoubled:"Prêmio dobrado",
+  secondChance:"❤️ SEGUNDA CHANCE — LIMPAR MENORES",
+  doubleCoins:"📺 PEGAR x2 MOEDAS",loading:"CARREGANDO...",rewardGot:"✓ PRÊMIO RECEBIDO",
+  newRace:"↻ JOGAR DE NOVO",
+  bonusPrefix:"Recarga: ",getAd:"▶ GRÁTIS POR ANÚNCIO",buyCoins:"🪙 COMPRAR POR {p}",cancel:"CANCELAR",
+  bonusNote:"Preço na corrida: 80 → 160 → 300 🪙. Anúncio dá +1 carga grátis.",
+  dailyTitle:"Corrida Diária",dailyDesc:"Entre todo dia na garagem para ganhar moedas e reforços raros.",
+  dailyClaim:"🎁 RESGATAR PRÊMIO",dailyDone:"✓ JÁ RESGATADO HOJE",close:"FECHAR",dayWord:"DIA",
+  garageTitle:"🚘 Garagem",tabCars:"🚘 Carros",tabUpgrades:"⚡ Melhorias",tabThemes:"🎨 Temas",tabMissions:"🎯 Missões",
+  charge:"Cargas: {n}",emptyBonus:"0 • 📺 Bônus",evoPath:"ROTA DE EVOLUÇÃO",evoGarage:"GARAGEM ›",
+  lv:"Nv.",secret:"Secreto",collectPair:"Junte um par",startTag:"Inicial",ptsTag:"pts",
+  carMeta:"Total combinado: {c} • Pontos por fusão: {p}",baseTag:"Base",
+  noteCars:"Toque em um veículo desbloqueado para ler a história. Progresso: {u}/11.",
+  maxLvl:"Nível máximo",nextLvl:"Próximo: Nv. {n}",maxShort:"MÁX",
+  noteUpgrades:"Melhorias permanentes valem para todas as corridas.",
+  activeTheme:"ATIVO",inGarage:"NA GARAGEM",chosen:"Selecionado",apply:"Aplicar",buy:"Comprar",
+  noteThemes:"Os temas mudam o visual da arena e da pista.",
+  allStagesDone:"Todas as etapas concluídas hoje!",stageFmt:"Etapa {s}/3 • {p}/{g}",
+  claimed:"Recebido",claim:"Resgatar",inProgress:"Em curso",
+  noteMissions:"As missões diárias reiniciam a cada 24 horas.",
+  claimChip:"Pegar +🪙{r}",doneChip:"✓ Feito",
+  danger:"PERIGO: {s}s",sec:"s",
+  unlockTitle:"DESBLOQUEADO NV. {n}: {name}",
+  megaFinish:"MEGA FINAL! +10.000",kingBlast:"REI DA PISTA! +5000",
+  towed:"REBOCADO",secondChancePop:"SEGUNDA CHANCE!",adCharge:"+1 CARGA RECEBIDA",
+  boughtCharge:"-{p} 🪙  +1 CARGA",shakePop:"TREMOR!",waitNext:"AGUARDE O PRÓXIMO CARRO",
+  maxTune:"NÍVEL MÁX. DE TUNING!",tunePop:"TUNING +1!",
+  chapters:[
+   {name:"Capítulo 1 • Começo no Quintal",desc:"Você começa com um patinete no quintal — seu alvo é ganhar as ruas."},
+   {name:"Capítulo 2 • Ruas Noturnas",desc:"Corridas de rua, luzes neon e motores rugindo pela madrugada."},
+   {name:"Capítulo 3 • Liga Pro",desc:"Picapes gigantes, fumaça de pneu e os primeiros patrocinadores."},
+   {name:"Capítulo 4 • Grande Prêmio Real",desc:"A elite da velocidade: Fórmula, hipercarros e o trono da pista."}
+  ],
+  levels:[
+   {name:"Patinete",lore:"Seu primeiro veículo no quintal. Leve e ágil, onde a lenda começa."},
+   {name:"Moto Elétrica",lore:"Scooter urbana silenciosa. Já corta os becos mais rápido que o vento."},
+   {name:"Clássico Turbo",lore:"O sedã do vovô com um turbo de garagem. Ronca alto e acelera forte."},
+   {name:"Hatch Urbano",lore:"Rei dos encontros noturnos com neon no assoalho e som pesado."},
+   {name:"Táxi Noturno",lore:"Conhece todo atalho da cidade e passa no sinal antes de fechar."},
+   {name:"Interceptador",lore:"Motor V8 e giroflex que abrem caminho no trânsito da noite."},
+   {name:"Picape Monstro",lore:"Suspensão alta e pneus gigantes — anda onde o asfalto acaba."},
+   {name:"Fera do Drift",lore:"Peso mínimo e ângulo máximo. Vive entre nuvens de fumaça."},
+   {name:"Carro de Fórmula",lore:"Aerodinâmica pura e carbono. Contorna curvas a 4G."},
+   {name:"Hipercarro Ápex",lore:"Obra-prima de engenharia. Dispara mais rápido que um piscar."},
+   {name:"Rei da Pista",lore:"O topo absoluto. Juntar duas lendas ativa o Mega Final!"}
+  ],
+  boosters:{
+   tow:{title:"Guincho",desc:"Remove qualquer veículo escolhido da caixa para liberar espaço."},
+   shake:{title:"Tremor",desc:"Sacode todos os veículos na caixa para gerar novas fusões."},
+   tune:{title:"Tuning",desc:"Evolui em +1 o veículo atual no guindaste (até o Nv. 6)."}
+  },
+  themes:["Neon Padrão","Pista F1 Noite","Cyberpunk","Tokyo Drift","Garagem Dourada","Carbono Hiper"],
+  upgrades:[
+   {name:"Ímã de Moedas",desc:"+15% de moedas em corridas e combos por nível."},
+   {name:"Borda Reforçada",desc:"+0.4s extras no tempo limite de transbordo por nível."},
+   {name:"Turbo Combo",desc:"+15% de bônus de pontos em sequências de combo por nível."}
+  ],
+  missions:{
+   merges:["15 fusões","45 fusões","100 fusões"],mergesChip:"fusões",
+   combo:["Combo x3","Combo x4","Combo x5"],
+   level:["Alcance Nv. 5","Alcance Nv. 7","Alcance Nv. 9"]
+  }
+ }
+};
+
+function mapLangCode(raw){
+ const s=String(raw||"").toLowerCase().trim();
+ if(s.startsWith("ru"))return "ru";
+ if(s.startsWith("tr"))return "tr";
+ if(s.startsWith("es"))return "es";
+ if(s.startsWith("pt"))return "pt";
+ return "en";
+}
+
+function detectInitialLang(){
+ try{
+  const saved=localStorage.getItem("tm_lang_v4");
+  if(saved){
+   const parsed=JSON.parse(saved);
+   if(["ru","en","tr","es","pt"].includes(parsed))return parsed;
+  }
+ }catch(_){}
+ return mapLangCode(navigator.language||navigator.userLanguage||"en");
+}
+
+let lang=detectInitialLang();
+const T=()=>I18N[lang]||I18N.en;
+function tFmt(str,vars){
+ return String(str).replace(/\{(\w+)\}/g,(_,k)=>vars[k]!==undefined?vars[k]:"");
+}
+
+/* ---------- СЮЖЕТ, МОДЕЛИ И БАЛАНС ---------- */
+const CHAPTER_RANGES=[{min:0,max:2},{min:3,max:5},{min:6,max:7},{min:8,max:10}];
+
 const LEVELS=[
- {name:"Кик-скутер",emoji:"🛴",radius:18.0,color:"#4de1ff",dark:"#0a75a1",points:0,lore:"Твой первый транспорт во дворе. Маленький, юркий, с него начинается легенда."},
- {name:"Электробайк",emoji:"🛵",radius:22.2,color:"#65e8b7",dark:"#148260",points:3,lore:"Бесшумный городской скутер курьеров. Уже быстрее ветра в переулках."},
- {name:"Классика Турбо",emoji:"🚗",radius:26.6,color:"#ffca68",dark:"#b8681f",points:8,lore:"Дедушкин седан с прикрученной турбиной из гаража. Ревет громко, едет бодро."},
- {name:"Уличный Хэтч",emoji:"🚙",radius:31.0,color:"#a58aff",dark:"#5c3bb5",points:20,lore:"Король ночных парковок с неоновой подсветкой дна и мощным сабвуфером."},
- {name:"Ночное Такси",emoji:"🚕",radius:36.2,color:"#ffe36b",dark:"#b38514",points:50,lore:"Знает каждый срез в мегаполисе и проскакивает любой светофор на жёлтый."},
- {name:"Перехватчик",emoji:"🚓",radius:41.5,color:"#71a9ff",dark:"#2a53a8",points:120,lore:"Мощный движок V8 и проблесковые огни, перед которыми расступается весь трафик."},
- {name:"Монстр-Пикап",emoji:"🛻",radius:46.9,color:"#ff965e",dark:"#ad4321",points:280,lore:"Лифтованная подвеска и огромные колёса — проедет там, где кончается асфальт."},
- {name:"Дрифт-Корч",emoji:"🏎️",radius:53.1,color:"#ff596c",dark:"#9e1a3d",points:640,lore:"Минимум лишнего веса, максимум угла. Живёт в облаке дыма от покрышек."},
- {name:"Болид Формулы",emoji:"🏁",radius:59.3,color:"#d4e2f4",dark:"#5f7394",points:1500,lore:"Чистая аэродинамика и карбон. Проходит шпильки с перегрузкой в 4G."},
- {name:"Гиперкар Апекс",emoji:"🚀",radius:66.5,color:"#ffd35d",dark:"#ad730e",points:3400,lore:"Штучный шедевр инженерии. Разгон до сотни быстрее, чем ты моргнёшь."},
- {name:"Король Трека",emoji:"👑",radius:73.8,color:"#64f3ff",dark:"#1176a6",points:8000,lore:"Абсолютная вершина автоспорта. Две такие легенды вызывают Мега-Финиш!"}
+ {emoji:"🛴",radius:18.0,color:"#4de1ff",dark:"#0a75a1",points:0},
+ {emoji:"🛵",radius:22.2,color:"#65e8b7",dark:"#148260",points:3},
+ {emoji:"🚗",radius:26.6,color:"#ffca68",dark:"#b8681f",points:8},
+ {emoji:"🚙",radius:31.0,color:"#a58aff",dark:"#5c3bb5",points:20},
+ {emoji:"🚕",radius:36.2,color:"#ffe36b",dark:"#b38514",points:50},
+ {emoji:"🚓",radius:41.5,color:"#71a9ff",dark:"#2a53a8",points:120},
+ {emoji:"🛻",radius:46.9,color:"#ff965e",dark:"#ad4321",points:280},
+ {emoji:"🏎️",radius:53.1,color:"#ff596c",dark:"#9e1a3d",points:640},
+ {emoji:"🏁",radius:59.3,color:"#d4e2f4",dark:"#5f7394",points:1500},
+ {emoji:"🚀",radius:66.5,color:"#ffd35d",dark:"#ad730e",points:3400},
+ {emoji:"👑",radius:73.8,color:"#64f3ff",dark:"#1176a6",points:8000}
 ];
 
 const REWARDS={3:25,4:50,5:100,6:200,7:400,8:800,9:1500,10:5000};
-const BOOSTERS={
- tow:{icon:"🚜",title:"Эвакуатор",description:"Убирает любую выбранную машину со стакана, освобождая место."},
- shake:{icon:"⚡",title:"Тряска",description:"Встряхивает все машины в боксе — помогает дотянуться до слияний."},
- tune:{icon:"🔧",title:"Тюнинг",description:"Повышает уровень текущей машины в захвате на +1 (до 6 ур.)."}
-};
+const BOOSTER_ICONS={tow:"🚜",shake:"⚡",tune:"🔧"};
 
 const THEMES=[
- {id:"neon",name:"Стандартный неон",price:0,bg:"#101722",cup:"#42e8ff",cup2:"#287cb9",glow:"rgba(66,232,255,.13)",grid:"rgba(66,232,255,.035)"},
- {id:"f1",name:"Ночной трек F1",price:250,bg:"#11131b",cup:"#ff4c58",cup2:"#a51f36",glow:"rgba(255,65,78,.14)",grid:"rgba(255,75,75,.05)"},
- {id:"cyber",name:"Киберпанк",price:550,bg:"#171022",cup:"#e45bff",cup2:"#7137c8",glow:"rgba(220,70,255,.15)",grid:"rgba(220,70,255,.05)"},
- {id:"tokyo",name:"Токио Дрифт",price:950,bg:"#0d171c",cup:"#3effa2",cup2:"#128f66",glow:"rgba(62,255,162,.14)",grid:"rgba(62,255,162,.045)"},
- {id:"gold",name:"Золотой гараж",price:1400,bg:"#17150f",cup:"#ffd35d",cup2:"#a66b20",glow:"rgba(255,190,55,.14)",grid:"rgba(255,205,90,.05)"},
- {id:"carbon",name:"Карбон Гипер",price:2200,bg:"#0d0f14",cup:"#a8c5ff",cup2:"#45587a",glow:"rgba(168,197,255,.14)",grid:"rgba(255,255,255,.04)"}
+ {id:"neon",price:0,bg:"#101722",cup:"#42e8ff",cup2:"#287cb9",glow:"rgba(66,232,255,.13)",grid:"rgba(66,232,255,.035)"},
+ {id:"f1",price:250,bg:"#11131b",cup:"#ff4c58",cup2:"#a51f36",glow:"rgba(255,65,78,.14)",grid:"rgba(255,75,75,.05)"},
+ {id:"cyber",price:550,bg:"#171022",cup:"#e45bff",cup2:"#7137c8",glow:"rgba(220,70,255,.15)",grid:"rgba(220,70,255,.05)"},
+ {id:"tokyo",price:950,bg:"#0d171c",cup:"#3effa2",cup2:"#128f66",glow:"rgba(62,255,162,.14)",grid:"rgba(62,255,162,.045)"},
+ {id:"gold",price:1400,bg:"#17150f",cup:"#ffd35d",cup2:"#a66b20",glow:"rgba(255,190,55,.14)",grid:"rgba(255,205,90,.05)"},
+ {id:"carbon",price:2200,bg:"#0d0f14",cup:"#a8c5ff",cup2:"#45587a",glow:"rgba(168,197,255,.14)",grid:"rgba(255,255,255,.04)"}
 ];
 
 const UPGRADES=[
- {id:"magnet",name:"Магнит монет",icon:"🧲",max:5,basePrice:120,step:110,desc:"+15% монет с каждой партии и комбо за уровень."},
- {id:"buffer",name:"Усиленный борт",icon:"🛡️",max:3,basePrice:180,step:180,desc:"+0.4 сек к таймеру переполнения стакана за уровень."},
- {id:"combo",name:"Турбо-комбо",icon:"🔥",max:4,basePrice:150,step:150,desc:"+15% бонусных очков при комбо-слияниях за уровень."}
+ {id:"magnet",icon:"🧲",max:5,basePrice:120,step:110},
+ {id:"buffer",icon:"🛡️",max:3,basePrice:180,step:180},
+ {id:"combo",icon:"🔥",max:4,basePrice:150,step:150}
 ];
 
 const DAILY_REWARDS=[
@@ -550,12 +990,7 @@ const DAILY_REWARDS=[
  {day:7,label:"+450 🪙 + 🔧",coins:450,booster:"tune"}
 ];
 
-const FPS_OPTIONS=[
- {value:30,label:"30 FPS"},
- {value:60,label:"60 FPS"},
- {value:120,label:"120 FPS"},
- {value:0,label:"Макс (240+)"}
-];
+const FPS_VALUES=[30,60,120,0];
 
 const STORAGE={
  best:"tm_best_v4",coins:"tm_coins_v4",unlocked:"tm_unlocked_v4",
@@ -563,7 +998,7 @@ const STORAGE={
  theme:"tm_theme_v4",missions:"tm_missions_v4",upgrades:"tm_upgrades_v4",
  daily:"tm_daily_v4",stats:"tm_stats_v4",sound:"tm_sound_v4",
  sfx:"tm_sfx_v4",nature:"tm_nature_v4",vibro:"tm_vibro_v4",fps:"tm_fps_v4",
- run:"tm_run_v4"
+ run:"tm_run_v4",lang:"tm_lang_v4"
 };
 
 function migrateV3(){
@@ -590,7 +1025,7 @@ const ctx=canvas.getContext("2d",{alpha:true,desynchronized:true});
 const area=$("gameArea");
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const fmt=n=>Math.floor(n).toLocaleString("ru-RU");
+const fmt=n=>Math.floor(n).toLocaleString(LOCALES[lang]||"en-US");
 const randLevel=()=>Math.floor(Math.random()*4);
 
 function read(key,fallback){
@@ -615,6 +1050,15 @@ const PlatformSDK=(()=>{
    try{
     ysdk=await window.YaGames.init();
     ysdk.features?.LoadingAPI?.ready?.();
+
+    /* Автоопределение языка из Яндекс SDK, если пользователь не выбирал язык вручную */
+    try{
+     const manualLang=read(STORAGE.lang,null);
+     const sdkLang=ysdk.environment?.i18n?.lang;
+     if(!manualLang&&sdkLang){
+      setLanguage(mapLangCode(sdkLang),false);
+     }
+    }catch(_){}
 
     if(typeof ysdk.on==="function"){
      ysdk.on("game_api_pause",()=>{
@@ -832,6 +1276,113 @@ function resetFrameClock(){
  lastPhysicsTime=0;
 }
 
+/* ---------- ПРИМЕНЕНИЕ ПЕРЕВОДА КО ВСЕМУ ИНТЕРФЕЙСУ ---------- */
+function applyTranslations(){
+ const tr=T();
+ document.documentElement.lang=lang;
+
+ $("headerGarageButton").textContent=tr.garageShort;
+ $("statScoreLbl").textContent=tr.score;
+ $("statBestLbl").textContent=tr.best;
+ $("statNextLbl").textContent=tr.next;
+
+ $("hint").textContent=selectedBooster==="tow"?tr.hintTow:tr.hintMove;
+
+ $("menuDesc").textContent=tr.menuDesc;
+ $("menuBestLbl").textContent=tr.bestUpper;
+ $("menuCoinsLbl").textContent=tr.coinsUpper;
+ $("menuGarageLbl").textContent=tr.garageUpper;
+ $("menuNewRunButton").textContent=tr.newRun;
+ $("menuGarageButton").textContent=tr.menuGarage;
+ $("menuDailyButton").textContent=tr.menuDaily;
+ $("menuSettingsButton").textContent=tr.menuSettings;
+
+ $("pauseTitle").textContent=tr.pauseTitle;
+ $("pauseDesc").textContent=tr.pauseDesc;
+ $("resumeButton").textContent=tr.resume;
+ $("pauseGarageButton").textContent=tr.pauseGarage;
+ $("pauseSettingsButton").textContent=tr.pauseSettings;
+ $("pauseRestartButton").textContent=tr.pauseRestart;
+ $("pauseToMenuButton").textContent=tr.toMenu;
+
+ $("settingsTitle").textContent=tr.settingsTitle;
+ $("settingsLangTitle").textContent=tr.langTitle;
+ $("settingsAudioTitle").textContent=tr.audioTitle;
+ $("lblSfx").textContent=tr.sfxLbl;
+ $("lblNature").textContent=tr.natureLbl;
+ $("lblVibro").textContent=tr.vibroLbl;
+ $("settingsFpsTitle").textContent=tr.fpsTitle;
+ $("settingsControlsDesc").textContent=tr.controlsDesc;
+ $("settingsCloseButton").textContent=tr.done;
+
+ $("gameOverTitle").textContent=tr.gameOverTitle;
+ $("goScoreLbl").textContent=tr.yourScore;
+ $("goBestLbl").textContent=tr.bestUpper;
+ $("goMaxCarLbl").textContent=tr.maxCar;
+ $("goTimeLbl").textContent=tr.partyTime;
+ $("secondChanceButton").textContent=tr.secondChance;
+ $("restartButton").textContent=tr.newRace;
+ $("gameOverMenuButton").textContent=tr.toMenu;
+
+ $("bonusCloseButton").textContent=tr.cancel;
+ $("bonusNote").textContent=tr.bonusNote;
+
+ $("dailyTitle").textContent=tr.dailyTitle;
+ $("dailyDesc").textContent=tr.dailyDesc;
+ $("dailyCloseButton").textContent=tr.close;
+
+ $("garageTitle").textContent=tr.garageTitle;
+ $("carsTab").textContent=tr.tabCars;
+ $("upgradesTab").textContent=tr.tabUpgrades;
+ $("themesTab").textContent=tr.tabThemes;
+ $("missionsTab").textContent=tr.tabMissions;
+ $("garageCloseButton").textContent=tr.close;
+
+ $("towTitle").textContent="🚜 "+tr.boosters.tow.title;
+ $("shakeTitle").textContent="⚡ "+tr.boosters.shake.title;
+ $("tuneTitle").textContent="🔧 "+tr.boosters.tune.title;
+ $("evoPathLbl").textContent=tr.evoPath;
+ $("evoGarageLbl").textContent=tr.evoGarage;
+
+ updateUI(true);
+ renderMissionChips();
+
+ if($("mainMenuOverlay").classList.contains("show")){
+  const inSessionRun=gameStarted&&!gameEnded&&(score>0||objects.length>0);
+  const savedRun=!gameStarted?readSavedRun():null;
+  const hasActiveRun=inSessionRun||Boolean(savedRun);
+  $("menuChapter").textContent=getCurrentChapter().name;
+  $("menuBest").textContent=fmt(best);
+  $("menuCoins").textContent="🪙 "+fmt(coins);
+  $("startGameButton").textContent=hasActiveRun?tr.continueGame:tr.startGame;
+ }
+ if($("settingsOverlay").classList.contains("show"))renderSettings();
+ if($("garageOverlay").classList.contains("show"))renderGarageTab(garageTab);
+ if($("dailyOverlay").classList.contains("show"))renderDailyContent();
+ if($("gameOver").classList.contains("show")){
+  $("finalScore").textContent=fmt(score);
+  $("finalBest").textContent=fmt(best);
+  $("finalCarName").textContent=tr.levels[maxLevel].name+" • "+tr.lv+" "+(maxLevel+1)+"/11";
+  $("gameOverLore").textContent=getCurrentChapter().desc;
+  $("earnedCoins").textContent=(rewardDoubled?tr.rewardDoubled:tr.runReward)+": +"+fmt(rewardDoubled?scoreReward*2:scoreReward)+" 🪙";
+  $("doubleCoinsButton").textContent=rewardDoubled?tr.rewardGot:(tr.doubleCoins+" (+"+fmt(scoreReward)+" 🪙)");
+ }
+ if($("bonusOverlay").classList.contains("show")&&bonusType){
+  const p=boosterPrice(bonusType);
+  $("bonusTitle").textContent=tr.bonusPrefix+tr.boosters[bonusType].title;
+  $("bonusDescription").textContent=tr.boosters[bonusType].desc;
+  $("bonusAdButton").textContent=tr.getAd;
+  $("bonusBuyButton").textContent=tFmt(tr.buyCoins,{p});
+ }
+}
+
+function setLanguage(newLang,saveManual=true){
+ if(!I18N[newLang])return;
+ lang=newLang;
+ if(saveManual)save(STORAGE.lang,lang);
+ applyTranslations();
+}
+
 /* ---------- D-PAD МЕНЕДЖЕР ФОКУСА ДЛЯ SMART TV / ЯНДЕКС ТВ ---------- */
 const OVERLAY_IDS=[
  "bonusOverlay",
@@ -902,13 +1453,6 @@ const TVNav=(()=>{
   setFocus(fb.length?fb[fb.length-1]:null);
  }
 
- function focusByIndex(container,idx){
-  const items=getItems(container);
-  if(!items.length){clear();return;}
-  const safeIdx=clamp(idx,0,items.length-1);
-  setFocus(items[safeIdx]);
- }
-
  function move(dir){
   const ov=getActiveOverlay();
   if(!ov)return;
@@ -937,13 +1481,11 @@ const TVNav=(()=>{
    const dy=ty-cy;
 
    if(dir==="left"||dir==="right"){
-    /* Сначала ищем соседа на той же горизонтальной линии */
     if(Math.abs(dy)<=26&&((dir==="right"&&dx>4)||(dir==="left"&&dx<-4))){
      const s=Math.abs(dx)+Math.abs(dy)*2;
      if(s<bestScore){bestScore=s;bestEl=items[i];}
     }
    }else{
-    /* Для вверх/вниз ищем ближайший элемент строго ниже или выше */
     if((dir==="down"&&dy>10)||(dir==="up"&&dy<-10)){
      const s=Math.abs(dy)+Math.abs(dx)*1.45;
      if(s<bestScore){bestScore=s;bestEl=items[i];}
@@ -951,13 +1493,9 @@ const TVNav=(()=>{
    }
   }
 
-  /* Циклический переход, если дошли до края списка/сетки */
   if(!bestEl){
-   if(dir==="right"||dir==="down"){
-    bestEl=items[(idx+1)%items.length];
-   }else{
-    bestEl=items[(idx-1+items.length)%items.length];
-   }
+   if(dir==="right"||dir==="down")bestEl=items[(idx+1)%items.length];
+   else bestEl=items[(idx-1+items.length)%items.length];
   }
 
   setFocus(bestEl);
@@ -975,10 +1513,9 @@ const TVNav=(()=>{
   el.click();
  }
 
- return {clear,setFocus,focusFirst,focusFirstIn,focusByIndex,getItems,move,trigger,get current(){return currentEl;}};
+ return {clear,setFocus,focusFirst,focusFirstIn,move,trigger,get current(){return currentEl;}};
 })();
 
-/* При касании пальцем или мышью убираем ТВ-рамку фокуса */
 window.addEventListener("pointerdown",e=>{
  if(e.pointerType==="touch"||e.pointerType==="mouse")TVNav.clear();
 },{passive:true});
@@ -1057,6 +1594,7 @@ function restoreRunState(data){
  }else{
   $("hint").style.display="block";
   $("hint").style.opacity=".76";
+  $("hint").textContent=T().hintMove;
  }
  $("comboDisplay").classList.remove("show");
 
@@ -1068,23 +1606,8 @@ function restoreRunState(data){
 }
 
 /* ---------- МИССИИ ---------- */
-const MISSION_STAGES={
- merges:[
-  {goal:15,title:"15 слияний",chip:"слияний",reward:80},
-  {goal:45,title:"45 слияний",chip:"слияний",reward:160},
-  {goal:100,title:"100 слияний",chip:"слияний",reward:320}
- ],
- combo:[
-  {goal:3,title:"Комбо x3",reward:100},
-  {goal:4,title:"Комбо x4",reward:190},
-  {goal:5,title:"Комбо x5",reward:360}
- ],
- level:[
-  {goal:5,title:"Собери 5 ур.",reward:120},
-  {goal:7,title:"Собери 7 ур.",reward:230},
-  {goal:9,title:"Собери 9 ур.",reward:420}
- ]
-};
+const MISSION_GOALS={merges:[15,45,100],combo:[3,4,5],level:[5,7,9]};
+const MISSION_REWARDS={merges:[80,160,320],combo:[100,190,360],level:[120,230,420]};
 
 function makeMissions(){
  return {
@@ -1107,8 +1630,14 @@ if(!missions||missions.date!==today||!Array.isArray(missions.items)){
 }
 
 function getMissionStage(m){
- const stages=MISSION_STAGES[m.id];
- return stages[Math.min(m.stage||0,stages.length-1)];
+ const idx=Math.min(m.stage||0,2);
+ const trM=T().missions;
+ return{
+  goal:MISSION_GOALS[m.id][idx],
+  reward:MISSION_REWARDS[m.id][idx],
+  title:trM[m.id][idx],
+  chip:m.id==="merges"?trM.mergesChip:trM[m.id][idx]
+ };
 }
 
 let saveTimer=null;
@@ -1190,7 +1719,8 @@ function getComboBonus(){return 1+(upgrades.combo||0)*0.15}
 
 function getCurrentChapter(){
  const topUnlocked=Math.max(...unlocked);
- return CHAPTERS.find(c=>topUnlocked>=c.min&&topUnlocked<=c.max)||CHAPTERS[0];
+ const idx=CHAPTER_RANGES.findIndex(c=>topUnlocked>=c.min&&topUnlocked<=c.max);
+ return T().chapters[idx>=0?idx:0];
 }
 
 function vibrate(pattern){
@@ -1200,15 +1730,19 @@ function vibrate(pattern){
 
 function canClaimDaily(){return dailyState.lastClaim!==today}
 
-const uiCache={score:-1,best:-1,coins:-1,next:-1,cur:-1,unlockedSize:-1,sound:null,daily:null,sel:undefined,charges:""};
+const uiCache={score:-1,best:-1,coins:-1,next:-1,cur:-1,unlockedSize:-1,sound:null,daily:null,sel:undefined,charges:"",lang:""};
 function updateUI(force=false){
- if(force||uiCache.score!==score){uiCache.score=score;$("score").textContent=fmt(score);}
- if(force||uiCache.best!==best){uiCache.best=best;$("best").textContent=fmt(best);}
- if(force||uiCache.coins!==coins){uiCache.coins=coins;$("wallet").textContent="🪙 "+fmt(coins);}
- if(force||uiCache.next!==nextLevel){
+ const tr=T();
+ const langChanged=uiCache.lang!==lang;
+ uiCache.lang=lang;
+
+ if(force||langChanged||uiCache.score!==score){uiCache.score=score;$("score").textContent=fmt(score);}
+ if(force||langChanged||uiCache.best!==best){uiCache.best=best;$("best").textContent=fmt(best);}
+ if(force||langChanged||uiCache.coins!==coins){uiCache.coins=coins;$("wallet").textContent="🪙 "+fmt(coins);}
+ if(force||langChanged||uiCache.next!==nextLevel){
   uiCache.next=nextLevel;
   $("nextIcon").textContent=LEVELS[nextLevel].emoji;
-  $("nextName").textContent=LEVELS[nextLevel].name;
+  $("nextName").textContent=tr.levels[nextLevel].name;
  }
  if(force||uiCache.sound!==soundEnabled){
   uiCache.sound=soundEnabled;
@@ -1219,7 +1753,7 @@ function updateUI(force=false){
   uiCache.daily=dailyReady;
   $("dailyButton").classList.toggle("ready",dailyReady);
  }
- if(force||uiCache.unlockedSize!==unlocked.size){
+ if(force||langChanged||uiCache.unlockedSize!==unlocked.size){
   uiCache.unlockedSize=unlocked.size;
   $("chapterBadge").textContent=getCurrentChapter().name;
  }
@@ -1236,7 +1770,7 @@ function updateUI(force=false){
   }
  }
  const chargeKey=charges.tow+","+charges.shake+","+charges.tune;
- if(force||uiCache.charges!==chargeKey||uiCache.sel!==selectedBooster){
+ if(force||langChanged||uiCache.charges!==chargeKey||uiCache.sel!==selectedBooster){
   uiCache.charges=chargeKey;
   uiCache.sel=selectedBooster;
   for(const type of ["tow","shake","tune"]){
@@ -1245,7 +1779,7 @@ function updateUI(force=false){
    btn.classList.toggle("selected",selectedBooster===type);
    btn.classList.toggle("has-charge",count>0&&selectedBooster!==type);
    btn.classList.toggle("empty",count<=0);
-   $(type+"Count").textContent=count>0?("Заряд: "+count):"0 • 📺 Бонус";
+   $(type+"Count").textContent=count>0?tFmt(tr.charge,{n:count}):tr.emptyBonus;
   }
  }
 }
@@ -1272,7 +1806,9 @@ function unlockLevel(i){
  unlocked.add(i);
  selectedCarInfo=i;
 
+ const tr=T();
  const l=LEVELS[i];
+ const lLoc=tr.levels[i];
  const reward=REWARDS[i]||0;
  if(reward){
   coins+=reward;
@@ -1281,15 +1817,15 @@ function unlockLevel(i){
 
  showStoryToast(
   l.emoji,
-  "ОТКРЫТА МОДЕЛЬ УР. "+(i+1)+": "+l.name.toUpperCase()+(reward?" (+"+reward+" 🪙)":""),
-  l.lore
+  tFmt(tr.unlockTitle,{n:i+1,name:lLoc.name.toUpperCase()})+(reward?" (+"+reward+" 🪙)":""),
+  lLoc.lore
  );
 
  if(i===10&&!read(STORAGE.hyper,false)){
   save(STORAGE.hyper,true);
   addScore(5000);
   fireworks();
-  floating(width/2,height*.42,"КОРОЛЬ ТРЕКА! +5000","#64f3ff");
+  floating(width/2,height*.42,tr.kingBlast,"#64f3ff");
  }
 
  persistDeferred();
@@ -1442,7 +1978,7 @@ window.addEventListener("resize",resizeCanvas);
 window.addEventListener("orientationchange",()=>setTimeout(resizeCanvas,100));
 window.addEventListener("pageshow",()=>setTimeout(resizeCanvas,100));
 
-/* ---------- ХАЛЯЛЬНАЯ ЗВУКОВАЯ СИСТЕМА (прибой x2.5 + капли + яркие 11 SFX) ---------- */
+/* ---------- ХАЛЯЛЬНАЯ ЗВУКОВАЯ СИСТЕМА ---------- */
 function buildSurfBuffer(ctxAudio){
  const sr=ctxAudio.sampleRate;
  const len=sr*6;
@@ -1749,7 +2285,7 @@ function spawnInitial(){
 
  $("hint").style.display="block";
  $("hint").style.opacity=".76";
- $("hint").textContent="ВОДИ ПАЛЬЦЕМ ИЛИ СТРЕЛКАМИ • ENTER / ПРОБЕЛ — СБРОС";
+ $("hint").textContent=T().hintMove;
 
  unlocked.add(currentLevel);
  persistDeferred();
@@ -1841,6 +2377,7 @@ canvas.addEventListener("pointerup",e=>{
    persistDeferred();
    selectedBooster=null;
    $("hint").style.display=dropCount>=2?"none":"block";
+   $("hint").textContent=T().hintMove;
    updateUI();
   }
   return;
@@ -1877,7 +2414,6 @@ function isBackKey(e){
   e.keyCode===27||e.keyCode===8||e.keyCode===461||e.keyCode===10009;
 }
 
-/* Клавиатурное и D-pad управление (Smart TV / Яндекс ТВ / ПК) */
 window.addEventListener("keydown",e=>{
  if(isBackKey(e)){
   if(handleBackAction())e.preventDefault();
@@ -1905,7 +2441,6 @@ window.addEventListener("keydown",e=>{
   return;
  }
 
- /* Активный заезд */
  if(e.code==="ArrowLeft"||e.key==="ArrowLeft"||e.key==="Left"||e.code==="KeyA"||e.keyCode===37){
   if(gameStarted&&!paused)e.preventDefault();
   keys.left=true;
@@ -1926,7 +2461,7 @@ window.addEventListener("keyup",e=>{
  else if(e.code==="ArrowRight"||e.key==="ArrowRight"||e.key==="Right"||e.code==="KeyD"||e.keyCode===39)keys.right=false;
 });
 
-/* ---------- ЭФФЕКТЫ (O(1) удаление без фризов) ---------- */
+/* ---------- ЭФФЕКТЫ ---------- */
 function burst(x,y,color,count=15,power=1){
  for(let i=0;i<count&&particles.length<particlesMax;i++){
   const a=Math.random()*Math.PI*2;
@@ -2013,7 +2548,7 @@ function merge(a,b){
   wakeAll();
   fireworks();
   shockwave(x,y,95,"#64f3ff");
-  floating(x,y,"МЕГА-ФИНИШ! +10 000","#64f3ff");
+  floating(x,y,T().megaFinish,"#64f3ff");
   floating(x,y+24,"+"+bonusCoins+" 🪙","#ffd35d");
   shakeTime=.32;shakePower=6;
   updateMissions("merges",1);
@@ -2068,7 +2603,7 @@ function remove(o){
  o.alive=false;
  burst(o.x,o.y,LEVELS[o.level].color,22,1.1);
  shockwave(o.x,o.y,o.r,"#ffb86b");
- floating(o.x,o.y-12,"ЭВАКУИРОВАНО","#ffb86b");
+ floating(o.x,o.y-12,T().towed,"#ffb86b");
  playTow();
  objects=objects.filter(x=>x.alive);
  wakeAll();
@@ -2281,6 +2816,7 @@ function closeAllOverlays(){
 }
 
 function openMainMenu(){
+ const tr=T();
  closeAllOverlays();
  paused=true;
  keys.left=false;keys.right=false;
@@ -2297,7 +2833,7 @@ function openMainMenu(){
  const savedRun=!gameStarted?readSavedRun():null;
  const hasActiveRun=inSessionRun||Boolean(savedRun);
 
- $("startGameButton").textContent=hasActiveRun?"▶ ПРОДОЛЖИТЬ ЗАЕЗД":"▶ НАЧАТЬ ИГРУ";
+ $("startGameButton").textContent=hasActiveRun?tr.continueGame:tr.startGame;
  $("menuNewRunButton").style.display=hasActiveRun?"block":"none";
 
  $("mainMenuOverlay").classList.add("show");
@@ -2395,32 +2931,52 @@ function closeSettings(){
 }
 
 function renderSettings(){
- $("settingsMasterStatus").textContent=soundEnabled?"Мастер-звук: Вкл":"Мастер-звук: Выкл";
- const sfxBtn=$("toggleSfxBtn");
- sfxBtn.textContent=sfxEnabled?"ВКЛ":"ВЫКЛ";
- sfxBtn.classList.toggle("active",sfxEnabled);
-
- const natBtn=$("toggleNatureBtn");
- natBtn.textContent=natureEnabled?"ВКЛ":"ВЫКЛ";
- natBtn.classList.toggle("active",natureEnabled);
-
- const vibBtn=$("toggleVibroBtn");
- vibBtn.textContent=vibroEnabled?"ВКЛ":"ВЫКЛ";
- vibBtn.classList.toggle("active",vibroEnabled);
-
- const activeFpsOpt=FPS_OPTIONS.find(o=>o.value===targetFps)||FPS_OPTIONS[2];
- $("settingsFpsLabel").textContent=activeFpsOpt.label;
-
- const grid=$("settingsFpsGrid");
- grid.innerHTML="";
- FPS_OPTIONS.forEach(opt=>{
+ const tr=T();
+ $("settingsLangActive").textContent=lang.toUpperCase();
+ const langGrid=$("settingsLangGrid");
+ langGrid.innerHTML="";
+ LANG_OPTIONS.forEach(opt=>{
   const b=document.createElement("button");
   b.type="button";
-  b.className="fps-btn"+(targetFps===opt.value?" active":"");
+  b.className="lang-btn"+(lang===opt.code?" active":"");
   b.textContent=opt.label;
   b.addEventListener("click",()=>{
    const hadTv=Boolean(TVNav.current);
-   targetFps=opt.value;
+   setLanguage(opt.code,true);
+   if(hadTv){
+    const activeBtn=$("settingsLangGrid").querySelector(".lang-btn.active");
+    if(activeBtn)TVNav.setFocus(activeBtn);
+   }
+   playReward();
+  });
+  langGrid.appendChild(b);
+ });
+
+ $("settingsMasterStatus").textContent=soundEnabled?tr.masterOn:tr.masterOff;
+ const sfxBtn=$("toggleSfxBtn");
+ sfxBtn.textContent=sfxEnabled?tr.on:tr.off;
+ sfxBtn.classList.toggle("active",sfxEnabled);
+
+ const natBtn=$("toggleNatureBtn");
+ natBtn.textContent=natureEnabled?tr.on:tr.off;
+ natBtn.classList.toggle("active",natureEnabled);
+
+ const vibBtn=$("toggleVibroBtn");
+ vibBtn.textContent=vibroEnabled?tr.on:tr.off;
+ vibBtn.classList.toggle("active",vibroEnabled);
+
+ $("settingsFpsLabel").textContent=targetFps===0?tr.fpsMax:(targetFps+" FPS");
+
+ const grid=$("settingsFpsGrid");
+ grid.innerHTML="";
+ FPS_OPTIONS.forEach(val=>{
+  const b=document.createElement("button");
+  b.type="button";
+  b.className="fps-btn"+(targetFps===val?" active":"");
+  b.textContent=val===0?tr.fpsMax:(val+" FPS");
+  b.addEventListener("click",()=>{
+   const hadTv=Boolean(TVNav.current);
+   targetFps=val;
    save(STORAGE.fps,targetFps);
    resetFrameClock();
    renderSettings();
@@ -2474,6 +3030,7 @@ function timeText(s){
 
 function endGame(){
  if(gameEnded)return;
+ const tr=T();
  gameEnded=true;
  keys.left=false;keys.right=false;
  selectedBooster=null;
@@ -2488,11 +3045,11 @@ function endGame(){
  persistAllNow();
  PlatformSDK.submitScore(best);
 
- $("earnedCoins").textContent="Награда за заезд: +"+fmt(scoreReward)+" 🪙";
+ $("earnedCoins").textContent=tr.runReward+": +"+fmt(scoreReward)+" 🪙";
  $("finalScore").textContent=fmt(score);
  $("finalBest").textContent=fmt(best);
  $("finalCar").textContent=LEVELS[maxLevel].emoji;
- $("finalCarName").textContent=LEVELS[maxLevel].name+" • Ур. "+(maxLevel+1)+"/11";
+ $("finalCarName").textContent=tr.levels[maxLevel].name+" • "+tr.lv+" "+(maxLevel+1)+"/11";
  $("finalTime").textContent=timeText(partyElapsed);
  $("gameOverLore").textContent=getCurrentChapter().desc;
 
@@ -2501,7 +3058,7 @@ function endGame(){
  scBtn.disabled=secondChanceUsed||secondChancePending;
 
  const dblBtn=$("doubleCoinsButton");
- dblBtn.textContent="📺 ЗАБРАТЬ x2 МОНЕТ (+"+fmt(scoreReward)+" 🪙)";
+ dblBtn.textContent=tr.doubleCoins+" (+"+fmt(scoreReward)+" 🪙)";
  dblBtn.disabled=rewardDoubled||doubleCoinsPending;
  dblBtn.style.display=!rewardDoubled&&scoreReward>0?"block":"none";
 
@@ -2512,10 +3069,11 @@ function endGame(){
 
 $("doubleCoinsButton").addEventListener("click",()=>{
  if(rewardDoubled||doubleCoinsPending||scoreReward<=0)return;
+ const tr=T();
  const btn=$("doubleCoinsButton");
  doubleCoinsPending=true;
  btn.disabled=true;
- btn.textContent="ЗАГРУЗКА...";
+ btn.textContent=tr.loading;
  showRewardedAd(()=>{
   if(rewardDoubled)return;
   coins+=scoreReward;
@@ -2524,15 +3082,15 @@ $("doubleCoinsButton").addEventListener("click",()=>{
   persistAllNow();
   updateUI(true);
   playReward();
-  $("earnedCoins").textContent="Награда удвоена: +"+fmt(scoreReward*2)+" 🪙";
-  btn.textContent="✓ НАГРАДА ПОЛУЧЕНА";
+  $("earnedCoins").textContent=T().rewardDoubled+": +"+fmt(scoreReward*2)+" 🪙";
+  btn.textContent=T().rewardGot;
   btn.disabled=true;
   if($("gameOver").classList.contains("show"))TVNav.focusFirst($("gameOver"));
  },(ok)=>{
   doubleCoinsPending=false;
   if(!ok&&!rewardDoubled){
    btn.disabled=false;
-   btn.textContent="📺 ЗАБРАТЬ x2 МОНЕТ (+"+fmt(scoreReward)+" 🪙)";
+   btn.textContent=T().doubleCoins+" (+"+fmt(scoreReward)+" 🪙)";
   }
  });
 });
@@ -2564,7 +3122,7 @@ function secondChance(){
   saveRunState();
   resetFrameClock();
   PlatformSDK.gameplayStart();
-  floating(width/2,height*.45,"ВТОРОЙ ШАНС!","#ff8ba0");
+  floating(width/2,height*.45,T().secondChancePop,"#ff8ba0");
   playTune();
   vibrate([20,40,20]);
  },(ok)=>{
@@ -2591,16 +3149,16 @@ function boosterPrice(type){return [80,160,300][Math.min(2,adUses[type]||0)]}
 
 function openBonus(type){
  bonusType=type;
- const d=BOOSTERS[type];
+ const tr=T();
  const price=boosterPrice(type);
- $("bonusIcon").textContent=d.icon;
- $("bonusTitle").textContent="Пополнение: "+d.title;
- $("bonusDescription").textContent=d.description;
+ $("bonusIcon").textContent=BOOSTER_ICONS[type];
+ $("bonusTitle").textContent=tr.bonusPrefix+tr.boosters[type].title;
+ $("bonusDescription").textContent=tr.boosters[type].desc;
  $("bonusAdButton").disabled=false;
- $("bonusAdButton").textContent="▶ ПОЛУЧИТЬ ЗА ПРОСМОТР";
- $("bonusBuyButton").textContent="🪙 КУПИТЬ ЗА "+price+" МОНЕТ";
+ $("bonusAdButton").textContent=tr.getAd;
+ $("bonusBuyButton").textContent=tFmt(tr.buyCoins,{p:price});
  $("bonusBuyButton").disabled=coins<price;
- $("bonusNote").textContent="Цена покупки за заезд: 80 → 160 → 300 🪙. Реклама даёт +1 заряд бесплатно.";
+ $("bonusNote").textContent=tr.bonusNote;
  $("bonusOverlay").classList.add("show");
  TVNav.focusFirst($("bonusOverlay"));
 }
@@ -2617,18 +3175,18 @@ $("bonusAdButton").addEventListener("click",()=>{
  if(!bonusType)return;
  const type=bonusType,btn=$("bonusAdButton");
  btn.disabled=true;
- btn.textContent="ЗАГРУЗКА…";
+ btn.textContent=T().loading;
  showRewardedAd(()=>{
   charges[type]++;
   adUses[type]=(adUses[type]||0)+1;
   persistAllNow();
   closeBonus();
   updateUI(true);
-  floating(width/2,height*.5,"+1 ЗАРЯД ПОЛУЧЕН","#ffc85b");
+  floating(width/2,height*.5,T().adCharge,"#ffc85b");
   playReward();
  },()=>{
   btn.disabled=false;
-  btn.textContent="▶ ПОЛУЧИТЬ ЗА ПРОСМОТР";
+  btn.textContent=T().getAd;
  });
 });
 
@@ -2643,11 +3201,12 @@ $("bonusBuyButton").addEventListener("click",()=>{
  closeBonus();
  updateUI(true);
  playReward();
- floating(width/2,height*.5,"-"+p+" 🪙  +1 ЗАРЯД","#ffc85b");
+ floating(width/2,height*.5,tFmt(T().boughtCharge,{p}),"#ffc85b");
 });
 
 function activate(type){
  if(!gameStarted||gameEnded||paused)return;
+ const tr=T();
  initAudio();
  if(charges[type]<=0){openBonus(type);return;}
 
@@ -2656,10 +3215,10 @@ function activate(type){
   if(selectedBooster){
    $("hint").style.display="block";
    $("hint").style.opacity=".9";
-   $("hint").textContent="НАЖМИ НА МАШИНУ, ЧТОБЫ ЭВАКУИРОВАТЬ (ИЛИ СНОВА НА КНОПКУ)";
+   $("hint").textContent=tr.hintTow;
   }else{
    $("hint").style.display=dropCount>=2?"none":"block";
-   $("hint").textContent="ВОДИ ПАЛЬЦЕМ ИЛИ СТРЕЛКАМИ • ENTER / ПРОБЕЛ — СБРОС";
+   $("hint").textContent=tr.hintMove;
   }
   updateUI(true);
   return;
@@ -2674,16 +3233,16 @@ function activate(type){
   }
   charges.shake--;
   shakeTime=.22;shakePower=4.5;
-  floating(width/2,height*.5,"ТРЯСКА!","#42e8ff");
+  floating(width/2,height*.5,tr.shakePop,"#42e8ff");
   playShake();
  }else if(type==="tune"){
-  if(!canDrop){floating(width/2,70,"ДОЖДИСЬ СЛЕДУЮЩЕГО АВТО","#ffc85b");return;}
-  if(currentLevel>=5){floating(width/2,70,"МАКС. УРОВЕНЬ ТЮНИНГА!","#ffc85b");return;}
+  if(!canDrop){floating(width/2,70,tr.waitNext,"#ffc85b");return;}
+  if(currentLevel>=5){floating(width/2,70,tr.maxTune,"#ffc85b");return;}
   currentLevel++;
   unlocked.add(currentLevel);
   charges.tune--;
   persistDeferred();
-  floating(width/2,70,"ТЮНИНГ +1!","#42e8ff");
+  floating(width/2,70,tr.tunePop,"#42e8ff");
   burst(craneX,getAimY(currentLevel),LEVELS[currentLevel].color,18);
   playTune();
  }
@@ -2702,16 +3261,8 @@ function getPrevDateStr(){
  return d.toISOString().slice(0,10);
 }
 
-function openDaily(fromOverlay){
- if($("bonusOverlay").classList.contains("show"))return;
- if(fromOverlay===undefined&&gameEnded)return;
- returnOverlay=typeof fromOverlay==="string"?fromOverlay:null;
- initAudio();
- paused=true;
- keys.left=false;keys.right=false;
- PlatformSDK.gameplayStop();
- closeAllOverlays();
-
+function renderDailyContent(){
+ const tr=T();
  if(dailyState.lastClaim&&dailyState.lastClaim!==today&&dailyState.lastClaim!==getPrevDateStr()){
   dailyState.streak=0;
  }
@@ -2726,13 +3277,25 @@ function openDaily(fromOverlay){
   const isCurrent=idx===activeDay&&canClaimDaily();
   if(isDone)d.classList.add("done");
   if(isCurrent)d.classList.add("current");
-  d.innerHTML="<span>ДЕНЬ "+r.day+"</span><strong>"+(r.booster?BOOSTERS[r.booster].icon:"🪙")+"</strong><span>"+r.label+"</span>";
+  d.innerHTML="<span>"+tr.dayWord+" "+r.day+"</span><strong>"+(r.booster?BOOSTER_ICONS[r.booster]:"🪙")+"</strong><span>"+r.label+"</span>";
   grid.appendChild(d);
  });
 
  const btn=$("dailyClaimButton");
  btn.disabled=!canClaimDaily();
- btn.textContent=canClaimDaily()?"🎁 ЗАБРАТЬ НАГРАДУ":"✓ НАГРАДА УЖЕ ПОЛУЧЕНА СЕГОДНЯ";
+ btn.textContent=canClaimDaily()?tr.dailyClaim:tr.dailyDone;
+}
+
+function openDaily(fromOverlay){
+ if($("bonusOverlay").classList.contains("show"))return;
+ if(fromOverlay===undefined&&gameEnded)return;
+ returnOverlay=typeof fromOverlay==="string"?fromOverlay:null;
+ initAudio();
+ paused=true;
+ keys.left=false;keys.right=false;
+ PlatformSDK.gameplayStop();
+ closeAllOverlays();
+ renderDailyContent();
  $("dailyOverlay").classList.add("show");
  TVNav.focusFirst($("dailyOverlay"));
 }
@@ -2763,7 +3326,7 @@ $("dailyClaimButton").addEventListener("click",()=>{
  updateUI(true);
  openDaily(returnOverlay);
  playReward();
- floating(width/2,height*.4,"ДЕНЬ "+reward.day+": "+reward.label,"#ffd35d");
+ floating(width/2,height*.4,T().dayWord+" "+reward.day+": "+reward.label,"#ffd35d");
 });
 
 /* ---------- МИССИИ И ГАРАЖ ---------- */
@@ -2781,6 +3344,7 @@ function initMissionChips(){
 }
 
 function renderMissionChips(){
+ const tr=T();
  const el=$("missionChips");
  const chips=el.children;
  if(chips.length!==missions.items.length){initMissionChips();return;}
@@ -2796,15 +3360,16 @@ function renderMissionChips(){
   d.classList.toggle("claimed",isClaimed);
 
   let txt;
-  if(isReady)txt="Забрать +🪙"+stage.reward;
-  else if(isClaimed)txt="✓ Готово";
-  else txt=m.progress+"/"+stage.goal+" "+(stage.chip||stage.title);
+  if(isReady)txt=tFmt(tr.claimChip,{r:stage.reward});
+  else if(isClaimed)txt=tr.doneChip;
+  else txt=m.progress+"/"+stage.goal+" "+stage.chip;
 
   if(d.textContent!==txt)d.textContent=txt;
  }
 }
 
 function renderGarageTab(tab){
+ const tr=T();
  const root=$("garageContent");
  root.innerHTML="";
 
@@ -2817,14 +3382,15 @@ function renderGarageTab(tab){
  if(tab==="cars"){
   if(!unlocked.has(selectedCarInfo))selectedCarInfo=0;
   const sel=LEVELS[selectedCarInfo];
+  const selLoc=tr.levels[selectedCarInfo];
   const loreBox=document.createElement("div");
   loreBox.className="car-lore-box";
   loreBox.innerHTML=
    '<div class="car-lore-icon">'+sel.emoji+'</div>'+
    '<div>'+
-    '<div class="car-lore-title">Ур. '+(selectedCarInfo+1)+' • '+sel.name+'</div>'+
-    '<div class="car-lore-desc">'+sel.lore+'</div>'+
-    '<div class="car-lore-meta">Собрано за всё время: '+fmt(stats.carMerges[selectedCarInfo]||0)+' • Очки за слияние: '+(selectedCarInfo?fmt(sel.points):"База")+'</div>'+
+    '<div class="car-lore-title">'+tr.lv+' '+(selectedCarInfo+1)+' • '+selLoc.name+'</div>'+
+    '<div class="car-lore-desc">'+selLoc.lore+'</div>'+
+    '<div class="car-lore-meta">'+tFmt(tr.carMeta,{c:fmt(stats.carMerges[selectedCarInfo]||0),p:selectedCarInfo?fmt(sel.points):tr.baseTag})+'</div>'+
    '</div>';
   root.appendChild(loreBox);
 
@@ -2832,13 +3398,14 @@ function renderGarageTab(tab){
   grid.className="garage-grid";
   LEVELS.forEach((l,i)=>{
    const ok=unlocked.has(i);
+   const lLoc=tr.levels[i];
    const d=document.createElement("div");
    d.className="garage-card "+(ok?"unlocked":"locked")+(ok&&i===selectedCarInfo?" selected-car":"");
    d.innerHTML=
     '<div class="car-icon">'+(ok?l.emoji:"?")+'</div>'+
-    '<div class="car-level">УР. '+(i+1)+'</div>'+
-    '<div class="car-name">'+(ok?l.name:"Секретно")+'</div>'+
-    '<div class="car-points">'+(ok?(i?"+"+fmt(l.points)+" очк.":"Старт"):"Собери пару")+'</div>';
+    '<div class="car-level">'+tr.lv.toUpperCase()+' '+(i+1)+'</div>'+
+    '<div class="car-name">'+(ok?lLoc.name:tr.secret)+'</div>'+
+    '<div class="car-points">'+(ok?(i?"+"+fmt(l.points)+" "+tr.ptsTag:tr.startTag):tr.collectPair)+'</div>';
    if(ok){
     d.addEventListener("click",()=>{
      const hadTv=Boolean(TVNav.current);
@@ -2853,13 +3420,14 @@ function renderGarageTab(tab){
    grid.appendChild(d);
   });
   root.appendChild(grid);
-  $("garageNote").textContent="Нажми на открытую машину, чтобы прочитать её историю. Прогресс: "+unlocked.size+"/11 моделей.";
+  $("garageNote").textContent=tFmt(tr.noteCars,{u:unlocked.size});
  }
 
  if(tab==="upgrades"){
   const list=document.createElement("div");
   list.className="upgrade-list";
   UPGRADES.forEach((u,uIdx)=>{
+   const uLoc=tr.upgrades[uIdx];
    const lvl=upgrades[u.id]||0;
    const isMax=lvl>=u.max;
    const price=u.basePrice+lvl*u.step;
@@ -2867,8 +3435,8 @@ function renderGarageTab(tab){
    const card=document.createElement("div");
    card.className="upgrade-card";
    card.innerHTML=
-    '<div class="upgrade-head"><span>'+u.icon+' '+u.name+'</span><span>Ур. '+lvl+'/'+u.max+'</span></div>'+
-    '<div class="upgrade-desc">'+u.desc+'</div>';
+    '<div class="upgrade-head"><span>'+u.icon+' '+uLoc.name+'</span><span>'+tr.lv+' '+lvl+'/'+u.max+'</span></div>'+
+    '<div class="upgrade-desc">'+uLoc.desc+'</div>';
 
    const bar=document.createElement("div");
    bar.className="progress";
@@ -2879,12 +3447,12 @@ function renderGarageTab(tab){
    const foot=document.createElement("div");
    foot.className="upgrade-foot";
    const status=document.createElement("span");
-   status.textContent=isMax?"Максимальный уровень":"Следующий: Ур. "+(lvl+1);
+   status.textContent=isMax?tr.maxLvl:tFmt(tr.nextLvl,{n:lvl+1});
 
    const btn=document.createElement("button");
    btn.type="button";
    btn.className="claim";
-   btn.textContent=isMax?"МАКС":("🪙 "+fmt(price));
+   btn.textContent=isMax?tr.maxShort:("🪙 "+fmt(price));
    btn.disabled=isMax||coins<price;
    btn.addEventListener("click",()=>{
     if(isMax||coins<price)return;
@@ -2907,13 +3475,13 @@ function renderGarageTab(tab){
    list.appendChild(card);
   });
   root.appendChild(list);
-  $("garageNote").textContent="Постоянные улучшения гаража действуют во всех заездах.";
+  $("garageNote").textContent=tr.noteUpgrades;
  }
 
  if(tab==="themes"){
   const grid=document.createElement("div");
   grid.className="garage-grid";
-  THEMES.forEach(t=>{
+  THEMES.forEach((t,tIdx)=>{
    const d=document.createElement("div");
    d.className="garage-card theme-card "+(ownedThemes.has(t.id)?"unlocked":"locked");
    const sw=document.createElement("div");
@@ -2921,14 +3489,14 @@ function renderGarageTab(tab){
    sw.style.background="linear-gradient(120deg,"+t.bg+","+t.cup+")";
    const name=document.createElement("div");
    name.className="car-name";
-   name.textContent=t.name;
+   name.textContent=tr.themes[tIdx];
    const price=document.createElement("div");
    price.className="car-points";
-   price.textContent=ownedThemes.has(t.id)?(activeTheme===t.id?"АКТИВНА":"В ГАРАЖЕ"):(fmt(t.price)+" 🪙");
+   price.textContent=ownedThemes.has(t.id)?(activeTheme===t.id?tr.activeTheme:tr.inGarage):(fmt(t.price)+" 🪙");
    const btn=document.createElement("button");
    btn.className="claim";
    btn.type="button";
-   btn.textContent=activeTheme===t.id?"Выбрана":ownedThemes.has(t.id)?"Применить":"Купить";
+   btn.textContent=activeTheme===t.id?tr.chosen:ownedThemes.has(t.id)?tr.apply:tr.buy;
    btn.disabled=activeTheme===t.id||(!ownedThemes.has(t.id)&&coins<t.price);
    btn.addEventListener("click",()=>{
     if(!ownedThemes.has(t.id)){
@@ -2950,7 +3518,7 @@ function renderGarageTab(tab){
    grid.appendChild(d);
   });
   root.appendChild(grid);
-  $("garageNote").textContent="Темы меняют стиль игрового стакана и трассы.";
+  $("garageNote").textContent=tr.noteThemes;
  }
 
  if(tab==="missions"){
@@ -2965,7 +3533,7 @@ function renderGarageTab(tab){
    head.innerHTML="<span>"+stage.title+"</span><span>🪙 "+stage.reward+"</span>";
    const desc=document.createElement("div");
    desc.className="mission-desc";
-   desc.textContent=m.claimed?"Все этапы выполнены сегодня!":("Этап "+(m.stage+1)+"/3 • "+m.progress+"/"+stage.goal);
+   desc.textContent=m.claimed?tr.allStagesDone:tFmt(tr.stageFmt,{s:m.stage+1,p:m.progress,g:stage.goal});
    const bar=document.createElement("div");
    bar.className="progress";
    const fill=document.createElement("span");
@@ -2978,7 +3546,7 @@ function renderGarageTab(tab){
    const btn=document.createElement("button");
    btn.type="button";
    btn.className="claim";
-   btn.textContent=m.claimed?"Получено":m.progress>=stage.goal?"Забрать":"В процессе";
+   btn.textContent=m.claimed?tr.claimed:m.progress>=stage.goal?tr.claim:tr.inProgress;
    btn.disabled=m.claimed||m.progress<stage.goal;
    btn.addEventListener("click",()=>claimMission(m.id));
    foot.append(count,btn);
@@ -2986,7 +3554,7 @@ function renderGarageTab(tab){
    list.appendChild(d);
   });
   root.appendChild(list);
-  $("garageNote").textContent="Ежедневные задания сбрасываются каждые сутки.";
+  $("garageNote").textContent=tr.noteMissions;
  }
 }
 
@@ -3018,7 +3586,7 @@ function closeGarage(){
  }else{
   paused=false;
   $("hint").style.display=dropCount>=2?"none":"block";
-  $("hint").textContent="ВОДИ ПАЛЬЦЕМ ИЛИ СТРЕЛКАМИ • ENTER / ПРОБЕЛ — СБРОС";
+  $("hint").textContent=T().hintMove;
   resetFrameClock();
   PlatformSDK.gameplayStart();
  }
@@ -3114,7 +3682,7 @@ function drawCup(){
   ctx.fillStyle="#ff7e8b";
   ctx.font="900 12px Arial";
   ctx.textAlign="center";
-  ctx.fillText("ОПАСНОСТЬ: "+Math.max(0,limit-overflowTimer).toFixed(1)+"с",width/2,overflowY-8);
+  ctx.fillText(tFmt(T().danger,{s:Math.max(0,limit-overflowTimer).toFixed(1)}),width/2,overflowY-8);
  }
 
  ctx.restore();
@@ -3350,6 +3918,7 @@ initEvolution();
 resizeCanvas();
 applyTheme();
 initMissionChips();
+applyTranslations();
 PlatformSDK.init();
 openMainMenu();
 requestAnimationFrame(frame);
