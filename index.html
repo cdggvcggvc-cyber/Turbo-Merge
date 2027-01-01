@@ -29,17 +29,17 @@ button:disabled{opacity:.42;cursor:not-allowed}
  background:linear-gradient(180deg,#18202d,#10151e);
  border-bottom:1px solid #293444;z-index:3
 }
-.brand-row{display:flex;align-items:center;justify-content:space-between;min-height:30px;gap:6px}
+.brand-row{display:flex;align-items:center;justify-content:space-between;min-height:34px;gap:6px}
 .brand-wrap{display:flex;flex-direction:column;min-width:0}
-.brand{font-size:clamp(14px,4vw,18px);font-weight:900;letter-spacing:1.6px;font-style:italic;line-height:1}
+.brand{font-size:clamp(14px,3.8vw,18px);font-weight:900;letter-spacing:1.4px;font-style:italic;line-height:1}
 .brand span{color:var(--cyan)}
-.chapter-badge{font-size:8px;color:#8ea3bd;font-weight:700;letter-spacing:.4px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chapter-badge{font-size:8px;color:#8ea3bd;font-weight:700;letter-spacing:.3px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .header-actions{display:flex;align-items:center;gap:5px;flex-shrink:0}
-.wallet,.garage-header,.sound-btn,.daily-btn{border-radius:9px;font-weight:900}
-.wallet{padding:6px 8px;background:#332b1c;border:1px solid #75603a;color:#ffd77b;font-size:11px;font-variant-numeric:tabular-nums}
-.daily-btn{
- position:relative;width:31px;height:31px;background:#263244;border:1px solid #445873;
- font-size:14px;display:flex;align-items:center;justify-content:center
+.wallet,.garage-header,.sound-btn,.daily-btn,.menu-btn{border-radius:10px;font-weight:900;min-height:34px}
+.wallet{padding:0 9px;display:flex;align-items:center;background:#332b1c;border:1px solid #75603a;color:#ffd77b;font-size:11px;font-variant-numeric:tabular-nums}
+.daily-btn,.sound-btn,.menu-btn{
+ position:relative;width:34px;height:34px;background:#242e3d;border:1px solid #3c4d63;
+ font-size:15px;display:flex;align-items:center;justify-content:center
 }
 .daily-btn.ready{
  background:linear-gradient(145deg,#4d3a16,#2c220e);border-color:#ffd35d;
@@ -51,21 +51,18 @@ button:disabled{opacity:.42;cursor:not-allowed}
 
 /* Золотисто-оранжевый акцент на кнопке Гаража */
 .garage-header{
- padding:6px 9px;
- background:linear-gradient(145deg,#382914,#221a10);
- border:1px solid #ffae42;
- color:#ffe09c;
- font-size:10px;
+ padding:0 10px;display:flex;align-items:center;gap:3px;
+ background:linear-gradient(145deg,#3b2b14,#221a10);
+ border:1px solid #ffae42;color:#ffe09c;font-size:10.5px;
  box-shadow:0 0 12px rgba(255,174,66,.28),inset 0 1px 0 rgba(255,232,163,.2)
 }
-.sound-btn{width:31px;height:31px;background:#242e3d;border:1px solid #39495c;font-size:14px}
 
-.stats{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:5px}
-.stat{background:#1c2533;border:1px solid #2b394b;border-radius:9px;padding:3px 5px;text-align:center;min-width:0}
+.stats{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:5px}
+.stat{background:#1c2533;border:1px solid #2b394b;border-radius:9px;padding:4px 5px;text-align:center;min-width:0}
 .stat-label{color:var(--muted);font-size:8px;font-weight:800;letter-spacing:.6px;text-transform:uppercase}
 .stat-value{font-size:clamp(14px,3.8vw,18px);font-weight:900;margin-top:1px;font-variant-numeric:tabular-nums}
 .next-stat{display:flex;align-items:center;justify-content:center;gap:4px;min-height:20px}
-.next-icon{font-size:17px}.next-name{font-size:9px;color:#cbd7e6;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.next-icon{font-size:17px}.next-name{font-size:9.5px;color:#cbd7e6;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .game-area{
  position:relative;flex:1;min-height:0;overflow:hidden;
@@ -73,15 +70,16 @@ button:disabled{opacity:.42;cursor:not-allowed}
 }
 canvas{display:block;width:100%;height:100%;touch-action:none}
 .missions{
- position:absolute;top:5px;left:8px;right:8px;display:flex;gap:5px;justify-content:center;
+ position:absolute;top:6px;left:8px;right:8px;display:flex;gap:5px;justify-content:center;
  pointer-events:auto;z-index:2
 }
 .mission-chip{
- position:relative;flex:1;max-width:33.33%;min-width:0;background:#101a29e0;border:1px solid #34465c;
- border-radius:8px;padding:4px 5px;font-size:8px;font-weight:800;color:#d6e2ef;
- overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;backdrop-filter:blur(4px)
+ position:relative;flex:1;max-width:33.33%;min-width:0;min-height:28px;
+ background:#101a29e0;border:1px solid #34465c;border-radius:9px;padding:5px 6px;
+ font-size:9px;font-weight:800;color:#d6e2ef;
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;
+ display:flex;align-items:center;justify-content:center
 }
-/* Переливающийся блик на готовых к сбору миссиях */
 .mission-chip.ready{
  background:linear-gradient(130deg,#25573f,#3e642e);
  border-color:#8cff9c;color:#e7ffe0;
@@ -101,41 +99,40 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 
 .hint{
  position:absolute;top:56%;left:16px;right:16px;transform:translateY(-50%);
- text-align:center;pointer-events:none;color:#a7b8ce;font-size:10px;font-weight:800;
- letter-spacing:.7px;opacity:.72;text-shadow:0 2px 6px #000;transition:opacity .25s
+ text-align:center;pointer-events:none;color:#a7b8ce;font-size:10.5px;font-weight:800;
+ letter-spacing:.7px;opacity:.76;text-shadow:0 2px 6px #000;transition:opacity .25s
 }
 .combo{
- position:absolute;top:118px;left:0;right:0;text-align:center;pointer-events:none;
- font-size:18px;font-weight:900;font-style:italic;color:#ffe27b;opacity:0;
+ position:absolute;top:122px;left:0;right:0;text-align:center;pointer-events:none;
+ font-size:19px;font-weight:900;font-style:italic;color:#ffe27b;opacity:0;
  transform:scale(.7);transition:opacity .15s,transform .15s;
  text-shadow:0 0 14px #ffb52c,0 2px 4px #000;z-index:1
 }
-.combo.show{opacity:.88;transform:scale(1)}
+.combo.show{opacity:.9;transform:scale(1)}
 
 .story-toast{
  position:absolute;bottom:14px;left:12px;right:12px;margin:auto;max-width:390px;
  background:linear-gradient(135deg,#182a3de8,#111b2ae8);border:1px solid #42e8ff88;
- border-radius:12px;padding:8px 11px;display:flex;align-items:center;gap:9px;
+ border-radius:12px;padding:9px 12px;display:flex;align-items:center;gap:10px;
  box-shadow:0 8px 24px rgba(0,0,0,.55);pointer-events:none;z-index:3;
  opacity:0;transform:translateY(14px);transition:opacity .25s,transform .25s
 }
 .story-toast.show{opacity:1;transform:translateY(0)}
 .story-toast-icon{font-size:26px;flex-shrink:0}
 .story-toast-body{min-width:0;text-align:left}
-.story-toast-title{font-size:10px;font-weight:900;color:#42e8ff;letter-spacing:.4px}
-.story-toast-text{font-size:9px;color:#d6e2ef;line-height:1.3;margin-top:2px}
+.story-toast-title{font-size:10.5px;font-weight:900;color:#42e8ff;letter-spacing:.4px}
+.story-toast-text{font-size:9.5px;color:#d6e2ef;line-height:1.3;margin-top:2px}
 
 .footer{
- flex:none;padding:4px 7px calc(env(safe-area-inset-bottom,0px) + 4px);
+ flex:none;padding:5px 7px calc(env(safe-area-inset-bottom,0px) + 5px);
  background:linear-gradient(180deg,#151c27,#10151e);border-top:1px solid #293444;z-index:3
 }
-.boosters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:5px}
+.boosters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:5px}
 .booster{
- position:relative;overflow:hidden;min-width:0;min-height:39px;padding:3px 2px;border-radius:9px;
+ position:relative;overflow:hidden;min-width:0;min-height:44px;padding:4px 3px;border-radius:10px;
  background:linear-gradient(145deg,#253448,#192333);border:1px solid #394d65;
  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px
 }
-/* Подсветка доступного бустера (Заряд > 0) с плавным пульсирующим бликом */
 .booster.has-charge{
  border-color:#4bdff4;
  background:linear-gradient(145deg,#1e3b50,#162638);
@@ -149,7 +146,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 }
 .booster.empty{
  background:linear-gradient(145deg,#1a222f,#141a24);
- border-color:#2d394b;opacity:.84
+ border-color:#2d394b;opacity:.86
 }
 .booster.empty .booster-count{color:#f5bd60}
 .booster.selected{
@@ -160,121 +157,155 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
  0%,100%{box-shadow:0 0 8px rgba(66,232,255,.18)}
  50%{box-shadow:0 0 15px rgba(66,232,255,.36)}
 }
-.booster-title{font-size:clamp(9px,2.7vw,12px);font-weight:900;white-space:nowrap}
-.booster-count{color:#cde9f8;font-size:9px;font-weight:800}
+.booster-title{font-size:clamp(10px,2.9vw,12.5px);font-weight:900;white-space:nowrap}
+.booster-count{color:#cde9f8;font-size:9.5px;font-weight:800}
 
-/* Нижняя панель эволюции с золотисто-оранжевым акцентом на кнопке ГАРАЖ › */
 .evolution-button{
- display:block;width:100%;padding:3px 4px 2px;background:rgba(255,174,66,.04);
+ display:block;width:100%;padding:4px 5px 3px;background:rgba(255,174,66,.04);
  border:1px solid rgba(255,174,66,.45);
  box-shadow:0 0 10px rgba(255,174,66,.12);
- text-align:left;border-radius:9px
+ text-align:left;border-radius:10px
 }
-.evolution-title{display:flex;justify-content:space-between;align-items:center;margin:0 3px 3px;color:#9aa8bb;font-size:8px;font-weight:900;letter-spacing:.8px}
+.evolution-title{display:flex;justify-content:space-between;align-items:center;margin:0 3px 3px;color:#9aa8bb;font-size:8.5px;font-weight:900;letter-spacing:.8px}
 .evolution-title span:last-child{
- color:#ffd77b;background:rgba(255,174,66,.16);padding:1px 6px;border-radius:5px;
+ color:#ffd77b;background:rgba(255,174,66,.16);padding:2px 7px;border-radius:5px;
  border:1px solid rgba(255,174,66,.55);box-shadow:0 0 8px rgba(255,174,66,.22)
 }
 .evolution{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:2px}
 .evo-item{
- min-width:0;height:28px;background:#1c2634;border:1px solid #2c3a4c;border-radius:6px;
+ min-width:0;height:30px;background:#1c2634;border:1px solid #2c3a4c;border-radius:6px;
  display:flex;flex-direction:column;align-items:center;justify-content:center
 }
-.evo-item .emoji{font-size:clamp(11px,3vw,15px);line-height:1}
+.evo-item .emoji{font-size:clamp(11px,3vw,16px);line-height:1}
 .evo-item .level{color:#8e9bad;font-size:7px;margin-top:1px}
 .evo-item.locked{opacity:.42;background:#111823}
 .evo-item.unlocked{border-color:#3b6572;background:#17313b}
 .evo-item.active{border-color:#42e8ff;background:#17404b;box-shadow:0 0 8px rgba(66,232,255,.25)}
 
+/* Модальные окна и Главное меню */
 .overlay{
  position:absolute;inset:0;display:none;align-items:center;justify-content:center;
- padding:10px;background:#070b12e8;backdrop-filter:blur(8px);z-index:6
+ padding:12px;background:#070b12eb;backdrop-filter:blur(8px);z-index:8
 }
 .overlay.show{display:flex}
 .modal{
  width:100%;max-width:420px;max-height:96%;overflow:auto;overscroll-behavior:contain;
- padding:14px;border-radius:19px;background:linear-gradient(150deg,#222f41,#111925);
- border:1px solid #455a70;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.6)
+ padding:16px;border-radius:20px;background:linear-gradient(155deg,#222f41,#111925);
+ border:1px solid #455a70;text-align:center;box-shadow:0 16px 44px rgba(0,0,0,.65)
 }
-.modal-icon{font-size:34px;margin-bottom:3px}
-.modal h1{font-size:19px;margin:0 0 5px;font-weight:900}
-.modal p{margin:0 0 10px;color:#9eacbf;font-size:10px;line-height:1.45}
+.modal-icon{font-size:36px;margin-bottom:4px}
+.modal h1{font-size:20px;margin:0 0 6px;font-weight:900}
+.modal p{margin:0 0 11px;color:#a4b4c8;font-size:11px;line-height:1.45}
 
-.final-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
-.final-stat{padding:8px 4px;border-radius:10px;background:#101925;border:1px solid #344357}
-.final-stat small{display:block;color:#8998ad;font-size:8px;margin-bottom:3px;font-weight:800}
-.final-stat strong{font-size:17px}
-.stat-sub{display:block;font-size:9px;color:#b7c4d5;margin-top:2px}
-.restart,.second-chance,.bonus-claim,.garage-close{width:100%;border-radius:11px;padding:11px 8px;font-weight:900;font-size:11px}
-.restart{background:linear-gradient(100deg,#16c8e8,#398dff);color:#07121c}
+.menu-logo{font-size:28px;font-weight:900;font-style:italic;letter-spacing:2px;margin:2px 0}
+.menu-logo span{color:var(--cyan)}
+.menu-chapter{
+ display:inline-block;padding:4px 10px;border-radius:20px;background:#162838;border:1px solid #355770;
+ color:#88e8ff;font-size:10px;font-weight:800;margin:4px 0 12px
+}
+.menu-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:12px}
+.menu-stat{background:#101925;border:1px solid #304157;border-radius:10px;padding:8px 4px}
+.menu-stat small{display:block;color:#8998ad;font-size:8px;font-weight:800;margin-bottom:2px}
+.menu-stat strong{font-size:14px;color:#fff}
+
+.btn-primary{
+ width:100%;padding:14px 12px;border-radius:13px;font-size:14px;font-weight:900;letter-spacing:.6px;
+ background:linear-gradient(100deg,#18d2ef,#398dff);color:#06131f;
+ box-shadow:0 6px 20px rgba(24,210,239,.3);margin-bottom:8px
+}
+.menu-row{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px}
+.btn-gold{
+ width:100%;padding:12px 8px;border-radius:12px;font-size:11.5px;font-weight:900;
+ background:linear-gradient(145deg,#3d2c13,#261c0d);border:1px solid #ffae42;color:#ffe29d;
+ box-shadow:0 0 12px rgba(255,174,66,.2)
+}
+.btn-dark{
+ width:100%;padding:12px 8px;border-radius:12px;font-size:11.5px;font-weight:900;
+ background:#1b2838;border:1px solid #3b4f68;color:#dce8f5
+}
+.btn-dark.daily-ready{
+ border-color:#ffd35d;background:linear-gradient(145deg,#3a2d12,#221a0b);color:#ffe49c
+}
+
+.final-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:9px}
+.final-stat{padding:9px 4px;border-radius:10px;background:#101925;border:1px solid #344357}
+.final-stat small{display:block;color:#8998ad;font-size:8.5px;margin-bottom:3px;font-weight:800}
+.final-stat strong{font-size:18px}
+.stat-sub{display:block;font-size:9.5px;color:#b7c4d5;margin-top:2px}
+.restart,.second-chance,.bonus-claim,.garage-close{width:100%;border-radius:12px;padding:12px 10px;font-weight:900;font-size:12px}
+.restart{background:linear-gradient(100deg,#16c8e8,#398dff);color:#07121c;margin-bottom:7px}
 .second-chance{margin-bottom:7px;background:linear-gradient(100deg,#ff5470,#ff9a55);color:#251017}
 .bonus-claim{margin-bottom:7px;background:linear-gradient(100deg,#ffc85b,#ff9d3d);color:#241708}
-.garage-close{background:linear-gradient(100deg,#2a3b50,#1f2d3e);border:1px solid #455b75}
-.secondary-button{width:100%;margin-top:7px;padding:10px;border-radius:10px;background:#29384a;border:1px solid #40536a;font-size:10px;font-weight:800}
-.modal-note,.economy-note{font-size:9px;color:#8fa1b8;margin:6px 0 8px;line-height:1.4}
-.economy-note{color:#ffd77b;font-weight:800;font-size:11px}
+.garage-close{background:linear-gradient(100deg,#2a3b50,#1f2d3e);border:1px solid #455b75;margin-top:4px}
+.secondary-button{width:100%;margin-top:7px;padding:11px;border-radius:11px;background:#29384a;border:1px solid #40536a;font-size:11px;font-weight:800}
+.modal-note,.economy-note{font-size:9.5px;color:#8fa1b8;margin:6px 0 8px;line-height:1.4}
+.economy-note{color:#ffd77b;font-weight:800;font-size:12px}
 
 .garage-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
 .garage-top h1{font-size:18px;margin:0}
-.garage-balance{white-space:nowrap;padding:6px 8px;border-radius:9px;color:#ffd77b;background:#332b1c;border:1px solid #75603a;font-size:10px;font-weight:900}
+.garage-balance{white-space:nowrap;padding:6px 9px;border-radius:9px;color:#ffd77b;background:#332b1c;border:1px solid #75603a;font-size:11px;font-weight:900}
 .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:7px 0}
-.tab{padding:7px 3px;border-radius:9px;background:#182536;border:1px solid #34465b;font-size:9px;font-weight:900;white-space:nowrap}
+.tab{padding:8px 3px;border-radius:9px;background:#182536;border:1px solid #34465b;font-size:10px;font-weight:900;white-space:nowrap}
 .tab.active{background:#17404b;border-color:var(--cyan);color:#7beeff}
 
 .garage-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}
 .garage-card{
- min-width:0;min-height:84px;padding:6px 4px;border-radius:10px;background:#111b28;border:1px solid #304158;
+ min-width:0;min-height:86px;padding:6px 4px;border-radius:10px;background:#111b28;border:1px solid #304158;
  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:default
 }
 .garage-card.unlocked{background:linear-gradient(150deg,#183441,#142332);border-color:#386476;cursor:pointer}
 .garage-card.selected-car{border-color:#42e8ff;box-shadow:0 0 10px rgba(66,232,255,.28)}
 .garage-card.locked{opacity:.54}
-.car-icon{font-size:23px;line-height:1.1}
-.car-level{color:#42e8ff;font-size:8px;font-weight:900}
-.car-name{font-size:9px;font-weight:800;overflow-wrap:anywhere}
-.car-points{color:#9eacbf;font-size:7px}
+.car-icon{font-size:24px;line-height:1.1}
+.car-level{color:#42e8ff;font-size:8.5px;font-weight:900}
+.car-name{font-size:9.5px;font-weight:800;overflow-wrap:anywhere}
+.car-points{color:#9eacbf;font-size:7.5px}
 
 .car-lore-box{
- background:#101925;border:1px solid #334860;border-radius:11px;padding:8px 10px;
- text-align:left;margin-bottom:8px;display:flex;align-items:center;gap:9px
+ background:#101925;border:1px solid #334860;border-radius:11px;padding:9px 10px;
+ text-align:left;margin-bottom:8px;display:flex;align-items:center;gap:10px
 }
 .car-lore-icon{font-size:28px;flex-shrink:0}
-.car-lore-title{font-size:10px;font-weight:900;color:#42e8ff}
-.car-lore-desc{font-size:9px;color:#c9d6e5;line-height:1.35;margin-top:2px}
-.car-lore-meta{font-size:8px;color:#8ba0b8;margin-top:3px}
+.car-lore-title{font-size:11px;font-weight:900;color:#42e8ff}
+.car-lore-desc{font-size:9.5px;color:#c9d6e5;line-height:1.35;margin-top:2px}
+.car-lore-meta{font-size:8.5px;color:#8ba0b8;margin-top:3px}
 
-.theme-card{min-height:94px}
-.theme-swatch{width:44px;height:20px;border-radius:6px;border:1px solid #ffffff55;margin-bottom:2px}
+.theme-card{min-height:96px}
+.theme-swatch{width:46px;height:20px;border-radius:6px;border:1px solid #ffffff55;margin-bottom:2px}
 .mission-list,.upgrade-list{display:grid;gap:7px;text-align:left;margin:6px 0 9px}
-.mission,.upgrade-card{background:#111b28;border:1px solid #34465b;border-radius:10px;padding:8px 9px}
-.mission-head,.upgrade-head{display:flex;justify-content:space-between;gap:5px;font-size:10px;font-weight:900}
-.mission-desc,.upgrade-desc{font-size:8px;color:#9eacbf;margin:3px 0 5px;line-height:1.35}
+.mission,.upgrade-card{background:#111b28;border:1px solid #34465b;border-radius:10px;padding:9px 10px}
+.mission-head,.upgrade-head{display:flex;justify-content:space-between;gap:5px;font-size:10.5px;font-weight:900}
+.mission-desc,.upgrade-desc{font-size:9px;color:#9eacbf;margin:3px 0 5px;line-height:1.35}
 .progress{height:6px;background:#263448;border-radius:8px;overflow:hidden;margin:5px 0}
 .progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#27cde9,#6dffbd);border-radius:8px;transition:width .25s}
-.mission-foot,.upgrade-foot{display:flex;align-items:center;justify-content:space-between;font-size:8px;color:#aebdd0}
-.claim{padding:6px 9px;border-radius:7px;background:#ffc85b;color:#241708;font-size:8px;font-weight:900}
+.mission-foot,.upgrade-foot{display:flex;align-items:center;justify-content:space-between;font-size:9px;color:#aebdd0}
+.claim{padding:7px 11px;border-radius:8px;background:#ffc85b;color:#241708;font-size:9px;font-weight:900}
 .claim:disabled{background:#39495b;color:#aab9cc;opacity:1}
 
-.fps-panel,.audio-panel{background:#111b28;border:1px solid #34465b;border-radius:10px;padding:8px 9px;text-align:left;margin-bottom:8px}
-.fps-head{display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:900;margin-bottom:6px}
-.fps-head span:last-child{color:#42e8ff;font-size:9px}
-.fps-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
-.audio-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.fps-btn,.audio-toggle{padding:7px 4px;border-radius:8px;background:#192638;border:1px solid #34465b;font-size:9px;font-weight:900;color:#c7d5e6;white-space:nowrap}
-.fps-btn.active,.audio-toggle.active{background:#17404b;border-color:var(--cyan);color:#7beeff;box-shadow:0 0 8px rgba(66,232,255,.22)}
+.settings-group{background:#111b28;border:1px solid #34465b;border-radius:12px;padding:10px;text-align:left;margin-bottom:9px}
+.settings-title{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:900;margin-bottom:7px}
+.settings-title span:last-child{color:#42e8ff;font-size:9.5px}
+.fps-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid #223042;font-size:11px;font-weight:800}
+.toggle-row:last-child{border-bottom:0;padding-bottom:0}
+.toggle-btn{padding:6px 12px;border-radius:8px;background:#1e2b3c;border:1px solid #384b63;font-size:10px;font-weight:900;min-width:68px}
+.toggle-btn.active{background:#17404b;border-color:var(--cyan);color:#7beeff}
+.fps-btn{padding:8px 3px;border-radius:8px;background:#192638;border:1px solid #34465b;font-size:9.5px;font-weight:900;color:#c7d5e6;white-space:nowrap}
+.fps-btn.active{background:#17404b;border-color:var(--cyan);color:#7beeff;box-shadow:0 0 8px rgba(66,232,255,.22)}
 
 .daily-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:8px 0 10px}
-.daily-day{background:#111b28;border:1px solid #304158;border-radius:10px;padding:7px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:8px}
+.daily-day{background:#111b28;border:1px solid #304158;border-radius:10px;padding:7px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:8.5px}
 .daily-day.day7{grid-column:span 2}
 .daily-day.done{opacity:.58;border-color:#4b7958;background:#162921}
 .daily-day.current{border-color:#ffd35d;background:linear-gradient(150deg,#3d3013,#1d180c);box-shadow:0 0 12px rgba(255,211,93,.22)}
 .daily-day strong{font-size:15px}
 
-@media(max-height:650px){
+@media(max-height:660px){
  .header{padding-top:calc(env(safe-area-inset-top) + 2px);gap:3px}
- .brand-row{min-height:25px}.sound-btn,.daily-btn{width:28px;height:28px}.stat{padding:2px}
- .footer{padding-top:3px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 3px)}
- .booster{min-height:33px}.evo-item{height:24px}.modal{padding:10px}.garage-card{min-height:72px}
+ .brand-row{min-height:30px}.sound-btn,.daily-btn,.menu-btn{width:30px;height:30px;min-height:30px}
+ .garage-header,.wallet{min-height:30px}
+ .stat{padding:2px 4px}.footer{padding-top:3px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 3px)}
+ .booster{min-height:38px}.evo-item{height:25px}.modal{padding:11px}.garage-card{min-height:74px}
 }
 @media(min-width:700px){
  .game-area{
@@ -299,6 +330,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
    <button class="daily-btn" id="dailyButton" type="button" aria-label="Ежедневная награда">🎁<span class="daily-dot"></span></button>
    <button class="garage-header" id="headerGarageButton" type="button">🏆 Гараж</button>
    <button class="sound-btn" id="soundButton" type="button" aria-label="Звук">🔊</button>
+   <button class="menu-btn" id="pauseButton" type="button" aria-label="Меню">☰</button>
   </div>
  </div>
  <div class="stats">
@@ -322,6 +354,66 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
   </div>
  </div>
 
+ <!-- ГЛАВНОЕ МЕНЮ -->
+ <div class="overlay show" id="mainMenuOverlay"><div class="modal">
+  <div class="modal-icon">🏎️</div>
+  <div class="menu-logo">TURBO <span>MERGE</span></div>
+  <div class="menu-chapter" id="menuChapter">Глава 1 • Дворовый старт</div>
+  <p>Соединяй одинаковый транспорт, собирай комбо и пройди путь от дворового самоката до Короля Трека!</p>
+  <div class="menu-stats">
+   <div class="menu-stat"><small>РЕКОРД</small><strong id="menuBest">0</strong></div>
+   <div class="menu-stat"><small>БАЛАНС</small><strong id="menuCoins">🪙 0</strong></div>
+   <div class="menu-stat"><small>ГАРАЖ</small><strong id="menuUnlocked">1/11</strong></div>
+  </div>
+  <button class="btn-primary" id="startGameButton" type="button">▶ НАЧАТЬ ИГРУ</button>
+  <button class="secondary-button" id="menuNewRunButton" type="button" style="display:none;margin-top:0;margin-bottom:8px">↻ НАЧАТЬ НОВЫЙ ЗАЕЗД</button>
+  <div class="menu-row">
+   <button class="btn-gold" id="menuGarageButton" type="button">🏆 ГАРАЖ И АПГРЕЙД</button>
+   <button class="btn-dark" id="menuDailyButton" type="button">🎁 ПОДАРОК ДНЯ</button>
+  </div>
+  <button class="btn-dark" id="menuSettingsButton" type="button">⚙️ НАСТРОЙКИ И ЗВУК</button>
+ </div></div>
+
+ <!-- ПАУЗА -->
+ <div class="overlay" id="pauseOverlay"><div class="modal">
+  <div class="modal-icon">⏸️</div>
+  <h1>Заезд на паузе</h1>
+  <p>Отдохни, проверь настройки графики и звука или вернись в главное меню.</p>
+  <button class="btn-primary" id="resumeButton" type="button">▶ ПРОДОЛЖИТЬ</button>
+  <button class="btn-gold" id="pauseGarageButton" type="button" style="margin-bottom:8px">🏆 ОТКРЫТЬ ГАРАЖ</button>
+  <button class="btn-dark" id="pauseSettingsButton" type="button" style="margin-bottom:8px">⚙️ НАСТРОЙКИ И ЗВУК</button>
+  <button class="secondary-button" id="pauseRestartButton" type="button" style="margin-top:0;margin-bottom:7px">↻ НАЧАТЬ ЗАНОВО</button>
+  <button class="secondary-button" id="pauseToMenuButton" type="button" style="margin-top:0">🏠 В ГЛАВНОЕ МЕНЮ</button>
+ </div></div>
+
+ <!-- НАСТРОЙКИ -->
+ <div class="overlay" id="settingsOverlay"><div class="modal">
+  <div class="modal-icon">⚙️</div>
+  <h1>Настройки</h1>
+  <div class="settings-group">
+   <div class="settings-title"><span>🔈 Аудио и отклик</span><span id="settingsMasterStatus">Включено</span></div>
+   <div class="toggle-row">
+    <span>🔊 Звуки эффектов</span>
+    <button class="toggle-btn" id="toggleSfxBtn" type="button">ВКЛ</button>
+   </div>
+   <div class="toggle-row">
+    <span>🌊 Фон природы (прибой)</span>
+    <button class="toggle-btn" id="toggleNatureBtn" type="button">ВКЛ</button>
+   </div>
+   <div class="toggle-row">
+    <span>📳 Вибрация</span>
+    <button class="toggle-btn" id="toggleVibroBtn" type="button">ВКЛ</button>
+   </div>
+  </div>
+  <div class="settings-group">
+   <div class="settings-title"><span>⚡ Частота кадров (FPS)</span><span id="settingsFpsLabel">120 FPS</span></div>
+   <div class="fps-grid" id="settingsFpsGrid"></div>
+  </div>
+  <p style="margin-bottom:8px">Как играть: двигай пальцем по экрану, отпусти для сброса. Одинаковые машины при столкновении сливаются в модель выше уровнем.</p>
+  <button class="garage-close" id="settingsCloseButton" type="button">ГОТОВО</button>
+ </div></div>
+
+ <!-- КОНЕЦ ИГРЫ -->
  <div class="overlay" id="gameOver"><div class="modal">
   <div class="modal-icon">🏁</div>
   <h1>Заезд завершён!</h1>
@@ -336,8 +428,10 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
   <button class="second-chance" id="secondChanceButton" type="button">❤️ ВТОРОЙ ШАНС — УБРАТЬ МЕЛКИЕ</button>
   <button class="bonus-claim" id="doubleCoinsButton" type="button">📺 ЗАБРАТЬ x2 МОНЕТ</button>
   <button class="restart" id="restartButton" type="button">↻ НОВЫЙ ЗАЕЗД</button>
+  <button class="secondary-button" id="gameOverMenuButton" type="button" style="margin-top:0">🏠 В ГЛАВНОЕ МЕНЮ</button>
  </div></div>
 
+ <!-- ПОПОЛНЕНИЕ БУСТЕРА -->
  <div class="overlay" id="bonusOverlay"><div class="modal">
   <div class="modal-icon" id="bonusIcon">🎁</div>
   <h1 id="bonusTitle">Пополнение бустера</h1>
@@ -348,6 +442,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
   <div class="modal-note" id="bonusNote"></div>
  </div></div>
 
+ <!-- ЕЖЕДНЕВНЫЙ ЗАЕЗД -->
  <div class="overlay" id="dailyOverlay"><div class="modal">
   <div class="modal-icon">📅</div>
   <h1>Ежедневный заезд</h1>
@@ -357,25 +452,26 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
   <button class="secondary-button" id="dailyCloseButton" type="button">ЗАКРЫТЬ</button>
  </div></div>
 
+ <!-- ГАРАЖ -->
  <div class="overlay" id="garageOverlay"><div class="modal">
   <div class="garage-top"><h1>🚘 Гараж</h1><div class="garage-balance" id="garageBalance">🪙 0</div></div>
   <div class="tabs">
    <button class="tab active" id="carsTab" type="button">🚘 Авто</button>
-   <button class="tab" id="upgradesTab" type="button">⚙️ Апгрейд</button>
+   <button class="tab" id="upgradesTab" type="button">⚡ Апгрейд</button>
    <button class="tab" id="themesTab" type="button">🎨 Темы</button>
    <button class="tab" id="missionsTab" type="button">🎯 Миссии</button>
   </div>
   <div id="garageContent"></div>
-  <button class="garage-close" id="garageCloseButton" type="button">ВЕРНУТЬСЯ В ИГРУ</button>
+  <button class="garage-close" id="garageCloseButton" type="button">ЗАКРЫТЬ</button>
   <div class="modal-note" id="garageNote"></div>
  </div></div>
 </main>
 
 <footer class="footer">
  <div class="boosters">
-  <button class="booster" id="towButton" type="button"><span class="booster-title">🚜 Эвакуатор</span><span class="booster-count" id="towCount">Заряд: 1</span></button>
-  <button class="booster" id="shakeButton" type="button"><span class="booster-title">⚡ Тряска</span><span class="booster-count" id="shakeCount">Заряд: 1</span></button>
-  <button class="booster" id="tuneButton" type="button"><span class="booster-title">🔧 Тюнинг</span><span class="booster-count" id="tuneCount">Заряд: 1</span></button>
+  <button class="booster has-charge" id="towButton" type="button"><span class="booster-title">🚜 Эвакуатор</span><span class="booster-count" id="towCount">Заряд: 1</span></button>
+  <button class="booster has-charge" id="shakeButton" type="button"><span class="booster-title">⚡ Тряска</span><span class="booster-count" id="shakeCount">Заряд: 1</span></button>
+  <button class="booster has-charge" id="tuneButton" type="button"><span class="booster-title">🔧 Тюнинг</span><span class="booster-count" id="tuneCount">Заряд: 1</span></button>
  </div>
  <button class="evolution-button" id="evolutionButton" type="button">
   <div class="evolution-title"><span>ПУТЬ ЭВОЛЮЦИИ</span><span>ГАРАЖ ›</span></div>
@@ -453,7 +549,7 @@ const STORAGE={
  hyper:"tm_hyper_v4",charges:"tm_charges_v4",themes:"tm_themes_v4",
  theme:"tm_theme_v4",missions:"tm_missions_v4",upgrades:"tm_upgrades_v4",
  daily:"tm_daily_v4",stats:"tm_stats_v4",sound:"tm_sound_v4",
- sfx:"tm_sfx_v4",nature:"tm_nature_v4",fps:"tm_fps_v4"
+ sfx:"tm_sfx_v4",nature:"tm_nature_v4",vibro:"tm_vibro_v4",fps:"tm_fps_v4"
 };
 
 function migrateV3(){
@@ -505,7 +601,6 @@ const PlatformSDK=(()=>{
    try{
     ysdk=await window.YaGames.init();
     ysdk.features?.LoadingAPI?.ready?.();
-    ysdk.features?.GameplayAPI?.start?.();
     try{
      player=await ysdk.getPlayer({scopes:false});
      const cloud=await player.getData(["best","coins","unlocked","themes","upgrades","stats"]);
@@ -518,7 +613,7 @@ const PlatformSDK=(()=>{
        for(const k of Object.keys(upgrades))upgrades[k]=Math.max(upgrades[k]||0,cloud.upgrades[k]||0);
        save(STORAGE.upgrades,upgrades);
       }
-      updateUI();
+      updateUI(true);
      }
     }catch(_){}
    }catch(_){}
@@ -649,7 +744,7 @@ if(![0,30,60,120].includes(targetFps))targetFps=120;
 let currentLevel=0,nextLevel=0,maxLevel=0;
 let pointerX=0,craneX=0,canDrop=true,currentDrop=null;
 let contactTimer=-1;
-let gameEnded=false,paused=false;
+let gameStarted=false,gameEnded=false,paused=true;
 let secondChanceUsed=false,secondChancePending=false;
 let rewardDoubled=false,doubleCoinsPending=false;
 let overflowTimer=0,graceTimer=0;
@@ -662,14 +757,16 @@ let lastFrameTime=0,lastPhysicsTime=0,previewAge=0;
 let shakeTime=0,shakePower=0;
 let dropCount=0,storyTimer=null;
 let selectedCarInfo=0;
+let returnOverlay=null;
 
 let soundEnabled=read(STORAGE.sound,true)!==false;
 let sfxEnabled=read(STORAGE.sfx,true)!==false;
 let natureEnabled=read(STORAGE.nature,true)!==false;
+let vibroEnabled=read(STORAGE.vibro,true)!==false;
 
-let audio=null,audioOut=null,natureGain=null,noiseBuffer=null,pinkBuffer=null;
-let lastImpactTime=0;
-const particlesMax=130;
+let audio=null,audioOut=null,natureGain=null,pinkBuffer=null;
+let dropletTimer=null,lastImpactTime=0;
+const particlesMax=120;
 
 function resetFrameClock(){
  lastFrameTime=0;
@@ -720,7 +817,11 @@ function getMissionStage(m){
  return stages[Math.min(m.stage||0,stages.length-1)];
 }
 
-function persistAll(){
+/* Отложенное сохранение исключает микрофризы от synchronous localStorage во время игры */
+let saveTimer=null;
+function persistAllNow(){
+ clearTimeout(saveTimer);
+ saveTimer=null;
  save(STORAGE.best,best);
  save(STORAGE.coins,coins);
  save(STORAGE.unlocked,[...unlocked]);
@@ -735,20 +836,29 @@ function persistAll(){
  save(STORAGE.sound,soundEnabled);
  save(STORAGE.sfx,sfxEnabled);
  save(STORAGE.nature,natureEnabled);
+ save(STORAGE.vibro,vibroEnabled);
  PlatformSDK.syncCloud();
+}
+
+function persistDeferred(){
+ if(saveTimer)return;
+ saveTimer=setTimeout(persistAllNow,600);
 }
 
 function updateMissions(type,value=1){
  const m=missions.items.find(x=>x.id===type);
  if(!m||m.claimed)return;
  const stage=getMissionStage(m);
+ const prev=m.progress;
  if(type==="combo"||type==="level"){
   m.progress=Math.max(m.progress,Math.min(stage.goal,value));
  }else{
   m.progress=Math.min(stage.goal,m.progress+value);
  }
- save(STORAGE.missions,missions);
- renderMissionChips();
+ if(m.progress!==prev){
+  persistDeferred();
+  renderMissionChips();
+ }
 }
 
 function claimMission(id){
@@ -766,8 +876,8 @@ function claimMission(id){
   m.claimed=true;
  }
 
- persistAll();
- updateUI();
+ persistAllNow();
+ updateUI(true);
  renderMissionChips();
  if($("garageOverlay").classList.contains("show"))renderGarageTab("missions");
 
@@ -775,7 +885,7 @@ function claimMission(id){
  playReward();
 }
 
-/* ---------- УТИЛИТЫ И ОБНОВЛЕНИЕ UI ---------- */
+/* ---------- УТИЛИТЫ И КЭШИРОВАННОЕ ОБНОВЛЕНИЕ UI ---------- */
 function getCoinMultiplier(){return 1+(upgrades.magnet||0)*0.15}
 function getOverflowLimit(){return 2.5+(upgrades.buffer||0)*0.4}
 function getComboBonus(){return 1+(upgrades.combo||0)*0.15}
@@ -786,36 +896,59 @@ function getCurrentChapter(){
 }
 
 function vibrate(pattern){
- if(!soundEnabled||!navigator.vibrate)return;
+ if(!soundEnabled||!vibroEnabled||!navigator.vibrate)return;
  try{navigator.vibrate(pattern)}catch(_){}
 }
 
 function canClaimDaily(){return dailyState.lastClaim!==today}
 
-function updateUI(){
- $("score").textContent=fmt(score);
- $("best").textContent=fmt(best);
- $("wallet").textContent="🪙 "+fmt(coins);
- $("nextIcon").textContent=LEVELS[nextLevel].emoji;
- $("nextName").textContent=LEVELS[nextLevel].name;
- $("chapterBadge").textContent=getCurrentChapter().name;
- $("soundButton").textContent=soundEnabled?"🔊":"🔇";
- $("dailyButton").classList.toggle("ready",canClaimDaily());
-
- [...$("evolution").children].forEach((el,i)=>{
-  el.classList.toggle("unlocked",unlocked.has(i));
-  el.classList.toggle("locked",!unlocked.has(i));
-  el.classList.toggle("active",unlocked.has(i)&&i===currentLevel);
-  el.querySelector(".emoji").textContent=unlocked.has(i)?LEVELS[i].emoji:"?";
- });
-
- for(const type of ["tow","shake","tune"]){
-  const count=charges[type]||0;
-  const btn=$(type+"Button");
-  btn.classList.toggle("selected",selectedBooster===type);
-  btn.classList.toggle("has-charge",count>0&&selectedBooster!==type);
-  btn.classList.toggle("empty",count<=0);
-  $(type+"Count").textContent=count>0?("Заряд: "+count):"0 • 📺 Бонус";
+const uiCache={score:-1,best:-1,coins:-1,next:-1,cur:-1,unlockedSize:-1,sound:null,daily:null,sel:undefined,charges:""};
+function updateUI(force=false){
+ if(force||uiCache.score!==score){uiCache.score=score;$("score").textContent=fmt(score);}
+ if(force||uiCache.best!==best){uiCache.best=best;$("best").textContent=fmt(best);}
+ if(force||uiCache.coins!==coins){uiCache.coins=coins;$("wallet").textContent="🪙 "+fmt(coins);}
+ if(force||uiCache.next!==nextLevel){
+  uiCache.next=nextLevel;
+  $("nextIcon").textContent=LEVELS[nextLevel].emoji;
+  $("nextName").textContent=LEVELS[nextLevel].name;
+ }
+ if(force||uiCache.sound!==soundEnabled){
+  uiCache.sound=soundEnabled;
+  $("soundButton").textContent=soundEnabled?"🔊":"🔇";
+ }
+ const dailyReady=canClaimDaily();
+ if(force||uiCache.daily!==dailyReady){
+  uiCache.daily=dailyReady;
+  $("dailyButton").classList.toggle("ready",dailyReady);
+ }
+ if(force||uiCache.unlockedSize!==unlocked.size){
+  uiCache.unlockedSize=unlocked.size;
+  $("chapterBadge").textContent=getCurrentChapter().name;
+ }
+ if(force||uiCache.cur!==currentLevel||uiCache.unlockedSize!==unlocked.size){
+  uiCache.cur=currentLevel;
+  const kids=$("evolution").children;
+  for(let i=0;i<kids.length;i++){
+   const el=kids[i],ok=unlocked.has(i);
+   el.classList.toggle("unlocked",ok);
+   el.classList.toggle("locked",!ok);
+   el.classList.toggle("active",ok&&i===currentLevel);
+   const emo=ok?LEVELS[i].emoji:"?";
+   if(el.firstChild.textContent!==emo)el.firstChild.textContent=emo;
+  }
+ }
+ const chargeKey=charges.tow+","+charges.shake+","+charges.tune;
+ if(force||uiCache.charges!==chargeKey||uiCache.sel!==selectedBooster){
+  uiCache.charges=chargeKey;
+  uiCache.sel=selectedBooster;
+  for(const type of ["tow","shake","tune"]){
+   const count=charges[type]||0;
+   const btn=$(type+"Button");
+   btn.classList.toggle("selected",selectedBooster===type);
+   btn.classList.toggle("has-charge",count>0&&selectedBooster!==type);
+   btn.classList.toggle("empty",count<=0);
+   $(type+"Count").textContent=count>0?("Заряд: "+count):"0 • 📺 Бонус";
+  }
  }
 }
 
@@ -823,9 +956,8 @@ function addScore(n){
  score+=n;
  if(score>best){
   best=score;
-  save(STORAGE.best,best);
+  persistDeferred();
  }
- updateUI();
 }
 
 function showStoryToast(icon,title,text){
@@ -862,8 +994,8 @@ function unlockLevel(i){
   floating(width/2,height*.42,"КОРОЛЬ ТРЕКА! +5000","#64f3ff");
  }
 
- persistAll();
- updateUI();
+ persistDeferred();
+ updateUI(true);
  playUnlock(i);
 }
 
@@ -1012,21 +1144,15 @@ window.addEventListener("resize",resizeCanvas);
 window.addEventListener("orientationchange",()=>setTimeout(resizeCanvas,100));
 window.addEventListener("pageshow",()=>setTimeout(resizeCanvas,100));
 
-/* ---------- ХАЛЯЛЬНАЯ ЗВУКОВАЯ СИСТЕМА (100% Web Audio API, без музыки и инструментов) ---------- */
-function buildNoiseBuffers(ctxAudio){
+/* ---------- ХАЛЯЛЬНАЯ ЗВУКОВАЯ СИСТЕМА (прибой + капли + 11 SFX) ---------- */
+function buildSurfBuffer(ctxAudio){
+ /* 6-секундный буфер розового шума с бесшовной закольцовкой без щелчков */
  const sr=ctxAudio.sampleRate;
- const lenW=sr*2;
- const wb=ctxAudio.createBuffer(1,lenW,sr);
- const wd=wb.getChannelData(0);
- for(let i=0;i<lenW;i++)wd[i]=Math.random()*2-1;
- noiseBuffer=wb;
-
- /* Розовый шум (4 секунды) для мягкого фона природы (ветер/ручей/дождь) */
- const lenP=sr*4;
- const pb=ctxAudio.createBuffer(1,lenP,sr);
+ const len=sr*6;
+ const pb=ctxAudio.createBuffer(1,len,sr);
  const pd=pb.getChannelData(0);
  let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
- for(let i=0;i<lenP;i++){
+ for(let i=0;i<len;i++){
   const w=Math.random()*2-1;
   b0=.99886*b0+w*.0555179;
   b1=.99332*b1+w*.0750759;
@@ -1034,18 +1160,52 @@ function buildNoiseBuffers(ctxAudio){
   b3=.86650*b3+w*.3104856;
   b4=.55000*b4+w*.5329522;
   b5=-.7616*b5-w*.0168980;
-  pd[i]=(b0+b1+b2+b3+b4+b5+b6+w*.5362)*.075;
+  pd[i]=(b0+b1+b2+b3+b4+b5+b6+w*.5362)*.065;
   b6=w*.115926;
+ }
+ /* Плавный кроссфейд границ буфера для идеального зацикливания */
+ const fade=Math.floor(sr*.25);
+ for(let i=0;i<fade;i++){
+  const k=i/fade;
+  pd[i]=pd[i]*k+pd[len-fade+i]*(1-k);
  }
  pinkBuffer=pb;
 }
 
+function scheduleWaterDroplet(){
+ clearTimeout(dropletTimer);
+ if(!soundEnabled||!natureEnabled||document.hidden)return;
+ const delay=1700+Math.random()*2400;
+ dropletTimer=setTimeout(()=>{
+  if(soundEnabled&&natureEnabled&&!document.hidden&&audio&&audio.state==="running"){
+   /* Тихая мягкая капля воды (чистый водный пузырёк без музыкальных нот) */
+   const t=audio.currentTime;
+   const f=440+Math.random()*220;
+   const o=audio.createOscillator();
+   const g=audio.createGain();
+   o.type="sine";
+   o.frequency.setValueAtTime(f,t);
+   o.frequency.exponentialRampToValueAtTime(f*1.95,t+.032);
+   g.gain.setValueAtTime(.0001,t);
+   g.gain.linearRampToValueAtTime(.018,t+.005);
+   g.gain.exponentialRampToValueAtTime(.0001,t+.042);
+   o.connect(g);
+   g.connect(audio.destination);
+   o.start(t);
+   o.stop(t+.055);
+  }
+  scheduleWaterDroplet();
+ },delay);
+}
+
 function updateNatureGain(){
  if(!audio||!natureGain)return;
- const target=(soundEnabled&&natureEnabled&&!document.hidden)?.065:0;
+ const active=soundEnabled&&natureEnabled&&!document.hidden;
  const t=audio.currentTime;
  natureGain.gain.cancelScheduledValues(t);
- natureGain.gain.setTargetAtTime(target,t,.25);
+ natureGain.gain.setTargetAtTime(active?.055:0,t,.35);
+ if(active)scheduleWaterDroplet();
+ else clearTimeout(dropletTimer);
 }
 
 function initAudio(){
@@ -1054,12 +1214,12 @@ function initAudio(){
   const A=window.AudioContext||window.webkitAudioContext;
   if(!A)return;
   audio=new A();
-  buildNoiseBuffers(audio);
+  buildSurfBuffer(audio);
 
   const lpf=audio.createBiquadFilter();
   lpf.type="lowpass";
-  lpf.frequency.value=4200;
-  lpf.Q.value=.55;
+  lpf.frequency.value=3200;
+  lpf.Q.value=.5;
 
   const comp=audio.createDynamicsCompressor();
   comp.threshold.value=-16;
@@ -1075,57 +1235,42 @@ function initAudio(){
   comp.connect(audio.destination);
   audioOut=master;
 
-  /* Фоновый слой природы: мягкий ветер + спокойный дождь/ручей */
+  /* Тёплый морской прибой (только низкочастотная волна <= 230 Гц, без шипения!) */
   natureGain=audio.createGain();
   natureGain.gain.value=0;
   natureGain.connect(audio.destination);
 
-  const streamSrc=audio.createBufferSource();
-  streamSrc.buffer=pinkBuffer;
-  streamSrc.loop=true;
-  const streamFilter=audio.createBiquadFilter();
-  streamFilter.type="bandpass";
-  streamFilter.frequency.value=820;
-  streamFilter.Q.value=.45;
-  const streamLevel=audio.createGain();
-  streamLevel.gain.value=.55;
+  const surfSrc=audio.createBufferSource();
+  surfSrc.buffer=pinkBuffer;
+  surfSrc.loop=true;
 
-  const lfo1=audio.createOscillator();
-  lfo1.type="sine";
-  lfo1.frequency.value=.07;
-  const lfo1Gain=audio.createGain();
-  lfo1Gain.gain.value=220;
-  lfo1.connect(lfo1Gain);
-  lfo1Gain.connect(streamFilter.frequency);
-  lfo1.start();
+  const surfFilter=audio.createBiquadFilter();
+  surfFilter.type="lowpass";
+  surfFilter.frequency.value=190;
+  surfFilter.Q.value=.4;
 
-  streamSrc.connect(streamFilter);
-  streamFilter.connect(streamLevel);
-  streamLevel.connect(natureGain);
-  streamSrc.start();
+  const surfWaveGain=audio.createGain();
+  surfWaveGain.gain.value=.55;
 
-  const windSrc=audio.createBufferSource();
-  windSrc.buffer=pinkBuffer;
-  windSrc.loop=true;
-  const windFilter=audio.createBiquadFilter();
-  windFilter.type="lowpass";
-  windFilter.frequency.value=240;
-  const windLevel=audio.createGain();
-  windLevel.gain.value=.85;
+  /* Медленное дыхание волны прибоя (раз в ~9 сек) */
+  const waveLfo=audio.createOscillator();
+  waveLfo.type="sine";
+  waveLfo.frequency.value=.11;
+  const waveAmp=audio.createGain();
+  waveAmp.gain.value=.42;
+  const waveFreqAmp=audio.createGain();
+  waveFreqAmp.gain.value=75;
 
-  const lfo2=audio.createOscillator();
-  lfo2.type="sine";
-  lfo2.frequency.value=.045;
-  const lfo2Gain=audio.createGain();
-  lfo2Gain.gain.value=85;
-  lfo2.connect(lfo2Gain);
-  lfo2Gain.connect(windFilter.frequency);
-  lfo2.start();
+  waveLfo.connect(waveAmp);
+  waveAmp.connect(surfWaveGain.gain);
+  waveLfo.connect(waveFreqAmp);
+  waveFreqAmp.connect(surfFilter.frequency);
+  waveLfo.start();
 
-  windSrc.connect(windFilter);
-  windFilter.connect(windLevel);
-  windLevel.connect(natureGain);
-  windSrc.start();
+  surfSrc.connect(surfFilter);
+  surfFilter.connect(surfWaveGain);
+  surfWaveGain.connect(natureGain);
+  surfSrc.start();
  }
  if(audio.state==="suspended")audio.resume().catch(()=>{});
  updateNatureGain();
@@ -1137,7 +1282,6 @@ function sfxReady(){
  return Boolean(audio&&audioOut);
 }
 
-/* Вспомогательные примитивы чистого саунд-дизайна (без нот/мелодий) */
 function synthPulse(fStart,fEnd,dur,vol,delay=0,wave="sine",attack=.008){
  if(!sfxReady())return;
  const t=audio.currentTime+delay;
@@ -1155,11 +1299,11 @@ function synthPulse(fStart,fEnd,dur,vol,delay=0,wave="sine",attack=.008){
  o.stop(t+dur+.03);
 }
 
-function synthAir(fStart,fEnd,dur,vol,delay=0,type="bandpass",q=1.2,attack=.01){
- if(!sfxReady()||!noiseBuffer)return;
+function synthAir(fStart,fEnd,dur,vol,delay=0,type="lowpass",q=.7,attack=.01){
+ if(!sfxReady()||!pinkBuffer)return;
  const t=audio.currentTime+delay;
  const src=audio.createBufferSource();
- src.buffer=noiseBuffer;
+ src.buffer=pinkBuffer;
  src.loop=true;
 
  const flt=audio.createBiquadFilter();
@@ -1176,137 +1320,101 @@ function synthAir(fStart,fEnd,dur,vol,delay=0,type="bandpass",q=1.2,attack=.01){
  src.connect(flt);
  flt.connect(g);
  g.connect(audioOut);
- src.start(t);
+ src.start(t,Math.random()*3);
  src.stop(t+dur+.03);
 }
 
-/* Сброс фишки: мягкий аэродинамический свист + пневмо-щёлчок */
+/* Мягкий аэродинамический сброс без шипения */
 function playDrop(){
- synthAir(1500,360,.11,.08,0,"bandpass",1.1,.012);
- synthPulse(230,95,.045,.055,0,"sine",.005);
+ synthPulse(300,115,.08,.065,0,"sine",.006);
+ synthAir(900,240,.085,.045,0,"lowpass",.6,.01);
 }
 
-/* Столкновение фишек: глухой мягкий стук по силе удара (анти-спам 60 мс) */
+/* Глухой мягкий стук при реальном столкновении (анти-спам 60 мс) */
 function playImpact(speed){
  if(speed<95)return;
  const now=performance.now();
  if(now-lastImpactTime<60)return;
  lastImpactTime=now;
  const power=clamp((speed-95)/460,.08,1);
- synthPulse(135+power*40,48,.055,.02+.085*power,0,"sine",.004);
- synthAir(520,180,.035,.015+.035*power,0,"lowpass",.7,.004);
+ synthPulse(135+power*35,48,.055,.022+.08*power,0,"sine",.004);
 }
 
-/* 11 уникальных процедурных эффектов слияния (Ур. 1 -> 11), мягкие частоты, без инструментов */
+/* 11 уникальных мягких звуков слияния без инструментов и мелодий */
 function playMerge(level){
  switch(level){
   case 0:
-   /* Уровень 1 (Самокат): лёгкий звонкий электронный поп */
    synthPulse(260,460,.048,.075,0,"sine",.005);
-   synthPulse(460,210,.055,.05,.042,"sine",.004);
+   synthPulse(460,210,.055,.05,.04,"sine",.004);
    break;
   case 1:
-   /* Уровень 2 (Электробайк): звонкий поп + мягкий жужжащий электро-импульс */
-   synthPulse(290,520,.052,.075,0,"sine",.005);
-   synthPulse(165,240,.11,.045,.025,"triangle",.012);
-   synthAir(950,550,.06,.03,.02,"bandpass",2.2);
+   synthPulse(290,510,.05,.075,0,"sine",.005);
+   synthPulse(160,230,.105,.045,.025,"triangle",.012);
    break;
   case 2:
-   /* Уровень 3 (Классика): короткий мягкий пневмо-щелчок + тёплый низкий бум */
-   synthAir(1300,480,.04,.065,0,"bandpass",2.4,.004);
+   synthPulse(360,150,.035,.05,0,"sine",.004);
    synthPulse(145,58,.13,.095,.01,"sine",.006);
    break;
   case 3:
-   /* Уровень 4 (Уличный Хэтч): глубокий пневмо-импульс + плотный мягкий бум мотора */
-   synthAir(1150,340,.065,.075,0,"bandpass",1.8,.006);
-   synthPulse(130,48,.16,.11,.012,"sine",.006);
-   synthPulse(195,95,.09,.045,.02,"triangle",.008);
+   synthAir(800,240,.065,.05,0,"lowpass",.7,.006);
+   synthPulse(130,48,.16,.11,.01,"sine",.006);
+   synthPulse(195,95,.09,.042,.02,"triangle",.008);
    break;
   case 4:
-   /* Уровень 5 (Такси): сочный двойной импульс с глубоким басом */
-   synthPulse(125,52,.09,.095,0,"sine",.005);
+   synthPulse(125,52,.088,.095,0,"sine",.005);
    synthPulse(110,44,.15,.11,.062,"sine",.005);
-   synthAir(900,320,.07,.055,.055,"bandpass",1.5,.006);
    break;
   case 5:
-   /* Уровень 6 (Перехватчик / Внедорожник): мощный двойной удар + плотный воздушный выдох */
-   synthPulse(118,46,.11,.105,0,"sine",.005);
+   synthPulse(118,46,.105,.105,0,"sine",.005);
    synthPulse(98,38,.18,.125,.065,"sine",.006);
-   synthAir(640,210,.14,.08,.04,"lowpass",.9,.008);
+   synthAir(520,180,.13,.06,.04,"lowpass",.7,.008);
    break;
   case 6:
-   /* Уровень 7 (Монстр-Пикап): быстрый турбо-подхват + сброс давления */
    synthPulse(110,44,.16,.115,0,"sine",.006);
-   synthAir(550,2100,.12,.07,0,"bandpass",2.6,.01);
-   synthAir(2100,480,.13,.085,.115,"bandpass",1.4,.006);
+   synthAir(450,1450,.11,.055,0,"bandpass",2.2,.01);
+   synthAir(1450,360,.13,.065,.11,"lowpass",.8,.006);
    break;
   case 7:
-   /* Уровень 8 (Дрифт-Корч / Спорткар): нарастающий турбо-свист + двойной сброс вестгейта */
    synthPulse(120,42,.18,.12,0,"sine",.006);
-   synthAir(720,2700,.13,.085,0,"bandpass",3.2,.008);
-   synthAir(2400,620,.09,.09,.125,"bandpass",1.8,.004);
-   synthAir(1900,520,.08,.06,.195,"bandpass",2.0,.004);
+   synthAir(580,1750,.12,.065,0,"bandpass",2.4,.008);
+   synthAir(1650,420,.09,.065,.12,"lowpass",.8,.004);
+   synthAir(1300,350,.08,.045,.19,"lowpass",.8,.004);
    break;
   case 8:
-   /* Уровень 9 (Болид Формулы): глубокий бархатистый импульс + объёмное воздушное эхо */
    synthPulse(135,38,.24,.135,0,"sine",.008);
-   synthAir(620,1800,.15,.08,0,"bandpass",2.0,.01);
-   synthAir(1400,420,.18,.07,.10,"lowpass",.9,.01);
-   synthAir(1050,320,.16,.045,.21,"lowpass",.8,.01);
+   synthAir(480,1400,.14,.06,0,"bandpass",1.8,.01);
+   synthAir(1100,320,.18,.055,.10,"lowpass",.75,.01);
+   synthAir(850,240,.16,.035,.21,"lowpass",.7,.01);
    break;
   case 9:
-   /* Уровень 10 (Гиперкар Апекс): мощный бархатный вакуум-сдвиг + глубокое многоступенчатое эхо */
    synthPulse(145,34,.30,.145,0,"sine",.01);
    synthPulse(210,70,.20,.065,.02,"triangle",.012);
-   synthAir(480,2200,.18,.09,0,"bandpass",1.7,.012);
-   synthAir(1600,380,.22,.075,.12,"lowpass",.85,.01);
-   synthAir(1200,280,.22,.048,.24,"lowpass",.75,.01);
-   synthAir(850,220,.20,.028,.36,"lowpass",.7,.01);
+   synthAir(420,1600,.17,.065,0,"bandpass",1.6,.012);
+   synthAir(1200,300,.22,.06,.12,"lowpass",.7,.01);
+   synthAir(900,220,.22,.038,.24,"lowpass",.65,.01);
    break;
   default:
-   /* Уровень 11 (Король Трека / Легенда): максимальный бархатный супер-разряд с объёмным эхом */
    synthPulse(160,32,.38,.155,0,"sine",.012);
    synthPulse(95,30,.42,.12,.04,"sine",.015);
-   synthAir(420,2600,.22,.10,0,"bandpass",1.6,.012);
-   synthAir(2000,340,.28,.085,.14,"lowpass",.8,.01);
-   synthAir(1450,260,.26,.055,.28,"lowpass",.75,.01);
-   synthAir(950,200,.24,.032,.42,"lowpass",.7,.01);
+   synthAir(380,1800,.20,.07,0,"bandpass",1.5,.012);
+   synthAir(1400,260,.28,.065,.14,"lowpass",.7,.01);
+   synthAir(1000,210,.26,.042,.28,"lowpass",.65,.01);
    break;
  }
 }
 
 function playMegaFinish(){playMerge(10)}
 function playUnlock(level){playMerge(clamp(level,0,10));vibrate([20,35,20]);}
-
-function playReward(){
- synthPulse(340,560,.048,.065,0,"sine",.005);
- synthAir(1400,700,.045,.045,.03,"bandpass",2.2,.004);
-}
-
-function playShake(){
- synthAir(260,85,.24,.10,0,"lowpass",.8,.015);
- synthPulse(115,48,.20,.095,0,"sine",.008);
-}
-
-function playTune(){
- synthAir(500,1900,.14,.07,0,"bandpass",2.1,.008);
- synthPulse(180,320,.09,.07,.02,"sine",.006);
-}
-
-function playTow(){
- synthAir(320,1200,.13,.07,0,"bandpass",1.8,.008);
- synthPulse(220,390,.08,.055,.02,"sine",.006);
-}
-
-function playGameOver(){
- synthAir(850,180,.35,.075,0,"lowpass",.8,.015);
- synthPulse(110,42,.28,.09,0,"sine",.01);
-}
+function playReward(){synthPulse(340,560,.048,.065,0,"sine",.005);synthPulse(560,740,.055,.045,.035,"sine",.004);}
+function playShake(){synthAir(240,80,.22,.085,0,"lowpass",.7,.015);synthPulse(115,48,.19,.09,0,"sine",.008);}
+function playTune(){synthPulse(220,480,.09,.07,0,"sine",.006);synthPulse(480,680,.09,.055,.04,"sine",.006);}
+function playTow(){synthPulse(240,460,.09,.06,0,"sine",.006);synthAir(450,950,.10,.045,0,"lowpass",.7,.008);}
+function playGameOver(){synthAir(680,160,.32,.065,0,"lowpass",.7,.015);synthPulse(110,42,.28,.09,0,"sine",.01);}
 
 $("soundButton").addEventListener("click",()=>{
  soundEnabled=!soundEnabled;
  save(STORAGE.sound,soundEnabled);
- updateUI();
+ updateUI(true);
  if(soundEnabled){
   initAudio();
   playReward();
@@ -1350,19 +1458,19 @@ function spawnInitial(){
  dropCount=0;
 
  $("hint").style.display="block";
- $("hint").style.opacity=".72";
+ $("hint").style.opacity=".76";
  $("hint").textContent="ВОДИ ПАЛЬЦЕМ • ОТПУСТИ ДЛЯ СБРОСА";
 
  unlocked.add(currentLevel);
- persistAll();
- updateUI();
+ persistDeferred();
+ updateUI(true);
 }
 
 function spawnNext(){
  currentLevel=nextLevel;
  nextLevel=randLevel();
  unlocked.add(currentLevel);
- persistAll();
+ persistDeferred();
  canDrop=true;
  currentDrop=null;
  contactTimer=-1;
@@ -1383,7 +1491,7 @@ function getAimY(level){
 }
 
 function drop(){
- if(!canDrop||gameEnded||paused||selectedBooster)return;
+ if(!canDrop||!gameStarted||gameEnded||paused||selectedBooster)return;
  canDrop=false;
 
  const r=LEVELS[currentLevel].radius;
@@ -1418,11 +1526,7 @@ function hit(x,y){
 }
 
 canvas.addEventListener("pointerdown",e=>{
- if(gameEnded||paused||
- $("garageOverlay").classList.contains("show")||
- $("bonusOverlay").classList.contains("show")||
- $("dailyOverlay").classList.contains("show"))return;
-
+ if(!gameStarted||gameEnded||paused)return;
  initAudio();
  e.preventDefault();
  pointer(e);
@@ -1430,11 +1534,11 @@ canvas.addEventListener("pointerdown",e=>{
 });
 
 canvas.addEventListener("pointermove",e=>{
- if(!gameEnded&&!paused)pointer(e);
+ if(gameStarted&&!gameEnded&&!paused)pointer(e);
 });
 
 canvas.addEventListener("pointerup",e=>{
- if(gameEnded||paused)return;
+ if(!gameStarted||gameEnded||paused)return;
  e.preventDefault();
  pointer(e);
 
@@ -1444,7 +1548,7 @@ canvas.addEventListener("pointerup",e=>{
   if(target){
    remove(target);
    charges.tow--;
-   save(STORAGE.charges,charges);
+   persistDeferred();
    selectedBooster=null;
    $("hint").style.display=dropCount>=2?"none":"block";
    updateUI();
@@ -1456,7 +1560,7 @@ canvas.addEventListener("pointerup",e=>{
 
 canvas.addEventListener("contextmenu",e=>e.preventDefault());
 
-/* ---------- ЭФФЕКТЫ ---------- */
+/* ---------- ЭФФЕКТЫ (O(1) удаление без фризов) ---------- */
 function burst(x,y,color,count=15,power=1){
  for(let i=0;i<count&&particles.length<particlesMax;i++){
   const a=Math.random()*Math.PI*2;
@@ -1467,18 +1571,18 @@ function burst(x,y,color,count=15,power=1){
 }
 
 function shockwave(x,y,r,color){
- if(rings.length>16)rings.shift();
+ if(rings.length>14)rings.shift();
  rings.push({x,y,r:r*.6,maxR:r*2.2,color,life:.35,max:.35});
 }
 
 function floating(x,y,text,color="#fff"){
- if(texts.length>24)texts.shift();
+ if(texts.length>18)texts.shift();
  texts.push({x:clamp(x,55,width-55),y,text,color,life:.9,max:.9});
 }
 
 function fireworks(){
  for(let i=0;i<7;i++){
-  burst(width*(.15+Math.random()*.7),height*(.22+Math.random()*.45),["#64f3ff","#ffd35d","#ff596c","#fff"][i%4],24,1.5);
+  burst(width*(.15+Math.random()*.7),height*(.22+Math.random()*.45),["#64f3ff","#ffd35d","#ff596c","#fff"][i%4],22,1.5);
  }
  playMegaFinish();
 }
@@ -1487,18 +1591,18 @@ function effects(dt){
  for(let i=particles.length-1;i>=0;i--){
   const p=particles[i];
   p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=420*dt;p.vx*=Math.pow(.985,dt*60);
-  if(p.life<=0)particles.splice(i,1);
+  if(p.life<=0){particles[i]=particles[particles.length-1];particles.pop();}
  }
  for(let i=rings.length-1;i>=0;i--){
   const rg=rings[i];
   rg.life-=dt;
   rg.r+=(rg.maxR-rg.r)*(1-Math.exp(-10*dt));
-  if(rg.life<=0)rings.splice(i,1);
+  if(rg.life<=0){rings[i]=rings[rings.length-1];rings.pop();}
  }
  for(let i=texts.length-1;i>=0;i--){
   const t=texts[i];
   t.life-=dt;t.y-=40*dt;
-  if(t.life<=0)texts.splice(i,1);
+  if(t.life<=0){texts[i]=texts[texts.length-1];texts.pop();}
  }
 }
 
@@ -1525,8 +1629,11 @@ function updateCombo(dt){
  }
 }
 
+let objectsDirty=false;
+
 function merge(a,b){
  if(!a.alive||!b.alive||a.level!==b.level||a.lock>0||b.lock>0)return false;
+ objectsDirty=true;
 
  if(a.level===10){
   a.alive=b.alive=false;
@@ -1544,7 +1651,7 @@ function merge(a,b){
   floating(x,y+24,"+"+bonusCoins+" 🪙","#ffd35d");
   shakeTime=.32;shakePower=6;
   updateMissions("merges",1);
-  persistAll();
+  persistDeferred();
   updateUI();
   return true;
  }
@@ -1571,7 +1678,7 @@ function merge(a,b){
  updateMissions("merges",1);
  updateMissions("level",level+1);
  unlockLevel(level);
- persistAll();
+ persistDeferred();
  updateUI();
 
  wakeAll();
@@ -1593,13 +1700,13 @@ function merge(a,b){
 function remove(o){
  if(!o||!o.alive)return;
  o.alive=false;
- burst(o.x,o.y,LEVELS[o.level].color,24,1.1);
+ burst(o.x,o.y,LEVELS[o.level].color,22,1.1);
  shockwave(o.x,o.y,o.r,"#ffb86b");
  floating(o.x,o.y-12,"ЭВАКУИРОВАНО","#ffb86b");
  playTow();
  objects=objects.filter(x=>x.alive);
  wakeAll();
- save(STORAGE.charges,charges);
+ persistDeferred();
  updateUI();
 }
 
@@ -1662,7 +1769,6 @@ function collide(a,b){
  const rvx=b.vx-a.vx,rvy=b.vy-a.vy;
  const vn=rvx*nx+rvy*ny;
 
- /* Будим спящую фишку только при реальном столкновении или заметном перекрытии */
  if((a.sleeping||b.sleeping)&&(Math.abs(vn)>18||over>1.2)){
   a.sleeping=b.sleeping=false;
   a.sleepTimer=b.sleepTimer=0;
@@ -1672,7 +1778,6 @@ function collide(a,b){
  const invMb=1/(b.r*b.r);
  const invMassSum=invMa+invMb;
 
- /* Допуск перекрытия (slop = 0.6 px) + мягкая коррекция исключают дрожание в углах */
  const slop=.6;
  if(over>slop){
   const corr=(over-slop)*.42/invMassSum;
@@ -1688,7 +1793,6 @@ function collide(a,b){
   if(!a.sleeping){a.vx-=j*nx*invMa;a.vy-=j*ny*invMa;}
   if(!b.sleeping){b.vx+=j*nx*invMb;b.vy+=j*ny*invMb;}
 
-  /* Низкое тангенциальное трение (0.06) для свободного скатывания */
   const tx=-ny,ty=nx;
   const vt=rvx*tx+rvy*ty;
   const mu=.06;
@@ -1711,9 +1815,11 @@ function collide(a,b){
 function physics(dt){
  const substeps=8;
  const subDt=dt/substeps;
+ objectsDirty=false;
 
  for(let s=0;s<substeps;s++){
-  for(const o of objects){
+  for(let i=0;i<objects.length;i++){
+   const o=objects[i];
    if(!o.alive)continue;
    o.age+=subDt;
    o.lock=Math.max(0,o.lock-subDt);
@@ -1747,13 +1853,14 @@ function physics(dt){
    }
   }
 
-  for(const o of objects){
+  for(let i=0;i<objects.length;i++){
+   const o=objects[i];
    if(o.alive)resolveWalls(o,subDt);
   }
  }
 
- /* Порог засыпания: полное гашение микро-дрожи и бесконечного вращения */
- for(const o of objects){
+ for(let i=0;i<objects.length;i++){
+  const o=objects[i];
   if(!o.alive||o.sleeping)continue;
   const speed=Math.hypot(o.vx,o.vy);
   if(o.touched&&speed<12&&Math.abs(o.av)<.25){
@@ -1773,14 +1880,15 @@ function physics(dt){
   }
  }
 
- objects=objects.filter(o=>o.alive);
+ if(objectsDirty)objects=objects.filter(o=>o.alive);
  if(currentDrop&&!currentDrop.alive&&contactTimer<0)contactTimer=.34;
 }
 
 function overflow(dt){
  if(graceTimer>0){graceTimer=Math.max(0,graceTimer-dt);overflowTimer=0;return;}
  let longest=0;
- for(const o of objects){
+ for(let i=0;i<objects.length;i++){
+  const o=objects[i];
   const settled=o.touched&&o.age>.4&&Math.abs(o.vy)<68&&Math.abs(o.vx)<75;
   const aboveLine=o.y-o.r<overflowY&&o.y+o.r>cup.top;
   if(settled&&aboveLine){
@@ -1794,7 +1902,178 @@ function overflow(dt){
  if(overflowTimer>=getOverflowLimit())endGame();
 }
 
-/* ---------- КОНЕЦ ИГРЫ И РЕСТАРТ ---------- */
+/* ---------- НАВИГАЦИЯ: ГЛАВНОЕ МЕНЮ, ПАУЗА, НАСТРОЙКИ, КОНЕЦ ИГРЫ ---------- */
+function closeAllOverlays(){
+ $("mainMenuOverlay").classList.remove("show");
+ $("pauseOverlay").classList.remove("show");
+ $("settingsOverlay").classList.remove("show");
+ $("gameOver").classList.remove("show");
+ $("bonusOverlay").classList.remove("show");
+ $("dailyOverlay").classList.remove("show");
+ $("garageOverlay").classList.remove("show");
+}
+
+function openMainMenu(){
+ closeAllOverlays();
+ paused=true;
+ selectedBooster=null;
+ PlatformSDK.gameplayStop();
+
+ $("menuChapter").textContent=getCurrentChapter().name;
+ $("menuBest").textContent=fmt(best);
+ $("menuCoins").textContent="🪙 "+fmt(coins);
+ $("menuUnlocked").textContent=unlocked.size+"/11";
+ $("menuDailyButton").classList.toggle("daily-ready",canClaimDaily());
+
+ const hasActiveRun=gameStarted&&!gameEnded&&(score>0||objects.length>0);
+ $("startGameButton").textContent=hasActiveRun?"▶ ПРОДОЛЖИТЬ ЗАЕЗД":"▶ НАЧАТЬ ИГРУ";
+ $("menuNewRunButton").style.display=hasActiveRun?"block":"none";
+
+ $("mainMenuOverlay").classList.add("show");
+ updateUI(true);
+}
+
+function startOrResumeFromMenu(){
+ initAudio();
+ closeAllOverlays();
+ if(!gameStarted||gameEnded){
+  startNewRunImmediate();
+ }else{
+  paused=false;
+  resetFrameClock();
+  PlatformSDK.gameplayStart();
+ }
+}
+
+function startNewRunImmediate(){
+ objects=[];particles=[];rings=[];texts=[];
+ score=0;overflowTimer=0;graceTimer=0;
+ gameStarted=true;gameEnded=false;paused=false;
+ secondChanceUsed=false;secondChancePending=false;
+ rewardDoubled=false;doubleCoinsPending=false;
+ scoreReward=0;combo=0;comboTime=0;comboBest=0;
+ selectedBooster=null;
+
+ charges.tow=Math.max(1,charges.tow||0);
+ charges.shake=Math.max(1,charges.shake||0);
+ charges.tune=Math.max(1,charges.tune||0);
+ adUses={tow:0,shake:0,tune:0};
+ persistAllNow();
+
+ $("comboDisplay").classList.remove("show");
+ closeAllOverlays();
+ partyElapsed=0;
+ resetFrameClock();
+ PlatformSDK.gameplayStart();
+ spawnInitial();
+ updateUI(true);
+}
+
+function openPauseMenu(){
+ if(!gameStarted||gameEnded)return;
+ initAudio();
+ paused=true;
+ selectedBooster=null;
+ PlatformSDK.gameplayStop();
+ closeAllOverlays();
+ $("pauseOverlay").classList.add("show");
+ updateUI();
+}
+
+function resumeFromPause(){
+ closeAllOverlays();
+ paused=false;
+ resetFrameClock();
+ PlatformSDK.gameplayStart();
+}
+
+function openSettings(fromOverlay){
+ returnOverlay=fromOverlay||null;
+ closeAllOverlays();
+ renderSettings();
+ $("settingsOverlay").classList.add("show");
+}
+
+function closeSettings(){
+ $("settingsOverlay").classList.remove("show");
+ if(returnOverlay==="main")openMainMenu();
+ else if(returnOverlay==="pause")$("pauseOverlay").classList.add("show");
+ else{
+  paused=false;
+  resetFrameClock();
+  PlatformSDK.gameplayStart();
+ }
+ returnOverlay=null;
+}
+
+function renderSettings(){
+ $("settingsMasterStatus").textContent=soundEnabled?"Мастер-звук: Вкл":"Мастер-звук: Выкл";
+ const sfxBtn=$("toggleSfxBtn");
+ sfxBtn.textContent=sfxEnabled?"ВКЛ":"ВЫКЛ";
+ sfxBtn.classList.toggle("active",sfxEnabled);
+
+ const natBtn=$("toggleNatureBtn");
+ natBtn.textContent=natureEnabled?"ВКЛ":"ВЫКЛ";
+ natBtn.classList.toggle("active",natureEnabled);
+
+ const vibBtn=$("toggleVibroBtn");
+ vibBtn.textContent=vibroEnabled?"ВКЛ":"ВЫКЛ";
+ vibBtn.classList.toggle("active",vibroEnabled);
+
+ const activeFpsOpt=FPS_OPTIONS.find(o=>o.value===targetFps)||FPS_OPTIONS[2];
+ $("settingsFpsLabel").textContent=activeFpsOpt.label;
+
+ const grid=$("settingsFpsGrid");
+ grid.innerHTML="";
+ FPS_OPTIONS.forEach(opt=>{
+  const b=document.createElement("button");
+  b.type="button";
+  b.className="fps-btn"+(targetFps===opt.value?" active":"");
+  b.textContent=opt.label;
+  b.addEventListener("click",()=>{
+   targetFps=opt.value;
+   save(STORAGE.fps,targetFps);
+   resetFrameClock();
+   renderSettings();
+   playReward();
+  });
+  grid.appendChild(b);
+ });
+}
+
+$("toggleSfxBtn").addEventListener("click",()=>{
+ sfxEnabled=!sfxEnabled;
+ save(STORAGE.sfx,sfxEnabled);
+ if(sfxEnabled&&soundEnabled){initAudio();playReward();}
+ renderSettings();
+});
+$("toggleNatureBtn").addEventListener("click",()=>{
+ natureEnabled=!natureEnabled;
+ save(STORAGE.nature,natureEnabled);
+ if(soundEnabled){initAudio();updateNatureGain();}
+ renderSettings();
+});
+$("toggleVibroBtn").addEventListener("click",()=>{
+ vibroEnabled=!vibroEnabled;
+ save(STORAGE.vibro,vibroEnabled);
+ if(vibroEnabled&&soundEnabled)vibrate(20);
+ renderSettings();
+});
+
+$("startGameButton").addEventListener("click",startOrResumeFromMenu);
+$("menuNewRunButton").addEventListener("click",()=>{initAudio();startNewRunImmediate();});
+$("menuGarageButton").addEventListener("click",()=>openGarage("main"));
+$("menuDailyButton").addEventListener("click",()=>openDaily("main"));
+$("menuSettingsButton").addEventListener("click",()=>openSettings("main"));
+
+$("pauseButton").addEventListener("click",openPauseMenu);
+$("resumeButton").addEventListener("click",resumeFromPause);
+$("pauseGarageButton").addEventListener("click",()=>openGarage("pause"));
+$("pauseSettingsButton").addEventListener("click",()=>openSettings("pause"));
+$("pauseRestartButton").addEventListener("click",restart);
+$("pauseToMenuButton").addEventListener("click",openMainMenu);
+$("settingsCloseButton").addEventListener("click",closeSettings);
+
 function timeText(s){
  s=Math.floor(s);
  return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
@@ -1811,7 +2090,7 @@ function endGame(){
  const rawReward=Math.max(5,Math.floor(score/400)+(maxLevel+1)*3);
  scoreReward=Math.round(rawReward*getCoinMultiplier());
  coins+=scoreReward;
- persistAll();
+ persistAllNow();
 
  $("earnedCoins").textContent="Награда за заезд: +"+fmt(scoreReward)+" 🪙";
  $("finalScore").textContent=fmt(score);
@@ -1831,7 +2110,7 @@ function endGame(){
  dblBtn.style.display=!rewardDoubled&&scoreReward>0?"block":"none";
 
  $("gameOver").classList.add("show");
- updateUI();
+ updateUI(true);
 }
 
 $("doubleCoinsButton").addEventListener("click",()=>{
@@ -1845,8 +2124,8 @@ $("doubleCoinsButton").addEventListener("click",()=>{
   coins+=scoreReward;
   rewardDoubled=true;
   doubleCoinsPending=false;
-  persistAll();
-  updateUI();
+  persistAllNow();
+  updateUI(true);
   playReward();
   $("earnedCoins").textContent="Награда удвоена: +"+fmt(scoreReward*2)+" 🪙";
   btn.textContent="✓ НАГРАДА ПОЛУЧЕНА";
@@ -1900,36 +2179,11 @@ async function restart(){
  $("restartButton").disabled=true;
  await showInterstitialAd();
  $("restartButton").disabled=false;
-
- objects=[];particles=[];rings=[];texts=[];
- score=0;overflowTimer=0;graceTimer=0;
- gameEnded=false;paused=false;
- secondChanceUsed=false;secondChancePending=false;
- rewardDoubled=false;doubleCoinsPending=false;
- scoreReward=0;
- combo=0;comboTime=0;comboBest=0;
- selectedBooster=null;
-
- charges.tow=Math.max(1,charges.tow||0);
- charges.shake=Math.max(1,charges.shake||0);
- charges.tune=Math.max(1,charges.tune||0);
- adUses={tow:0,shake:0,tune:0};
- save(STORAGE.charges,charges);
-
- $("comboDisplay").classList.remove("show");
- $("gameOver").classList.remove("show");
- $("bonusOverlay").classList.remove("show");
- $("garageOverlay").classList.remove("show");
- $("dailyOverlay").classList.remove("show");
-
- partyElapsed=0;
- resetFrameClock();
- PlatformSDK.gameplayStart();
- spawnInitial();
- updateUI();
+ startNewRunImmediate();
 }
 
 $("restartButton").addEventListener("click",restart);
+$("gameOverMenuButton").addEventListener("click",()=>{gameStarted=false;openMainMenu();});
 
 /* ---------- БУСТЕРЫ И ПОПОЛНЕНИЕ ---------- */
 function boosterPrice(type){return [80,160,300][Math.min(2,adUses[type]||0)]}
@@ -1964,9 +2218,9 @@ $("bonusAdButton").addEventListener("click",()=>{
  showRewardedAd(()=>{
   charges[type]++;
   adUses[type]=(adUses[type]||0)+1;
-  save(STORAGE.charges,charges);
+  persistAllNow();
   closeBonus();
-  updateUI();
+  updateUI(true);
   floating(width/2,height*.5,"+1 ЗАРЯД ПОЛУЧЕН","#ffc85b");
   playReward();
  },()=>{
@@ -1982,15 +2236,15 @@ $("bonusBuyButton").addEventListener("click",()=>{
  coins-=p;
  charges[bonusType]++;
  adUses[bonusType]=(adUses[bonusType]||0)+1;
- persistAll();
+ persistAllNow();
  closeBonus();
- updateUI();
+ updateUI(true);
  playReward();
  floating(width/2,height*.5,"-"+p+" 🪙  +1 ЗАРЯД","#ffc85b");
 });
 
 function activate(type){
- if(gameEnded||paused)return;
+ if(!gameStarted||gameEnded||paused)return;
  initAudio();
  if(charges[type]<=0){openBonus(type);return;}
 
@@ -2004,7 +2258,7 @@ function activate(type){
    $("hint").style.display=dropCount>=2?"none":"block";
    $("hint").textContent="ВОДИ ПАЛЬЦЕМ • ОТПУСТИ ДЛЯ СБРОСА";
   }
-  updateUI();
+  updateUI(true);
   return;
  }
 
@@ -2025,13 +2279,13 @@ function activate(type){
   currentLevel++;
   unlocked.add(currentLevel);
   charges.tune--;
-  persistAll();
+  persistDeferred();
   floating(width/2,70,"ТЮНИНГ +1!","#42e8ff");
   burst(craneX,getAimY(currentLevel),LEVELS[currentLevel].color,18);
   playTune();
  }
- save(STORAGE.charges,charges);
- updateUI();
+ persistDeferred();
+ updateUI(true);
 }
 
 $("towButton").addEventListener("click",()=>activate("tow"));
@@ -2045,11 +2299,14 @@ function getPrevDateStr(){
  return d.toISOString().slice(0,10);
 }
 
-function openDaily(){
- if(gameEnded||$("bonusOverlay").classList.contains("show"))return;
+function openDaily(fromOverlay){
+ if($("bonusOverlay").classList.contains("show"))return;
+ if(fromOverlay===undefined&&gameEnded)return;
+ returnOverlay=typeof fromOverlay==="string"?fromOverlay:null;
  initAudio();
  paused=true;
  PlatformSDK.gameplayStop();
+ closeAllOverlays();
 
  if(dailyState.lastClaim&&dailyState.lastClaim!==today&&dailyState.lastClaim!==getPrevDateStr()){
   dailyState.streak=0;
@@ -2077,12 +2334,16 @@ function openDaily(){
 
 function closeDaily(){
  $("dailyOverlay").classList.remove("show");
- paused=false;
- resetFrameClock();
- PlatformSDK.gameplayStart();
+ if(returnOverlay==="main")openMainMenu();
+ else{
+  paused=false;
+  resetFrameClock();
+  PlatformSDK.gameplayStart();
+ }
+ returnOverlay=null;
 }
 
-$("dailyButton").addEventListener("click",openDaily);
+$("dailyButton").addEventListener("click",()=>openDaily(null));
 $("dailyCloseButton").addEventListener("click",closeDaily);
 $("dailyClaimButton").addEventListener("click",()=>{
  if(!canClaimDaily())return;
@@ -2092,32 +2353,49 @@ $("dailyClaimButton").addEventListener("click",()=>{
  if(reward.booster)charges[reward.booster]++;
  dailyState.streak=(dailyState.streak+1);
  dailyState.lastClaim=today;
- persistAll();
- updateUI();
- openDaily();
+ persistAllNow();
+ updateUI(true);
+ openDaily(returnOverlay);
  playReward();
  floating(width/2,height*.4,"ДЕНЬ "+reward.day+": "+reward.label,"#ffd35d");
 });
 
-/* ---------- МИССИИ И ГАРАЖ ---------- */
-function renderMissionChips(){
+/* ---------- МИССИИ (БЕЗ ПЕРЕСОЗДАНИЯ DOM) ---------- */
+function initMissionChips(){
  const el=$("missionChips");
  el.innerHTML="";
  missions.items.forEach(m=>{
-  const stage=getMissionStage(m);
   const d=document.createElement("button");
   d.type="button";
   d.className="mission-chip";
-  if(m.progress>=stage.goal&&!m.claimed)d.classList.add("ready");
-  if(m.claimed)d.classList.add("claimed");
-
-  if(m.progress>=stage.goal&&!m.claimed)d.textContent="Забрать +🪙"+stage.reward;
-  else if(m.claimed)d.textContent="✓ Готово";
-  else d.textContent=m.progress+"/"+stage.goal+" "+stage.title;
-
   d.addEventListener("click",()=>claimMission(m.id));
   el.appendChild(d);
  });
+ renderMissionChips();
+}
+
+function renderMissionChips(){
+ const el=$("missionChips");
+ const chips=el.children;
+ if(chips.length!==missions.items.length){initMissionChips();return;}
+
+ for(let i=0;i<missions.items.length;i++){
+  const m=missions.items[i];
+  const stage=getMissionStage(m);
+  const d=chips[i];
+  const isReady=m.progress>=stage.goal&&!m.claimed;
+  const isClaimed=Boolean(m.claimed);
+
+  d.classList.toggle("ready",isReady);
+  d.classList.toggle("claimed",isClaimed);
+
+  let txt;
+  if(isReady)txt="Забрать +🪙"+stage.reward;
+  else if(isClaimed)txt="✓ Готово";
+  else txt=m.progress+"/"+stage.goal+" "+stage.title;
+
+  if(d.textContent!==txt)d.textContent=txt;
+ }
 }
 
 function renderGarageTab(tab){
@@ -2165,63 +2443,6 @@ function renderGarageTab(tab){
  }
 
  if(tab==="upgrades"){
-  /* Раздельное управление звуком: Эффекты и Фон природы */
-  const audioPanel=document.createElement("div");
-  audioPanel.className="audio-panel";
-  audioPanel.innerHTML='<div class="fps-head"><span>🔈 Настройки звука</span><span>'+(soundEnabled?"Мастер: Вкл":"Мастер: Выкл")+'</span></div>';
-  const audioGrid=document.createElement("div");
-  audioGrid.className="audio-grid";
-
-  const sfxBtn=document.createElement("button");
-  sfxBtn.type="button";
-  sfxBtn.className="audio-toggle"+(sfxEnabled?" active":"");
-  sfxBtn.textContent="🔊 Звуки эффектов: "+(sfxEnabled?"Вкл":"Выкл");
-  sfxBtn.addEventListener("click",()=>{
-   sfxEnabled=!sfxEnabled;
-   save(STORAGE.sfx,sfxEnabled);
-   if(sfxEnabled&&soundEnabled){initAudio();playReward();}
-   renderGarageTab("upgrades");
-  });
-
-  const natBtn=document.createElement("button");
-  natBtn.type="button";
-  natBtn.className="audio-toggle"+(natureEnabled?" active":"");
-  natBtn.textContent="🌿 Фон природы: "+(natureEnabled?"Вкл":"Выкл");
-  natBtn.addEventListener("click",()=>{
-   natureEnabled=!natureEnabled;
-   save(STORAGE.nature,natureEnabled);
-   if(soundEnabled){initAudio();updateNatureGain();}
-   renderGarageTab("upgrades");
-  });
-
-  audioGrid.append(sfxBtn,natBtn);
-  audioPanel.appendChild(audioGrid);
-  root.appendChild(audioPanel);
-
-  /* Переключатель частоты кадров FPS */
-  const fpsPanel=document.createElement("div");
-  fpsPanel.className="fps-panel";
-  const activeFpsOpt=FPS_OPTIONS.find(o=>o.value===targetFps)||FPS_OPTIONS[2];
-  fpsPanel.innerHTML='<div class="fps-head"><span>⚡ Частота кадров (FPS)</span><span>'+activeFpsOpt.label+'</span></div>';
-  const fpsGrid=document.createElement("div");
-  fpsGrid.className="fps-grid";
-  FPS_OPTIONS.forEach(opt=>{
-   const b=document.createElement("button");
-   b.type="button";
-   b.className="fps-btn"+(targetFps===opt.value?" active":"");
-   b.textContent=opt.label;
-   b.addEventListener("click",()=>{
-    targetFps=opt.value;
-    save(STORAGE.fps,targetFps);
-    resetFrameClock();
-    renderGarageTab("upgrades");
-    playReward();
-   });
-   fpsGrid.appendChild(b);
-  });
-  fpsPanel.appendChild(fpsGrid);
-  root.appendChild(fpsPanel);
-
   const list=document.createElement("div");
   list.className="upgrade-list";
   UPGRADES.forEach(u=>{
@@ -2255,8 +2476,8 @@ function renderGarageTab(tab){
     if(isMax||coins<price)return;
     coins-=price;
     upgrades[u.id]=lvl+1;
-    persistAll();
-    updateUI();
+    persistAllNow();
+    updateUI(true);
     renderGarageTab("upgrades");
     playTune();
    });
@@ -2266,7 +2487,7 @@ function renderGarageTab(tab){
    list.appendChild(card);
   });
   root.appendChild(list);
-  $("garageNote").textContent="Апгрейды действуют во всех заездах. Звук и FPS сохраняются автоматически.";
+  $("garageNote").textContent="Постоянные улучшения гаража действуют во всех заездах.";
  }
 
  if(tab==="themes"){
@@ -2297,10 +2518,10 @@ function renderGarageTab(tab){
     }
     activeTheme=t.id;
     theme=t;
-    persistAll();
+    persistAllNow();
     applyTheme();
     renderGarageTab("themes");
-    updateUI();
+    updateUI(true);
     playReward();
    });
    d.append(sw,name,price,btn);
@@ -2349,28 +2570,36 @@ function renderGarageTab(tab){
 
 let garageTab="cars";
 
-function openGarage(){
- if(gameEnded||$("bonusOverlay").classList.contains("show")||$("dailyOverlay").classList.contains("show"))return;
+function openGarage(fromOverlay){
+ if($("bonusOverlay").classList.contains("show"))return;
+ if(fromOverlay===undefined&&gameEnded)return;
+ returnOverlay=typeof fromOverlay==="string"?fromOverlay:null;
  initAudio();
  paused=true;
  selectedBooster=null;
  PlatformSDK.gameplayStop();
+ closeAllOverlays();
  renderGarageTab(garageTab);
  $("garageOverlay").classList.add("show");
- updateUI();
+ updateUI(true);
 }
 
 function closeGarage(){
  $("garageOverlay").classList.remove("show");
- paused=false;
- $("hint").style.display=dropCount>=2?"none":"block";
- $("hint").textContent="ВОДИ ПАЛЬЦЕМ • ОТПУСТИ ДЛЯ СБРОСА";
- resetFrameClock();
- PlatformSDK.gameplayStart();
+ if(returnOverlay==="main")openMainMenu();
+ else if(returnOverlay==="pause")$("pauseOverlay").classList.add("show");
+ else{
+  paused=false;
+  $("hint").style.display=dropCount>=2?"none":"block";
+  $("hint").textContent="ВОДИ ПАЛЬЦЕМ • ОТПУСТИ ДЛЯ СБРОСА";
+  resetFrameClock();
+  PlatformSDK.gameplayStart();
+ }
+ returnOverlay=null;
 }
 
-$("headerGarageButton").addEventListener("click",openGarage);
-$("evolutionButton").addEventListener("click",openGarage);
+$("headerGarageButton").addEventListener("click",()=>openGarage(null));
+$("evolutionButton").addEventListener("click",()=>openGarage(null));
 $("garageCloseButton").addEventListener("click",closeGarage);
 
 $("carsTab").addEventListener("click",()=>{garageTab="cars";renderGarageTab(garageTab);});
@@ -2378,7 +2607,7 @@ $("upgradesTab").addEventListener("click",()=>{garageTab="upgrades";renderGarage
 $("themesTab").addEventListener("click",()=>{garageTab="themes";renderGarageTab(garageTab);});
 $("missionsTab").addEventListener("click",()=>{garageTab="missions";renderGarageTab(garageTab);});
 
-/* ---------- ТЕМЫ И РЕНДЕРИНГ ---------- */
+/* ---------- ТЕМЫ И ОПТИМИЗИРОВАННЫЙ РЕНДЕРИНГ ---------- */
 function applyTheme(){
  document.documentElement.style.setProperty("--bg",theme.bg);
  document.documentElement.style.setProperty("--cup",theme.cup);
@@ -2431,9 +2660,17 @@ function drawCup(){
  ctx.fill();
 
  ctx.setLineDash([8,7]);
- ctx.strokeStyle=danger?"rgba(255,45,70,"+(.65+.35*pulse)+")":"rgba(255,70,93,.72)";
- ctx.lineWidth=danger?2.5+1.5*pulse:1.8;
- if(danger){ctx.shadowColor="#ff465d";ctx.shadowBlur=10+12*pulse;}
+ if(danger){
+  /* Двойной контур вместо тормозного shadowBlur */
+  ctx.strokeStyle="rgba(255,45,70,"+(.24+.22*pulse)+")";
+  ctx.lineWidth=6+2*pulse;
+  ctx.beginPath();
+  ctx.moveTo(left-5,overflowY);
+  ctx.lineTo(right+5,overflowY);
+  ctx.stroke();
+ }
+ ctx.strokeStyle=danger?"rgba(255,60,82,"+(.72+.28*pulse)+")":"rgba(255,70,93,.72)";
+ ctx.lineWidth=danger?2.5:1.8;
  ctx.beginPath();
  ctx.moveTo(left-5,overflowY);
  ctx.lineTo(right+5,overflowY);
@@ -2441,7 +2678,6 @@ function drawCup(){
  ctx.setLineDash([]);
 
  if(danger){
-  ctx.shadowBlur=0;
   ctx.fillStyle="#ff7e8b";
   ctx.font="900 12px Arial";
   ctx.textAlign="center";
@@ -2475,7 +2711,8 @@ function drawCar(o){
 
 function findLandingY(x,r){
  let minY=cup.bottom-r;
- for(const o of objects){
+ for(let i=0;i<objects.length;i++){
+  const o=objects[i];
   if(!o.alive)continue;
   const dx=Math.abs(x-o.x);
   const sumR=r+o.r;
@@ -2489,7 +2726,7 @@ function findLandingY(x,r){
 }
 
 function drawAim(){
- if(!canDrop||gameEnded||selectedBooster||paused)return;
+ if(!canDrop||!gameStarted||gameEnded||selectedBooster||paused)return;
  const r=LEVELS[currentLevel].radius;
  const x=clamp(craneX,cup.left+r+3,cup.right-r-3);
  const y=getAimY(currentLevel);
@@ -2534,35 +2771,36 @@ function drawAim(){
 }
 
 function renderEffects(){
- for(const rg of rings){
-  ctx.save();
+ for(let i=0;i<rings.length;i++){
+  const rg=rings[i];
   ctx.globalAlpha=Math.max(0,rg.life/rg.max)*.75;
   ctx.strokeStyle=rg.color;
   ctx.lineWidth=3;
   ctx.beginPath();
   ctx.arc(rg.x,rg.y,rg.r,0,Math.PI*2);
   ctx.stroke();
-  ctx.restore();
  }
 
- for(const p of particles){
+ for(let i=0;i<particles.length;i++){
+  const p=particles[i];
   ctx.globalAlpha=Math.max(0,p.life/p.max);
   ctx.fillStyle=p.color;
   ctx.beginPath();
   ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
   ctx.fill();
  }
- ctx.globalAlpha=1;
 
- for(const t of texts){
-  ctx.globalAlpha=Math.max(0,t.life/t.max);
-  ctx.fillStyle=t.color;
+ if(texts.length){
   ctx.font="900 17px system-ui,Arial";
   ctx.textAlign="center";
-  ctx.shadowColor="rgba(0,0,0,.7)";
-  ctx.shadowBlur=4;
-  ctx.fillText(t.text,t.x,t.y);
-  ctx.shadowBlur=0;
+  for(let i=0;i<texts.length;i++){
+   const t=texts[i];
+   ctx.globalAlpha=Math.max(0,t.life/t.max);
+   ctx.fillStyle="rgba(0,0,0,.65)";
+   ctx.fillText(t.text,t.x,t.y+1.5);
+   ctx.fillStyle=t.color;
+   ctx.fillText(t.text,t.x,t.y);
+  }
  }
  ctx.globalAlpha=1;
 }
@@ -2573,11 +2811,14 @@ function render(){
  ctx.clearRect(0,0,canvas.width,canvas.height);
  ctx.restore();
 
+ /* Вся фоновая сетка одним stroke() — ноль лишних draw-call'ов */
  ctx.save();
  ctx.strokeStyle=theme.grid;
  ctx.lineWidth=1;
- for(let x=0;x<width;x+=34){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,height);ctx.stroke();}
- for(let y=0;y<height;y+=34){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(width,y);ctx.stroke();}
+ ctx.beginPath();
+ for(let x=0;x<width;x+=34){ctx.moveTo(x,0);ctx.lineTo(x,height);}
+ for(let y=0;y<height;y+=34){ctx.moveTo(0,y);ctx.lineTo(width,y);}
+ ctx.stroke();
  ctx.restore();
 
  const sx=shakeTime>0?(Math.random()-.5)*shakePower:0;
@@ -2587,13 +2828,16 @@ function render(){
  ctx.translate(sx,sy);
  drawCup();
  drawAim();
- for(const o of objects)if(o.alive)drawCar(o);
+ for(let i=0;i<objects.length;i++){
+  const o=objects[i];
+  if(o.alive)drawCar(o);
+ }
  renderEffects();
  ctx.restore();
 }
 
 function update(dt){
- if(gameEnded||paused)return;
+ if(!gameStarted||gameEnded||paused)return;
  partyElapsed+=dt;
 
  const r=LEVELS[currentLevel].radius;
@@ -2610,6 +2854,7 @@ function update(dt){
  overflow(dt);
  updateCombo(dt);
  if(shakeTime>0)shakeTime=Math.max(0,shakeTime-dt);
+ updateUI();
 }
 
 function frame(now){
@@ -2639,26 +2884,27 @@ function frame(now){
 
 document.addEventListener("visibilitychange",()=>{
  if(document.hidden){
+  persistAllNow();
   updateNatureGain();
   if(audio&&audio.state==="running")audio.suspend().catch(()=>{});
   resetFrameClock();
  }else{
-  if(soundEnabled&&audio&&audio.state==="suspended"&&!paused)audio.resume().catch(()=>{});
+  if(soundEnabled&&audio&&audio.state==="suspended")audio.resume().catch(()=>{});
   updateNatureGain();
   resetFrameClock();
   setTimeout(resizeCanvas,100);
  }
 });
+window.addEventListener("pagehide",persistAllNow);
 window.addEventListener("blur",resetFrameClock);
 
 /* ---------- ЗАПУСК ---------- */
 initEvolution();
 resizeCanvas();
 applyTheme();
-spawnInitial();
-updateUI();
-renderMissionChips();
+initMissionChips();
 PlatformSDK.init();
+openMainMenu();
 requestAnimationFrame(frame);
 
 })();
