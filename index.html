@@ -343,7 +343,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <main class="game-area" id="gameArea">
  <canvas id="game"></canvas>
  <div class="missions" id="missionChips"></div>
- <div class="hint" id="hint">ВОДИ ПАЛЬЦЕМ • ОТПУСТИ ДЛЯ СБРОСА</div>
+ <div class="hint" id="hint">ВОДИ ПАЛЬЦЕМ ИЛИ СТРЕЛКАМИ • ПРОБЕЛ — СБРОС</div>
  <div class="combo" id="comboDisplay"></div>
 
  <div class="story-toast" id="storyToast">
@@ -409,7 +409,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
    <div class="settings-title"><span>⚡ Частота кадров (FPS)</span><span id="settingsFpsLabel">120 FPS</span></div>
    <div class="fps-grid" id="settingsFpsGrid"></div>
   </div>
-  <p style="margin-bottom:8px">Как играть: двигай пальцем по экрану, отпусти для сброса. Одинаковые машины при столкновении сливаются в модель выше уровнем.</p>
+  <p style="margin-bottom:8px">Управление: на телефоне — палец, на ПК — мышь или клавиши ← → / A D и Пробел / ↓ для сброса.</p>
   <button class="garage-close" id="settingsCloseButton" type="button">ГОТОВО</button>
  </div></div>
 
@@ -549,7 +549,8 @@ const STORAGE={
  hyper:"tm_hyper_v4",charges:"tm_charges_v4",themes:"tm_themes_v4",
  theme:"tm_theme_v4",missions:"tm_missions_v4",upgrades:"tm_upgrades_v4",
  daily:"tm_daily_v4",stats:"tm_stats_v4",sound:"tm_sound_v4",
- sfx:"tm_sfx_v4",nature:"tm_nature_v4",vibro:"tm_vibro_v4",fps:"tm_fps_v4"
+ sfx:"tm_sfx_v4",nature:"tm_nature_v4",vibro:"tm_vibro_v4",fps:"tm_fps_v4",
+ run:"tm_run_v4"
 };
 
 function migrateV3(){
@@ -589,7 +590,7 @@ function save(key,value){
  try{localStorage.setItem(key,JSON.stringify(value))}catch(_){}
 }
 
-/* ---------- ЕДИНЫЕ ФУНКЦИИ РЕКЛАМЫ И SDK ---------- */
+/* ---------- ЕДИНЫЕ ФУНКЦИИ РЕКЛАМЫ, ЛИДЕРБОРДА И SDK ---------- */
 const PlatformSDK=(()=>{
  let ysdk=null;
  let player=null;
@@ -629,21 +630,45 @@ const PlatformSDK=(()=>{
   }catch(_){}
  }
 
+ function submitScore(bestScore){
+  if(!ysdk||typeof ysdk.getLeaderboards!=="function")return;
+  try{
+   ysdk.getLeaderboards().then(lb=>{
+    lb?.setLeaderboardScore?.("main",Math.floor(bestScore));
+   }).catch(()=>{});
+  }catch(_){}
+ }
+
  function gameplayStart(){try{ysdk?.features?.GameplayAPI?.start?.()}catch(_){}}
  function gameplayStop(){try{ysdk?.features?.GameplayAPI?.stop?.()}catch(_){}}
+
+ function pauseAudioForAd(){
+  clearTimeout(dropletTimer);
+  if(audio&&natureGain)natureGain.gain.setTargetAtTime(0,audio.currentTime,.02);
+  if(audio&&audio.state==="running")audio.suspend().catch(()=>{});
+ }
+
+ function resumeAudioAfterAd(){
+  if(soundEnabled&&audio&&audio.state==="suspended"){
+   audio.resume().then(()=>updateNatureGain()).catch(()=>{});
+  }else{
+   updateNatureGain();
+  }
+ }
 
  function showRewarded(onReward,onClose){
   if(adActive)return;
   adActive=true;
   const wasPaused=paused;
   paused=true;
+  keys.left=false;keys.right=false;
   gameplayStop();
-  if(audio&&audio.state==="running")audio.suspend().catch(()=>{});
+  pauseAudioForAd();
 
   const finish=(rewarded)=>{
    adActive=false;
    paused=wasPaused;
-   if(soundEnabled&&audio&&audio.state==="suspended")audio.resume().catch(()=>{});
+   resumeAudioAfterAd();
    if(!paused)gameplayStart();
    resetFrameClock();
    if(rewarded&&typeof onReward==="function")onReward();
@@ -673,14 +698,15 @@ const PlatformSDK=(()=>{
     adActive=true;
     const wasPaused=paused;
     paused=true;
+    keys.left=false;keys.right=false;
     gameplayStop();
-    if(audio&&audio.state==="running")audio.suspend().catch(()=>{});
+    pauseAudioForAd();
     ysdk.adv.showFullscreenAdv({
      callbacks:{
       onClose:()=>{
        adActive=false;
        paused=wasPaused;
-       if(soundEnabled&&audio&&audio.state==="suspended")audio.resume().catch(()=>{});
+       resumeAudioAfterAd();
        if(!paused)gameplayStart();
        resetFrameClock();
        resolve();
@@ -688,6 +714,7 @@ const PlatformSDK=(()=>{
       onError:()=>{
        adActive=false;
        paused=wasPaused;
+       resumeAudioAfterAd();
        resetFrameClock();
        resolve();
       }
@@ -698,7 +725,7 @@ const PlatformSDK=(()=>{
   return Promise.resolve();
  }
 
- return {init,syncCloud,gameplayStart,gameplayStop,showRewarded,showInterstitial};
+ return {init,syncCloud,submitScore,gameplayStart,gameplayStop,showRewarded,showInterstitial};
 })();
 
 function showRewardedAd(onReward,onDone){
@@ -752,12 +779,14 @@ let overflowTimer=0,graceTimer=0;
 let combo=0,comboTime=0,comboBest=0;
 let selectedBooster=null,bonusType=null;
 let scoreReward=0;
-let partyElapsed=0;
+let partyElapsed=0,runSaveTimer=0;
 let lastFrameTime=0,lastPhysicsTime=0,previewAge=0;
 let shakeTime=0,shakePower=0;
 let dropCount=0,storyTimer=null;
 let selectedCarInfo=0;
 let returnOverlay=null;
+
+const keys={left:false,right:false};
 
 let soundEnabled=read(STORAGE.sound,true)!==false;
 let sfxEnabled=read(STORAGE.sfx,true)!==false;
@@ -773,12 +802,96 @@ function resetFrameClock(){
  lastPhysicsTime=0;
 }
 
+/* ---------- СОХРАНЕНИЕ И ВОССТАНОВЛЕНИЕ НЕЗАВЕРШЁННОЙ ПАРТИИ ---------- */
+function readSavedRun(){
+ const data=read(STORAGE.run,null);
+ if(!data||typeof data!=="object"||!Array.isArray(data.items))return null;
+ if((Number(data.score)||0)<=0&&data.items.length===0)return null;
+ return data;
+}
+
+function clearRunState(){
+ try{localStorage.removeItem(STORAGE.run)}catch(_){}
+}
+
+function saveRunState(){
+ if(!gameStarted||gameEnded){clearRunState();return;}
+ const cupW=Math.max(1,cup.right-cup.left);
+ const cupH=Math.max(1,cup.bottom-cup.top);
+ const items=[];
+ for(let i=0;i<objects.length;i++){
+  const o=objects[i];
+  if(!o.alive)continue;
+  items.push({
+   level:o.level,
+   nx:Number(clamp((o.x-cup.left)/cupW,0,1).toFixed(4)),
+   ny:Number(clamp((o.y-cup.top)/cupH,0,1).toFixed(4)),
+   rot:Number(o.rot.toFixed(3))
+  });
+ }
+ if(score<=0&&items.length===0){clearRunState();return;}
+ save(STORAGE.run,{
+  score,currentLevel,nextLevel,maxLevel,
+  partyElapsed:Math.round(partyElapsed),
+  secondChanceUsed,dropCount,items
+ });
+}
+
+function restoreRunState(data){
+ const cupW=Math.max(1,cup.right-cup.left);
+ const cupH=Math.max(1,cup.bottom-cup.top);
+ objects=[];particles=[];rings=[];texts=[];
+ score=Math.max(0,Math.floor(Number(data.score)||0));
+ currentLevel=clamp(Math.floor(Number(data.currentLevel)||0),0,10);
+ nextLevel=clamp(Math.floor(Number(data.nextLevel)||0),0,3);
+ maxLevel=clamp(Math.floor(Number(data.maxLevel)||currentLevel),0,10);
+ partyElapsed=Math.max(0,Number(data.partyElapsed)||0);
+ secondChanceUsed=Boolean(data.secondChanceUsed);
+ secondChancePending=false;
+ rewardDoubled=false;doubleCoinsPending=false;scoreReward=0;
+ dropCount=Math.max(0,Number(data.dropCount)||0);
+ combo=0;comboTime=0;comboBest=0;
+ selectedBooster=null;
+ canDrop=true;currentDrop=null;contactTimer=-1;
+ overflowTimer=0;graceTimer=.9;
+ pointerX=width/2;craneX=pointerX;previewAge=0;
+
+ for(let i=0;i<data.items.length;i++){
+  const it=data.items[i];
+  const lvl=clamp(Math.floor(Number(it.level)||0),0,10);
+  const r=LEVELS[lvl].radius;
+  const nx=clamp(Number(it.nx)??.5,0,1);
+  const ny=clamp(Number(it.ny)??.85,0,1);
+  const x=clamp(cup.left+nx*cupW,cup.left+r,cup.right-r);
+  const y=clamp(cup.top+ny*cupH,cup.top+r,cup.bottom-r);
+  const o=obj(lvl,x,y,{rot:Number(it.rot)||0});
+  o.touched=true;
+  o.age=1;
+  objects.push(o);
+ }
+
+ if(dropCount>=2||objects.length>=2){
+  $("hint").style.display="none";
+  $("hint").style.opacity="0";
+ }else{
+  $("hint").style.display="block";
+  $("hint").style.opacity=".76";
+ }
+ $("comboDisplay").classList.remove("show");
+
+ gameStarted=true;gameEnded=false;paused=false;
+ closeAllOverlays();
+ resetFrameClock();
+ PlatformSDK.gameplayStart();
+ updateUI(true);
+}
+
 /* ---------- МИССИИ ---------- */
 const MISSION_STAGES={
  merges:[
-  {goal:15,title:"15 слияний",reward:80},
-  {goal:45,title:"45 слияний",reward:160},
-  {goal:100,title:"100 слияний",reward:320}
+  {goal:15,title:"15 слияний",chip:"слияний",reward:80},
+  {goal:45,title:"45 слияний",chip:"слияний",reward:160},
+  {goal:100,title:"100 слияний",chip:"слияний",reward:320}
  ],
  combo:[
   {goal:3,title:"Комбо x3",reward:100},
@@ -817,7 +930,6 @@ function getMissionStage(m){
  return stages[Math.min(m.stage||0,stages.length-1)];
 }
 
-/* Отложенное сохранение исключает микрофризы от synchronous localStorage во время игры */
 let saveTimer=null;
 function persistAllNow(){
  clearTimeout(saveTimer);
@@ -837,6 +949,7 @@ function persistAllNow(){
  save(STORAGE.sfx,sfxEnabled);
  save(STORAGE.nature,natureEnabled);
  save(STORAGE.vibro,vibroEnabled);
+ saveRunState();
  PlatformSDK.syncCloud();
 }
 
@@ -1144,9 +1257,8 @@ window.addEventListener("resize",resizeCanvas);
 window.addEventListener("orientationchange",()=>setTimeout(resizeCanvas,100));
 window.addEventListener("pageshow",()=>setTimeout(resizeCanvas,100));
 
-/* ---------- ХАЛЯЛЬНАЯ ЗВУКОВАЯ СИСТЕМА (прибой + капли + 11 SFX) ---------- */
+/* ---------- ХАЛЯЛЬНАЯ ЗВУКОВАЯ СИСТЕМА (прибой x2.5 + капли + яркие 11 SFX) ---------- */
 function buildSurfBuffer(ctxAudio){
- /* 6-секундный буфер розового шума с бесшовной закольцовкой без щелчков */
  const sr=ctxAudio.sampleRate;
  const len=sr*6;
  const pb=ctxAudio.createBuffer(1,len,sr);
@@ -1163,7 +1275,6 @@ function buildSurfBuffer(ctxAudio){
   pd[i]=(b0+b1+b2+b3+b4+b5+b6+w*.5362)*.065;
   b6=w*.115926;
  }
- /* Плавный кроссфейд границ буфера для идеального зацикливания */
  const fade=Math.floor(sr*.25);
  for(let i=0;i<fade;i++){
   const k=i/fade;
@@ -1178,17 +1289,16 @@ function scheduleWaterDroplet(){
  const delay=1700+Math.random()*2400;
  dropletTimer=setTimeout(()=>{
   if(soundEnabled&&natureEnabled&&!document.hidden&&audio&&audio.state==="running"){
-   /* Тихая мягкая капля воды (чистый водный пузырёк без музыкальных нот) */
    const t=audio.currentTime;
-   const f=440+Math.random()*220;
+   const f=450+Math.random()*220;
    const o=audio.createOscillator();
    const g=audio.createGain();
    o.type="sine";
    o.frequency.setValueAtTime(f,t);
    o.frequency.exponentialRampToValueAtTime(f*1.95,t+.032);
    g.gain.setValueAtTime(.0001,t);
-   g.gain.linearRampToValueAtTime(.018,t+.005);
-   g.gain.exponentialRampToValueAtTime(.0001,t+.042);
+   g.gain.linearRampToValueAtTime(.034,t+.005);
+   g.gain.exponentialRampToValueAtTime(.0001,t+.044);
    o.connect(g);
    g.connect(audio.destination);
    o.start(t);
@@ -1203,7 +1313,8 @@ function updateNatureGain(){
  const active=soundEnabled&&natureEnabled&&!document.hidden;
  const t=audio.currentTime;
  natureGain.gain.cancelScheduledValues(t);
- natureGain.gain.setTargetAtTime(active?.055:0,t,.35);
+ /* Громкость прибоя увеличена в 2.5 раза (0.055 -> 0.14) */
+ natureGain.gain.setTargetAtTime(active?.14:0,t,.35);
  if(active)scheduleWaterDroplet();
  else clearTimeout(dropletTimer);
 }
@@ -1218,24 +1329,24 @@ function initAudio(){
 
   const lpf=audio.createBiquadFilter();
   lpf.type="lowpass";
-  lpf.frequency.value=3200;
-  lpf.Q.value=.5;
+  lpf.frequency.value=3900;
+  lpf.Q.value=.55;
 
   const comp=audio.createDynamicsCompressor();
-  comp.threshold.value=-16;
-  comp.knee.value=20;
+  comp.threshold.value=-15;
+  comp.knee.value=18;
   comp.ratio.value=6;
-  comp.attack.value=.005;
-  comp.release.value=.16;
+  comp.attack.value=.004;
+  comp.release.value=.15;
 
   const master=audio.createGain();
-  master.gain.value=.9;
+  master.gain.value=1.08;
   master.connect(lpf);
   lpf.connect(comp);
   comp.connect(audio.destination);
   audioOut=master;
 
-  /* Тёплый морской прибой (только низкочастотная волна <= 230 Гц, без шипения!) */
+  /* Тёплый морской прибой (lowpass <= 225 Гц без шипения) */
   natureGain=audio.createGain();
   natureGain.gain.value=0;
   natureGain.connect(audio.destination);
@@ -1246,20 +1357,19 @@ function initAudio(){
 
   const surfFilter=audio.createBiquadFilter();
   surfFilter.type="lowpass";
-  surfFilter.frequency.value=190;
-  surfFilter.Q.value=.4;
+  surfFilter.frequency.value=165;
+  surfFilter.Q.value=.45;
 
   const surfWaveGain=audio.createGain();
-  surfWaveGain.gain.value=.55;
+  surfWaveGain.gain.value=.58;
 
-  /* Медленное дыхание волны прибоя (раз в ~9 сек) */
   const waveLfo=audio.createOscillator();
   waveLfo.type="sine";
   waveLfo.frequency.value=.11;
   const waveAmp=audio.createGain();
-  waveAmp.gain.value=.42;
+  waveAmp.gain.value=.38;
   const waveFreqAmp=audio.createGain();
-  waveFreqAmp.gain.value=75;
+  waveFreqAmp.gain.value=55;
 
   waveLfo.connect(waveAmp);
   waveAmp.connect(surfWaveGain.gain);
@@ -1282,7 +1392,7 @@ function sfxReady(){
  return Boolean(audio&&audioOut);
 }
 
-function synthPulse(fStart,fEnd,dur,vol,delay=0,wave="sine",attack=.008){
+function synthPulse(fStart,fEnd,dur,vol,delay=0,wave="sine",attack=.007){
  if(!sfxReady())return;
  const t=audio.currentTime+delay;
  const o=audio.createOscillator();
@@ -1324,92 +1434,90 @@ function synthAir(fStart,fEnd,dur,vol,delay=0,type="lowpass",q=.7,attack=.01){
  src.stop(t+dur+.03);
 }
 
-/* Мягкий аэродинамический сброс без шипения */
 function playDrop(){
- synthPulse(300,115,.08,.065,0,"sine",.006);
- synthAir(900,240,.085,.045,0,"lowpass",.6,.01);
+ synthPulse(310,120,.08,.078,0,"sine",.005);
+ synthAir(950,260,.085,.055,0,"lowpass",.6,.009);
 }
 
-/* Глухой мягкий стук при реальном столкновении (анти-спам 60 мс) */
 function playImpact(speed){
  if(speed<95)return;
  const now=performance.now();
  if(now-lastImpactTime<60)return;
  lastImpactTime=now;
  const power=clamp((speed-95)/460,.08,1);
- synthPulse(135+power*35,48,.055,.022+.08*power,0,"sine",.004);
+ synthPulse(135+power*35,48,.055,.028+.095*power,0,"sine",.004);
 }
 
-/* 11 уникальных мягких звуков слияния без инструментов и мелодий */
+/* 11 уникальных звуков слияния: ярче и разборчивее на ~20% поверх прибоя */
 function playMerge(level){
  switch(level){
   case 0:
-   synthPulse(260,460,.048,.075,0,"sine",.005);
-   synthPulse(460,210,.055,.05,.04,"sine",.004);
+   synthPulse(275,510,.05,.092,0,"sine",.004);
+   synthPulse(510,230,.058,.062,.04,"sine",.004);
    break;
   case 1:
-   synthPulse(290,510,.05,.075,0,"sine",.005);
-   synthPulse(160,230,.105,.045,.025,"triangle",.012);
+   synthPulse(300,560,.052,.092,0,"sine",.004);
+   synthPulse(165,245,.11,.056,.025,"triangle",.01);
    break;
   case 2:
-   synthPulse(360,150,.035,.05,0,"sine",.004);
-   synthPulse(145,58,.13,.095,.01,"sine",.006);
+   synthPulse(380,155,.038,.064,0,"sine",.004);
+   synthPulse(148,58,.135,.115,.01,"sine",.005);
    break;
   case 3:
-   synthAir(800,240,.065,.05,0,"lowpass",.7,.006);
-   synthPulse(130,48,.16,.11,.01,"sine",.006);
-   synthPulse(195,95,.09,.042,.02,"triangle",.008);
+   synthAir(850,260,.068,.062,0,"lowpass",.7,.006);
+   synthPulse(135,48,.165,.13,.01,"sine",.005);
+   synthPulse(205,98,.095,.055,.02,"triangle",.007);
    break;
   case 4:
-   synthPulse(125,52,.088,.095,0,"sine",.005);
-   synthPulse(110,44,.15,.11,.062,"sine",.005);
+   synthPulse(128,52,.09,.115,0,"sine",.005);
+   synthPulse(112,44,.155,.135,.062,"sine",.005);
    break;
   case 5:
-   synthPulse(118,46,.105,.105,0,"sine",.005);
-   synthPulse(98,38,.18,.125,.065,"sine",.006);
-   synthAir(520,180,.13,.06,.04,"lowpass",.7,.008);
+   synthPulse(120,46,.11,.125,0,"sine",.005);
+   synthPulse(100,38,.185,.148,.065,"sine",.005);
+   synthAir(560,190,.13,.072,.04,"lowpass",.7,.008);
    break;
   case 6:
-   synthPulse(110,44,.16,.115,0,"sine",.006);
-   synthAir(450,1450,.11,.055,0,"bandpass",2.2,.01);
-   synthAir(1450,360,.13,.065,.11,"lowpass",.8,.006);
+   synthPulse(112,44,.165,.135,0,"sine",.005);
+   synthAir(460,1550,.115,.068,0,"bandpass",2.2,.009);
+   synthAir(1550,380,.135,.078,.11,"lowpass",.8,.006);
    break;
   case 7:
-   synthPulse(120,42,.18,.12,0,"sine",.006);
-   synthAir(580,1750,.12,.065,0,"bandpass",2.4,.008);
-   synthAir(1650,420,.09,.065,.12,"lowpass",.8,.004);
-   synthAir(1300,350,.08,.045,.19,"lowpass",.8,.004);
+   synthPulse(122,42,.185,.142,0,"sine",.005);
+   synthAir(600,1850,.125,.078,0,"bandpass",2.4,.007);
+   synthAir(1750,440,.095,.078,.12,"lowpass",.8,.004);
+   synthAir(1350,360,.085,.055,.19,"lowpass",.8,.004);
    break;
   case 8:
-   synthPulse(135,38,.24,.135,0,"sine",.008);
-   synthAir(480,1400,.14,.06,0,"bandpass",1.8,.01);
-   synthAir(1100,320,.18,.055,.10,"lowpass",.75,.01);
-   synthAir(850,240,.16,.035,.21,"lowpass",.7,.01);
+   synthPulse(138,38,.245,.155,0,"sine",.007);
+   synthAir(500,1500,.145,.072,0,"bandpass",1.8,.009);
+   synthAir(1150,330,.185,.068,.10,"lowpass",.75,.01);
+   synthAir(880,250,.165,.044,.21,"lowpass",.7,.01);
    break;
   case 9:
-   synthPulse(145,34,.30,.145,0,"sine",.01);
-   synthPulse(210,70,.20,.065,.02,"triangle",.012);
-   synthAir(420,1600,.17,.065,0,"bandpass",1.6,.012);
-   synthAir(1200,300,.22,.06,.12,"lowpass",.7,.01);
-   synthAir(900,220,.22,.038,.24,"lowpass",.65,.01);
+   synthPulse(148,34,.30,.165,0,"sine",.009);
+   synthPulse(215,72,.20,.08,.02,"triangle",.01);
+   synthAir(440,1700,.175,.078,0,"bandpass",1.6,.01);
+   synthAir(1250,310,.22,.072,.12,"lowpass",.7,.01);
+   synthAir(920,230,.22,.046,.24,"lowpass",.65,.01);
    break;
   default:
-   synthPulse(160,32,.38,.155,0,"sine",.012);
-   synthPulse(95,30,.42,.12,.04,"sine",.015);
-   synthAir(380,1800,.20,.07,0,"bandpass",1.5,.012);
-   synthAir(1400,260,.28,.065,.14,"lowpass",.7,.01);
-   synthAir(1000,210,.26,.042,.28,"lowpass",.65,.01);
+   synthPulse(162,32,.38,.175,0,"sine",.01);
+   synthPulse(98,30,.42,.14,.04,"sine",.012);
+   synthAir(400,1900,.20,.082,0,"bandpass",1.5,.01);
+   synthAir(1450,270,.28,.078,.14,"lowpass",.7,.01);
+   synthAir(1050,220,.26,.05,.28,"lowpass",.65,.01);
    break;
  }
 }
 
 function playMegaFinish(){playMerge(10)}
 function playUnlock(level){playMerge(clamp(level,0,10));vibrate([20,35,20]);}
-function playReward(){synthPulse(340,560,.048,.065,0,"sine",.005);synthPulse(560,740,.055,.045,.035,"sine",.004);}
-function playShake(){synthAir(240,80,.22,.085,0,"lowpass",.7,.015);synthPulse(115,48,.19,.09,0,"sine",.008);}
-function playTune(){synthPulse(220,480,.09,.07,0,"sine",.006);synthPulse(480,680,.09,.055,.04,"sine",.006);}
-function playTow(){synthPulse(240,460,.09,.06,0,"sine",.006);synthAir(450,950,.10,.045,0,"lowpass",.7,.008);}
-function playGameOver(){synthAir(680,160,.32,.065,0,"lowpass",.7,.015);synthPulse(110,42,.28,.09,0,"sine",.01);}
+function playReward(){synthPulse(350,590,.05,.082,0,"sine",.005);synthPulse(590,780,.058,.058,.035,"sine",.004);}
+function playShake(){synthAir(250,85,.22,.10,0,"lowpass",.7,.012);synthPulse(118,48,.19,.108,0,"sine",.007);}
+function playTune(){synthPulse(230,500,.095,.085,0,"sine",.005);synthPulse(500,720,.095,.068,.04,"sine",.005);}
+function playTow(){synthPulse(250,480,.095,.075,0,"sine",.005);synthAir(480,980,.10,.055,0,"lowpass",.7,.007);}
+function playGameOver(){synthAir(700,170,.32,.078,0,"lowpass",.7,.012);synthPulse(112,42,.28,.108,0,"sine",.009);}
 
 $("soundButton").addEventListener("click",()=>{
  soundEnabled=!soundEnabled;
@@ -1459,7 +1567,7 @@ function spawnInitial(){
 
  $("hint").style.display="block";
  $("hint").style.opacity=".76";
- $("hint").textContent="ВОДИ ПАЛЬЦЕМ • ОТПУСТИ ДЛЯ СБРОСА";
+ $("hint").textContent="ВОДИ ПАЛЬЦЕМ ИЛИ СТРЕЛКАМИ • ПРОБЕЛ — СБРОС";
 
  unlocked.add(currentLevel);
  persistDeferred();
@@ -1559,6 +1667,42 @@ canvas.addEventListener("pointerup",e=>{
 });
 
 canvas.addEventListener("contextmenu",e=>e.preventDefault());
+
+/* Клавиатурное управление для ПК-игроков (ArrowLeft/Right/A/D + Space/ArrowDown/S) */
+function isAnyOverlayOpen(){
+ return $("mainMenuOverlay").classList.contains("show")||
+  $("pauseOverlay").classList.contains("show")||
+  $("settingsOverlay").classList.contains("show")||
+  $("gameOver").classList.contains("show")||
+  $("bonusOverlay").classList.contains("show")||
+  $("dailyOverlay").classList.contains("show")||
+  $("garageOverlay").classList.contains("show");
+}
+
+window.addEventListener("keydown",e=>{
+ if(e.code==="ArrowLeft"||e.code==="KeyA"){
+  if(gameStarted&&!paused&&!isAnyOverlayOpen())e.preventDefault();
+  keys.left=true;
+ }else if(e.code==="ArrowRight"||e.code==="KeyD"){
+  if(gameStarted&&!paused&&!isAnyOverlayOpen())e.preventDefault();
+  keys.right=true;
+ }else if(e.code==="Space"||e.code==="ArrowDown"||e.code==="KeyS"){
+  if(!gameStarted||gameEnded||paused||isAnyOverlayOpen())return;
+  e.preventDefault();
+  if(e.repeat)return;
+  initAudio();
+  drop();
+ }else if(e.code==="Escape"){
+  if(gameStarted&&!gameEnded&&!paused&&!isAnyOverlayOpen()){
+   openPauseMenu();
+  }
+ }
+});
+
+window.addEventListener("keyup",e=>{
+ if(e.code==="ArrowLeft"||e.code==="KeyA")keys.left=false;
+ else if(e.code==="ArrowRight"||e.code==="KeyD")keys.right=false;
+});
 
 /* ---------- ЭФФЕКТЫ (O(1) удаление без фризов) ---------- */
 function burst(x,y,color,count=15,power=1){
@@ -1916,6 +2060,7 @@ function closeAllOverlays(){
 function openMainMenu(){
  closeAllOverlays();
  paused=true;
+ keys.left=false;keys.right=false;
  selectedBooster=null;
  PlatformSDK.gameplayStop();
 
@@ -1925,7 +2070,10 @@ function openMainMenu(){
  $("menuUnlocked").textContent=unlocked.size+"/11";
  $("menuDailyButton").classList.toggle("daily-ready",canClaimDaily());
 
- const hasActiveRun=gameStarted&&!gameEnded&&(score>0||objects.length>0);
+ const inSessionRun=gameStarted&&!gameEnded&&(score>0||objects.length>0);
+ const savedRun=!gameStarted?readSavedRun():null;
+ const hasActiveRun=inSessionRun||Boolean(savedRun);
+
  $("startGameButton").textContent=hasActiveRun?"▶ ПРОДОЛЖИТЬ ЗАЕЗД":"▶ НАЧАТЬ ИГРУ";
  $("menuNewRunButton").style.display=hasActiveRun?"block":"none";
 
@@ -1936,7 +2084,14 @@ function openMainMenu(){
 function startOrResumeFromMenu(){
  initAudio();
  closeAllOverlays();
- if(!gameStarted||gameEnded){
+ if(!gameStarted){
+  const savedRun=readSavedRun();
+  if(savedRun){
+   restoreRunState(savedRun);
+   return;
+  }
+  startNewRunImmediate();
+ }else if(gameEnded){
   startNewRunImmediate();
  }else{
   paused=false;
@@ -1946,6 +2101,7 @@ function startOrResumeFromMenu(){
 }
 
 function startNewRunImmediate(){
+ clearRunState();
  objects=[];particles=[];rings=[];texts=[];
  score=0;overflowTimer=0;graceTimer=0;
  gameStarted=true;gameEnded=false;paused=false;
@@ -1953,6 +2109,7 @@ function startNewRunImmediate(){
  rewardDoubled=false;doubleCoinsPending=false;
  scoreReward=0;combo=0;comboTime=0;comboBest=0;
  selectedBooster=null;
+ runSaveTimer=0;
 
  charges.tow=Math.max(1,charges.tow||0);
  charges.shake=Math.max(1,charges.shake||0);
@@ -1973,7 +2130,9 @@ function openPauseMenu(){
  if(!gameStarted||gameEnded)return;
  initAudio();
  paused=true;
+ keys.left=false;keys.right=false;
  selectedBooster=null;
+ saveRunState();
  PlatformSDK.gameplayStop();
  closeAllOverlays();
  $("pauseOverlay").classList.add("show");
@@ -2061,7 +2220,7 @@ $("toggleVibroBtn").addEventListener("click",()=>{
 });
 
 $("startGameButton").addEventListener("click",startOrResumeFromMenu);
-$("menuNewRunButton").addEventListener("click",()=>{initAudio();startNewRunImmediate();});
+$("menuNewRunButton").addEventListener("click",()=>{initAudio();clearRunState();startNewRunImmediate();});
 $("menuGarageButton").addEventListener("click",()=>openGarage("main"));
 $("menuDailyButton").addEventListener("click",()=>openDaily("main"));
 $("menuSettingsButton").addEventListener("click",()=>openSettings("main"));
@@ -2071,7 +2230,7 @@ $("resumeButton").addEventListener("click",resumeFromPause);
 $("pauseGarageButton").addEventListener("click",()=>openGarage("pause"));
 $("pauseSettingsButton").addEventListener("click",()=>openSettings("pause"));
 $("pauseRestartButton").addEventListener("click",restart);
-$("pauseToMenuButton").addEventListener("click",openMainMenu);
+$("pauseToMenuButton").addEventListener("click",()=>{saveRunState();openMainMenu();});
 $("settingsCloseButton").addEventListener("click",closeSettings);
 
 function timeText(s){
@@ -2082,7 +2241,9 @@ function timeText(s){
 function endGame(){
  if(gameEnded)return;
  gameEnded=true;
+ keys.left=false;keys.right=false;
  selectedBooster=null;
+ clearRunState();
  PlatformSDK.gameplayStop();
  playGameOver();
 
@@ -2091,6 +2252,7 @@ function endGame(){
  scoreReward=Math.round(rawReward*getCoinMultiplier());
  coins+=scoreReward;
  persistAllNow();
+ PlatformSDK.submitScore(best);
 
  $("earnedCoins").textContent="Награда за заезд: +"+fmt(scoreReward)+" 🪙";
  $("finalScore").textContent=fmt(score);
@@ -2162,6 +2324,7 @@ function secondChance(){
   wakeAll();
   overflowTimer=0;
   if(!canDrop&&contactTimer<0)contactTimer=.2;
+  saveRunState();
   resetFrameClock();
   PlatformSDK.gameplayStart();
   floating(width/2,height*.45,"ВТОРОЙ ШАНС!","#ff8ba0");
@@ -2179,11 +2342,12 @@ async function restart(){
  $("restartButton").disabled=true;
  await showInterstitialAd();
  $("restartButton").disabled=false;
+ clearRunState();
  startNewRunImmediate();
 }
 
 $("restartButton").addEventListener("click",restart);
-$("gameOverMenuButton").addEventListener("click",()=>{gameStarted=false;openMainMenu();});
+$("gameOverMenuButton").addEventListener("click",()=>{gameStarted=false;clearRunState();openMainMenu();});
 
 /* ---------- БУСТЕРЫ И ПОПОЛНЕНИЕ ---------- */
 function boosterPrice(type){return [80,160,300][Math.min(2,adUses[type]||0)]}
@@ -2256,7 +2420,7 @@ function activate(type){
    $("hint").textContent="НАЖМИ НА МАШИНУ, ЧТОБЫ ЭВАКУИРОВАТЬ (ИЛИ СНОВА НА КНОПКУ)";
   }else{
    $("hint").style.display=dropCount>=2?"none":"block";
-   $("hint").textContent="ВОДИ ПАЛЬЦЕМ • ОТПУСТИ ДЛЯ СБРОСА";
+   $("hint").textContent="ВОДИ ПАЛЬЦЕМ ИЛИ СТРЕЛКАМИ • ПРОБЕЛ — СБРОС";
   }
   updateUI(true);
   return;
@@ -2305,6 +2469,7 @@ function openDaily(fromOverlay){
  returnOverlay=typeof fromOverlay==="string"?fromOverlay:null;
  initAudio();
  paused=true;
+ keys.left=false;keys.right=false;
  PlatformSDK.gameplayStop();
  closeAllOverlays();
 
@@ -2360,7 +2525,7 @@ $("dailyClaimButton").addEventListener("click",()=>{
  floating(width/2,height*.4,"ДЕНЬ "+reward.day+": "+reward.label,"#ffd35d");
 });
 
-/* ---------- МИССИИ (БЕЗ ПЕРЕСОЗДАНИЯ DOM) ---------- */
+/* ---------- МИССИИ (БЕЗ ПЕРЕСОЗДАНИЯ DOM И БЕЗ ДУБЛЯ ЧИСЕЛ) ---------- */
 function initMissionChips(){
  const el=$("missionChips");
  el.innerHTML="";
@@ -2392,7 +2557,7 @@ function renderMissionChips(){
   let txt;
   if(isReady)txt="Забрать +🪙"+stage.reward;
   else if(isClaimed)txt="✓ Готово";
-  else txt=m.progress+"/"+stage.goal+" "+stage.title;
+  else txt=m.progress+"/"+stage.goal+" "+(stage.chip||stage.title);
 
   if(d.textContent!==txt)d.textContent=txt;
  }
@@ -2576,6 +2741,7 @@ function openGarage(fromOverlay){
  returnOverlay=typeof fromOverlay==="string"?fromOverlay:null;
  initAudio();
  paused=true;
+ keys.left=false;keys.right=false;
  selectedBooster=null;
  PlatformSDK.gameplayStop();
  closeAllOverlays();
@@ -2591,7 +2757,7 @@ function closeGarage(){
  else{
   paused=false;
   $("hint").style.display=dropCount>=2?"none":"block";
-  $("hint").textContent="ВОДИ ПАЛЬЦЕМ • ОТПУСТИ ДЛЯ СБРОСА";
+  $("hint").textContent="ВОДИ ПАЛЬЦЕМ ИЛИ СТРЕЛКАМИ • ПРОБЕЛ — СБРОС";
   resetFrameClock();
   PlatformSDK.gameplayStart();
  }
@@ -2661,7 +2827,6 @@ function drawCup(){
 
  ctx.setLineDash([8,7]);
  if(danger){
-  /* Двойной контур вместо тормозного shadowBlur */
   ctx.strokeStyle="rgba(255,45,70,"+(.24+.22*pulse)+")";
   ctx.lineWidth=6+2*pulse;
   ctx.beginPath();
@@ -2811,7 +2976,6 @@ function render(){
  ctx.clearRect(0,0,canvas.width,canvas.height);
  ctx.restore();
 
- /* Вся фоновая сетка одним stroke() — ноль лишних draw-call'ов */
  ctx.save();
  ctx.strokeStyle=theme.grid;
  ctx.lineWidth=1;
@@ -2841,6 +3005,13 @@ function update(dt){
  partyElapsed+=dt;
 
  const r=LEVELS[currentLevel].radius;
+ if(!selectedBooster){
+  const moveDir=(keys.right?1:0)-(keys.left?1:0);
+  if(moveDir!==0){
+   const moveSpeed=Math.max(270,(cup.right-cup.left)*.95);
+   pointerX=clamp(pointerX+moveDir*moveSpeed*dt,cup.left+r+3,cup.right-r-3);
+  }
+ }
  const targetX=clamp(pointerX,cup.left+r+3,cup.right-r-3);
  craneX+=(targetX-craneX)*(1-Math.exp(-22*dt));
 
@@ -2854,6 +3025,12 @@ function update(dt){
  overflow(dt);
  updateCombo(dt);
  if(shakeTime>0)shakeTime=Math.max(0,shakeTime-dt);
+
+ runSaveTimer+=dt;
+ if(runSaveTimer>=3){
+  runSaveTimer=0;
+  saveRunState();
+ }
  updateUI();
 }
 
@@ -2884,6 +3061,7 @@ function frame(now){
 
 document.addEventListener("visibilitychange",()=>{
  if(document.hidden){
+  keys.left=false;keys.right=false;
   persistAllNow();
   updateNatureGain();
   if(audio&&audio.state==="running")audio.suspend().catch(()=>{});
@@ -2895,8 +3073,9 @@ document.addEventListener("visibilitychange",()=>{
   setTimeout(resizeCanvas,100);
  }
 });
-window.addEventListener("pagehide",persistAllNow);
-window.addEventListener("blur",resetFrameClock);
+window.addEventListener("pagehide",()=>{keys.left=false;keys.right=false;persistAllNow();});
+window.addEventListener("beforeunload",persistAllNow);
+window.addEventListener("blur",()=>{keys.left=false;keys.right=false;resetFrameClock();});
 
 /* ---------- ЗАПУСК ---------- */
 initEvolution();
