@@ -117,11 +117,17 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 
 .story-toast{
  position:absolute;bottom:14px;left:12px;right:12px;margin:auto;max-width:390px;
- background:linear-gradient(135deg,#182a3de8,#111b2ae8);border:1px solid #42e8ff88;
+ background:linear-gradient(135deg,#182a3def,#111b2aef);border:1px solid #42e8ff88;
  border-radius:12px;padding:9px 12px;display:flex;align-items:center;gap:10px;
  box-shadow:0 8px 24px rgba(0,0,0,.55);pointer-events:none;z-index:3;
  opacity:0;transform:translateY(14px);transition:opacity .25s,transform .25s
 }
+.story-toast.trophy{
+ background:linear-gradient(135deg,#3b290ff2,#1d1409f2);
+ border-color:#ffd35d;
+ box-shadow:0 8px 28px rgba(255,200,91,.38)
+}
+.story-toast.trophy .story-toast-title{color:#ffd77b}
 .story-toast.show{opacity:1;transform:translateY(0)}
 .story-toast-icon{font-size:26px;flex-shrink:0}
 .story-toast-body{min-width:0;text-align:left}
@@ -187,7 +193,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .evo-item.unlocked{border-color:#3b6572;background:#17313b}
 .evo-item.active{border-color:#42e8ff;background:#17404b;box-shadow:0 0 8px rgba(66,232,255,.25)}
 
-/* Модальные окна поверх всех слоёв экрана (включая шапку и футер) */
+/* Модальные окна поверх всех слоёв экрана */
 .overlay{
  position:fixed;inset:0;display:none;align-items:center;justify-content:center;
  padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
@@ -200,6 +206,18 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
  width:100%;max-width:420px;max-height:94dvh;overflow:auto;overscroll-behavior:contain;
  padding:16px;border-radius:20px;background:linear-gradient(155deg,#222f41,#111925);
  border:1px solid #455a70;text-align:center;box-shadow:0 16px 44px rgba(0,0,0,.65)
+}
+#garageOverlay .modal{
+ display:flex;
+ flex-direction:column;
+ overflow:hidden
+}
+#garageContent{
+ flex:1;
+ min-height:0;
+ overflow-y:auto;
+ overscroll-behavior:contain;
+ padding-right:2px
 }
 .modal-icon{font-size:36px;margin-bottom:4px}
 .modal h1{font-size:20px;margin:0 0 6px;font-weight:900}
@@ -244,12 +262,12 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .restart{background:linear-gradient(100deg,#16c8e8,#398dff);color:#07121c;margin-bottom:7px}
 .second-chance{margin-bottom:7px;background:linear-gradient(100deg,#ff5470,#ff9a55);color:#251017}
 .bonus-claim{margin-bottom:7px;background:linear-gradient(100deg,#ffc85b,#ff9d3d);color:#241708}
-.garage-close{background:linear-gradient(100deg,#2a3b50,#1f2d3e);border:1px solid #455b75;margin-top:6px}
+.garage-close{flex:none;background:linear-gradient(100deg,#2a3b50,#1f2d3e);border:1px solid #455b75;margin-top:6px}
 .secondary-button{width:100%;margin-top:7px;padding:11px;border-radius:11px;background:#29384a;border:1px solid #40536a;font-size:11px;font-weight:800}
-.modal-note,.economy-note{font-size:9.5px;color:#8fa1b8;margin:6px 0 8px;line-height:1.4}
-.economy-note{color:#ffd77b;font-weight:800;font-size:12px}
+.modal-note,.economy-note{font-size:9.5px;color:#8fa1b8;margin:6px 0 4px;line-height:1.4;flex:none}
+.economy-note{color:#ffd77b;font-weight:800;font-size:12px;margin-bottom:8px}
 
-.garage-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.garage-top{flex:none;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
 .garage-top h1{font-size:18px;margin:0}
 .garage-top-right{display:flex;align-items:center;gap:6px}
 .garage-balance{white-space:nowrap;padding:6px 9px;border-radius:9px;color:#ffd77b;background:#332b1c;border:1px solid #75603a;font-size:11px;font-weight:900}
@@ -257,7 +275,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
  width:32px;height:32px;border-radius:9px;background:#273446;border:1px solid #42556f;
  color:#d7e4f4;font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0
 }
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:7px 0}
+.tabs{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:7px 0}
 .tab{padding:8px 3px;border-radius:9px;background:#182536;border:1px solid #34465b;font-size:10px;font-weight:900;white-space:nowrap}
 .tab.active{background:#17404b;border-color:var(--cyan);color:#7beeff}
 
@@ -540,9 +558,9 @@ const I18N={
   done:"ГОТОВО",
   gameOverTitle:"Заезд завершён!",yourScore:"ТВОЙ СЧЁТ",maxCar:"МАКС. АВТО",partyTime:"ВРЕМЯ ПАРТИИ",
   runReward:"Награда за заезд",rewardDoubled:"Награда удвоена",
-  secondChance:"❤️ ВТОРОЙ ШАНС — УБРАТЬ МЕЛКИЕ",
+  secondChance:"📺 ПРОДОЛЖИТЬ ЗА РЕКЛАМУ (ОЧИСТИТЬ ВЕРХ)",
   doubleCoins:"📺 ЗАБРАТЬ x2 МОНЕТ",loading:"ЗАГРУЗКА...",rewardGot:"✓ НАГРАДА ПОЛУЧЕНА",
-  newRace:"↻ НОВЫЙ ЗАЕЗД",
+  newRace:"↻ РЕВАНШ",
   bonusPrefix:"Пополнение: ",getAd:"▶ ПОЛУЧИТЬ ЗА ПРОСМОТР",buyCoins:"🪙 КУПИТЬ ЗА {p} МОНЕТ",cancel:"ОТМЕНА",
   bonusNote:"Цена покупки за заезд: 80 → 160 → 300 🪙. Реклама даёт +1 заряд бесплатно.",
   dailyTitle:"Ежедневный заезд",dailyDesc:"Заходи в гараж каждый день, чтобы забирать монеты и редкие бустеры.",
@@ -560,11 +578,15 @@ const I18N={
   claimed:"Получено",claim:"Забрать",inProgress:"В процессе",
   noteMissions:"Ежедневные задания сбрасываются каждые сутки.",
   claimChip:"Забрать +🪙{r}",doneChip:"✓ Готово",
-  danger:"ОПАСНОСТЬ: {s}с",sec:"с",
+  danger:"⚠️ {s}с",sec:"с",
   unlockTitle:"ОТКРЫТА МОДЕЛЬ УР. {n}: {name}",
+  exclTrophyTitle:"🏆 ЭКСКЛЮЗИВ УР. {n}: {name}!",
+  exclTrophyText:"Трофей за эволюцию: +{c} 🪙! {lore}",
   megaFinish:"МЕГА-ФИНИШ! +10 000",kingBlast:"КОРОЛЬ ТРЕКА! +5000",
+  megaFinishTitle:"👑 СУПЕР-САЛЮТ: МЕГА-ФИНИШ!",
+  megaFinishDesc:"Два Короля Трека аннигилировали! Место в стакане очищено: +10 000 очков и +{c} 🪙!",
   turboStartPop:"ТУРБО-СТАРТ! +{pts} / +{c} 🪙",
-  towed:"ЭВАКУИРОВАНО",secondChancePop:"ВТОРОЙ ШАНС!",adCharge:"+1 ЗАРЯД ПОЛУЧЕН",
+  towed:"ЭВАКУИРОВАНО",secondChancePop:"ВЕРХ ОЧИЩЕН!",adCharge:"+1 ЗАРЯД ПОЛУЧЕН",
   boughtCharge:"-{p} 🪙  +1 ЗАРЯД",shakePop:"ТРЯСКА!",waitNext:"ДОЖДИСЬ СЛЕДУЮЩЕГО АВТО",
   maxTune:"МАКС. УРОВЕНЬ ТЮНИНГА!",tunePop:"ТЮНИНГ +1!",
   chapters:[
@@ -589,15 +611,15 @@ const I18N={
   boosters:{
    tow:{title:"Эвакуатор",desc:"Убирает любую выбранную машину со стакана, освобождая место."},
    shake:{title:"Тряска",desc:"Встряхивает все машины в боксе — помогает дотянуться до слияний."},
-   tune:{title:"Тюнинг",desc:"Повышает уровень текущей машины в захвате на +1 (до 6 ур.)."}
+   tune:{title:"Тюнинг",desc:"Повышает уровень текущей машины на кране на +1 (до 7 ур.)."}
   },
   themes:["Стандартный неон","Ночной трек F1","Киберпанк","Токио Дрифт","Золотой гараж","Карбон Гипер","Изумрудный дрифт","Ледяной гипер","Рубиновый апекс"],
   upgrades:[
-   {name:"Магнит монет",desc:"+15% монет с каждой партии и комбо за уровень."},
+   {name:"Магнит монет",desc:"+15% монет с каждой партии, эксклюзивов и комбо за уровень."},
    {name:"Усиленный борт",desc:"+0.4 сек к таймеру переполнения стакана за уровень."},
    {name:"Турбо-комбо",desc:"+15% бонусных очков при комбо-слияниях за уровень."},
    {name:"Турбо-старт",desc:"+15% стартовых монет в заезде и +150 стартовых очков за уровень."},
-   {name:"Инженерный расчёт",desc:"+6% к шансу появления машин 3–4 уровня на кране за уровень."}
+   {name:"Инженерный расчёт",desc:"+5% к шансу появления высоких авто (Ур. 3–7) на кране за уровень."}
   ],
   missions:{
    merges:["15 слияний","45 слияний","100 слияний"],mergesChip:"слияний",
@@ -625,9 +647,9 @@ const I18N={
   done:"DONE",
   gameOverTitle:"Race Finished!",yourScore:"YOUR SCORE",maxCar:"MAX VEHICLE",partyTime:"RACE TIME",
   runReward:"Race reward",rewardDoubled:"Reward doubled",
-  secondChance:"❤️ SECOND CHANCE — CLEAR SMALL",
+  secondChance:"📺 CONTINUE WITH AD (CLEAR TOP)",
   doubleCoins:"📺 CLAIM x2 COINS",loading:"LOADING...",rewardGot:"✓ REWARD CLAIMED",
-  newRace:"↻ PLAY AGAIN",
+  newRace:"↻ REMATCH",
   bonusPrefix:"Refill: ",getAd:"▶ FREE FOR WATCHING AD",buyCoins:"🪙 BUY FOR {p} COINS",cancel:"CANCEL",
   bonusNote:"Coin cost per race: 80 → 160 → 300 🪙. Ads grant +1 charge for free.",
   dailyTitle:"Daily Drive",dailyDesc:"Come back every day to claim free coins and rare boosters.",
@@ -645,11 +667,15 @@ const I18N={
   claimed:"Claimed",claim:"Claim",inProgress:"Active",
   noteMissions:"Daily missions reset every 24 hours.",
   claimChip:"Claim +🪙{r}",doneChip:"✓ Done",
-  danger:"DANGER: {s}s",sec:"s",
+  danger:"⚠️ {s}s",sec:"s",
   unlockTitle:"UNLOCKED LV. {n}: {name}",
+  exclTrophyTitle:"🏆 EXCLUSIVE LV. {n}: {name}!",
+  exclTrophyText:"Evolution trophy: +{c} 🪙! {lore}",
   megaFinish:"MEGA FINISH! +10,000",kingBlast:"TRACK KING! +5,000",
+  megaFinishTitle:"👑 SUPER SALUTE: MEGA FINISH!",
+  megaFinishDesc:"Two Track Kings annihilated! Cup cleared: +10,000 pts and +{c} 🪙!",
   turboStartPop:"TURBO START! +{pts} / +{c} 🪙",
-  towed:"TOWED AWAY",secondChancePop:"SECOND CHANCE!",adCharge:"+1 CHARGE RECEIVED",
+  towed:"TOWED AWAY",secondChancePop:"TOP CLEARED!",adCharge:"+1 CHARGE RECEIVED",
   boughtCharge:"-{p} 🪙  +1 CHARGE",shakePop:"SHAKE!",waitNext:"WAIT FOR NEXT VEHICLE",
   maxTune:"MAX TUNE LEVEL!",tunePop:"TUNED +1!",
   chapters:[
@@ -674,15 +700,15 @@ const I18N={
   boosters:{
    tow:{title:"Tow Truck",desc:"Removes any chosen vehicle from the arena to free up space."},
    shake:{title:"Shake",desc:"Shakes all vehicles in the box to help trigger new merges."},
-   tune:{title:"Tune Up",desc:"Upgrades the current vehicle in the crane by +1 (up to Lv. 6)."}
+   tune:{title:"Tune Up",desc:"Upgrades the current vehicle in the crane by +1 (up to Lv. 7)."}
   },
   themes:["Standard Neon","F1 Night Track","Cyberpunk","Tokyo Drift","Golden Garage","Carbon Hyper","Emerald Drift","Ice Hyper","Ruby Apex"],
   upgrades:[
-   {name:"Coin Magnet",desc:"+15% coins from races and combo merges per level."},
+   {name:"Coin Magnet",desc:"+15% coins from races, exclusives and combo merges per level."},
    {name:"Reinforced Rim",desc:"+0.4s added to the overflow danger timer per level."},
    {name:"Turbo Combo",desc:"+15% bonus score on combo chains per level."},
    {name:"Turbo Start",desc:"+15% starting race coins and +150 starting score per level."},
-   {name:"Engineering Math",desc:"+6% chance for Lv. 3–4 vehicles on the crane per level."}
+   {name:"Engineering Math",desc:"+5% chance for higher-tier vehicles (Lv. 3–7) on the crane per level."}
   ],
   missions:{
    merges:["15 merges","45 merges","100 merges"],mergesChip:"merges",
@@ -710,9 +736,9 @@ const I18N={
   done:"TAMAM",
   gameOverTitle:"Yarış Bitti!",yourScore:"SKORUN",maxCar:"EN YÜKSEK",partyTime:"YARIŞ SÜRESİ",
   runReward:"Yarış ödülü",rewardDoubled:"Ödül ikiye katlandı",
-  secondChance:"❤️ İKİNCİ ŞANS — KÜÇÜKLERİ TEMİZLE",
+  secondChance:"📺 REKLAMLA DEVAM ET (ÜSTÜ TEMİZLE)",
   doubleCoins:"📺 x2 ALTIN AL",loading:"YÜKLENİYOR...",rewardGot:"✓ ÖDÜL ALINDI",
-  newRace:"↻ TEKRAR OYNA",
+  newRace:"↻ RÖVANŞ",
   bonusPrefix:"Yenile: ",getAd:"▶ REKLAM İZLE VE AL",buyCoins:"🪙 {p} ALTINA AL",cancel:"İPTAL",
   bonusNote:"Yarış başı fiyat: 80 → 160 → 300 🪙. Reklam +1 hak verir.",
   dailyTitle:"Günlük Yarış",dailyDesc:"Altın ve nadir güçlendiriciler kazanmak için her gün uğra.",
@@ -730,11 +756,15 @@ const I18N={
   claimed:"Alındı",claim:"Al",inProgress:"Devam ediyor",
   noteMissions:"Günlük görevler her 24 saatte bir yenilenir.",
   claimChip:"Al +🪙{r}",doneChip:"✓ Tamam",
-  danger:"TEHLİKE: {s}sn",sec:"sn",
+  danger:"⚠️ {s}sn",sec:"sn",
   unlockTitle:"YENİ MODEL SV. {n}: {name}",
+  exclTrophyTitle:"🏆 ÖZEL SV. {n}: {name}!",
+  exclTrophyText:"Evrim kupası: +{c} 🪙! {lore}",
   megaFinish:"MEGA FİNİSH! +10.000",kingBlast:"PİST KRALI! +5.000",
+  megaFinishTitle:"👑 SÜPER KUTLAMA: MEGA FİNİSH!",
+  megaFinishDesc:"İki Pist Kralı birleşti! Alan temizlendi: +10.000 puan ve +{c} 🪙!",
   turboStartPop:"TURBO BAŞLANGIÇ! +{pts} / +{c} 🪙",
-  towed:"ÇEKİLDİ",secondChancePop:"İKİNCİ ŞANS!",adCharge:"+1 HAK KAZANILDI",
+  towed:"ÇEKİLDİ",secondChancePop:"ÜST TEMİZLENDİ!",adCharge:"+1 HAK KAZANILDI",
   boughtCharge:"-{p} 🪙  +1 HAK",shakePop:"SARSINTI!",waitNext:"SONRAKİ ARACI BEKLE",
   maxTune:"MAKS. MODİFİYE!",tunePop:"MODİFİYE +1!",
   chapters:[
@@ -759,15 +789,15 @@ const I18N={
   boosters:{
    tow:{title:"Çekici",desc:"Alan açmak için seçilen herhangi bir aracı sahadan kaldırır."},
    shake:{title:"Sarsıntı",desc:"Yeni birleşmeler yakalamak için kutudaki tüm araçları sallar."},
-   tune:{title:"Modifiye",desc:"Vinçteki mevcut aracı +1 seviye yükseltir (Sv. 6'ya kadar)."}
+   tune:{title:"Modifiye",desc:"Vinçteki mevcut aracı +1 seviye yükseltir (Sv. 7'ye kadar)."}
   },
   themes:["Standart Neon","F1 Gece Pisti","Siberpunk","Tokyo Drift","Altın Garaj","Karbon Hiper","Zümrüt Drift","Buz Hiper","Yakut Apeks"],
   upgrades:[
-   {name:"Altın Mıknatısı",desc:"Seviye başına yarışlardan ve kombolardan +%15 altın."},
+   {name:"Altın Mıknatısı",desc:"Seviye başına yarışlardan, özellerden ve kombolardan +%15 altın."},
    {name:"Güçlü Bariyer",desc:"Seviye başına taşma tehlike süresine +0.4 sn ekler."},
    {name:"Turbo Kombo",desc:"Seviye başına kombo zincirlerinde +%15 bonus puan."},
    {name:"Turbo Başlangıç",desc:"Seviye başına yarışta +%15 başlangıç altını ve +150 başlangıç skoru."},
-   {name:"Mühendislik Hesabı",desc:"Seviye başına vinçte Sv. 3–4 araç çıkma şansını +%6 artırır."}
+   {name:"Mühendislik Hesabı",desc:"Seviye başına vinçte yüksek araçların (Sv. 3–7) çıkma şansını +%5 artırır."}
   ],
   missions:{
    merges:["15 birleştirme","45 birleştirme","100 birleştirme"],mergesChip:"birleş.",
@@ -795,9 +825,9 @@ const I18N={
   done:"LISTO",
   gameOverTitle:"¡Carrera Terminada!",yourScore:"TU PUNTUACIÓN",maxCar:"MÁX. VEHÍCULO",partyTime:"TIEMPO",
   runReward:"Recompensa",rewardDoubled:"Recompensa doble",
-  secondChance:"❤️ SEGUNDA OPORTUNIDAD — QUITAR PEQUEÑOS",
+  secondChance:"📺 CONTINUAR CON ANUNCIO (LIMPIAR ARRIBA)",
   doubleCoins:"📺 OBTENER x2 MONEDAS",loading:"CARGANDO...",rewardGot:"✓ RECOMPENSA OBTENIDA",
-  newRace:"↻ JUGAR DE NUEVO",
+  newRace:"↻ REVANCHA",
   bonusPrefix:"Recarga: ",getAd:"▶ GRATIS VIENDO ANUNCIO",buyCoins:"🪙 COMPRAR POR {p}",cancel:"CANCELAR",
   bonusNote:"Costo por carrera: 80 → 160 → 300 🪙. El anuncio da +1 carga gratis.",
   dailyTitle:"Carrera Diaria",dailyDesc:"Entra cada día al garaje para reclamar monedas y potenciadores.",
@@ -815,11 +845,15 @@ const I18N={
   claimed:"Listo",claim:"Reclamar",inProgress:"En curso",
   noteMissions:"Las misiones diarias se reinician cada 24 horas.",
   claimChip:"Cobrar +🪙{r}",doneChip:"✓ Listo",
-  danger:"PELIGRO: {s}s",sec:"s",
+  danger:"⚠️ {s}s",sec:"s",
   unlockTitle:"DESBLOQUEADO NV. {n}: {name}",
+  exclTrophyTitle:"🏆 EXCLUSIVO NV. {n}: {name}!",
+  exclTrophyText:"Trofeo de evolución: +{c} 🪙! {lore}",
   megaFinish:"¡MEGA FINAL! +10 000",kingBlast:"¡REY DE PISTA! +5000",
+  megaFinishTitle:"👑 SÚPER SALUDO: ¡MEGA FINAL!",
+  megaFinishDesc:"¡Dos Reyes de la Pista aniquilaron! Espacio libre: +10 000 pts y +{c} 🪙!",
   turboStartPop:"¡INICIO TURBO! +{pts} / +{c} 🪙",
-  towed:"RETIRADO",secondChancePop:"¡SEGUNDA OPORTUNIDAD!",adCharge:"+1 CARGA OBTENIDA",
+  towed:"RETIRADO",secondChancePop:"¡ARRIBA LIMPIO!",adCharge:"+1 CARGA OBTENIDA",
   boughtCharge:"-{p} 🪙  +1 CARGA",shakePop:"¡SACUDIDA!",waitNext:"ESPERA AL SIGUIENTE AUTO",
   maxTune:"¡NIVEL MÁX. DE TUNING!",tunePop:"¡TUNING +1!",
   chapters:[
@@ -844,15 +878,15 @@ const I18N={
   boosters:{
    tow:{title:"Grúa",desc:"Retira cualquier vehículo elegido de la caja para liberar espacio."},
    shake:{title:"Sacudida",desc:"Agita todos los vehículos para facilitar nuevas fusiones."},
-   tune:{title:"Tuning",desc:"Sube +1 nivel el vehículo actual de la grúa (hasta Nv. 6)."}
+   tune:{title:"Tuning",desc:"Sube +1 nivel el vehículo actual de la grúa (hasta Nv. 7)."}
   },
   themes:["Neón Estándar","Pista F1 Noche","Ciberpunk","Tokio Drift","Garaje Dorado","Carbono Hiper","Drift Esmeralda","Hiper Hielo","Ápex Rubí"],
   upgrades:[
-   {name:"Imán de Monedas",desc:"+15% de monedas por carrera y combos por nivel."},
+   {name:"Imán de Monedas",desc:"+15% de monedas por carrera, exclusivos y combos por nivel."},
    {name:"Borde Reforzado",desc:"+0.4s extra en el temporizador de desborde por nivel."},
    {name:"Turbo Combo",desc:"+15% de puntos extra en cadenas de combo por nivel."},
    {name:"Inicio Turbo",desc:"+15% monedas iniciales de carrera y +150 puntos iniciales por nivel."},
-   {name:"Cálculo de Ingeniería",desc:"+6% de probabilidad de vehículos Nv. 3–4 en la grúa por nivel."}
+   {name:"Cálculo de Ingeniería",desc:"+5% de probabilidad de vehículos altos (Nv. 3–7) en la grúa por nivel."}
   ],
   missions:{
    merges:["15 fusiones","45 fusiones","100 fusiones"],mergesChip:"fusiones",
@@ -880,9 +914,9 @@ const I18N={
   done:"PRONTO",
   gameOverTitle:"Corrida Encerrada!",yourScore:"SUA PONTUAÇÃO",maxCar:"MÁX. VEÍCULO",partyTime:"TEMPO",
   runReward:"Prêmio da corrida",rewardDoubled:"Prêmio dobrado",
-  secondChance:"❤️ SEGUNDA CHANCE — LIMPAR MENORES",
+  secondChance:"📺 CONTINUAR COM ANÚNCIO (LIMPAR TOPO)",
   doubleCoins:"📺 PEGAR x2 MOEDAS",loading:"CARREGANDO...",rewardGot:"✓ PRÊMIO RECEBIDO",
-  newRace:"↻ JOGAR DE NOVO",
+  newRace:"↻ REVANCHE",
   bonusPrefix:"Recarga: ",getAd:"▶ GRÁTIS POR ANÚNCIO",buyCoins:"🪙 COMPRAR POR {p}",cancel:"CANCELAR",
   bonusNote:"Preço na corrida: 80 → 160 → 300 🪙. Anúncio dá +1 carga grátis.",
   dailyTitle:"Corrida Diária",dailyDesc:"Entre todo dia na garagem para ganhar moedas e reforços raros.",
@@ -900,11 +934,15 @@ const I18N={
   claimed:"Recebido",claim:"Resgatar",inProgress:"Em curso",
   noteMissions:"As missões diárias reiniciam a cada 24 horas.",
   claimChip:"Pegar +🪙{r}",doneChip:"✓ Feito",
-  danger:"PERIGO: {s}s",sec:"s",
+  danger:"⚠️ {s}s",sec:"s",
   unlockTitle:"DESBLOQUEADO NV. {n}: {name}",
+  exclTrophyTitle:"🏆 EXCLUSIVO NV. {n}: {name}!",
+  exclTrophyText:"Troféu de evolução: +{c} 🪙! {lore}",
   megaFinish:"MEGA FINAL! +10.000",kingBlast:"REI DA PISTA! +5000",
+  megaFinishTitle:"👑 SUPER SAÚDE: MEGA FINAL!",
+  megaFinishDesc:"Dois Reis da Pista aniquilaram! Caixa limpa: +10.000 pts e +{c} 🪙!",
   turboStartPop:"LARGADA TURBO! +{pts} / +{c} 🪙",
-  towed:"REBOCADO",secondChancePop:"SEGUNDA CHANCE!",adCharge:"+1 CARGA RECEBIDA",
+  towed:"REBOCADO",secondChancePop:"TOPO LIMPO!",adCharge:"+1 CARGA RECEBIDA",
   boughtCharge:"-{p} 🪙  +1 CARGA",shakePop:"TREMOR!",waitNext:"AGUARDE O PRÓXIMO CARRO",
   maxTune:"NÍVEL MÁX. DE TUNING!",tunePop:"TUNING +1!",
   chapters:[
@@ -929,15 +967,15 @@ const I18N={
   boosters:{
    tow:{title:"Guincho",desc:"Remove qualquer veículo escolhido da caixa para liberar espaço."},
    shake:{title:"Tremor",desc:"Sacode todos os veículos na caixa para gerar novas fusões."},
-   tune:{title:"Tuning",desc:"Evolui em +1 o veículo atual no guindaste (até o Nv. 6)."}
+   tune:{title:"Tuning",desc:"Evolui em +1 o veículo atual no guindaste (até o Nv. 7)."}
   },
   themes:["Neon Padrão","Pista F1 Noite","Cyberpunk","Tokyo Drift","Garagem Dourada","Carbono Hiper","Drift Esmeralda","Gelo Hiper","Ápice Rubi"],
   upgrades:[
-   {name:"Ímã de Moedas",desc:"+15% de moedas em corridas e combos por nível."},
+   {name:"Ímã de Moedas",desc:"+15% de moedas em corridas, exclusivos e combos por nível."},
    {name:"Borda Reforçada",desc:"+0.4s extras no tempo limite de transbordo por nível."},
    {name:"Turbo Combo",desc:"+15% de bônus de pontos em sequências de combo por nível."},
    {name:"Largada Turbo",desc:"+15% moedas iniciais na corrida e +150 pontos iniciais por nível."},
-   {name:"Cálculo de Engenharia",desc:"+6% de chance de veículos Nv. 3–4 no guindaste por nível."}
+   {name:"Cálculo de Engenharia",desc:"+5% de chance de veículos altos (Nv. 3–7) no guindaste por nível."}
   ],
   missions:{
    merges:["15 fusões","45 fusões","100 fusões"],mergesChip:"fusões",
@@ -977,20 +1015,22 @@ function tFmt(str,vars){
 const CHAPTER_RANGES=[{min:0,max:2},{min:3,max:5},{min:6,max:7},{min:8,max:10}];
 
 const LEVELS=[
- {emoji:"🛴",radius:18.0,color:"#4de1ff",dark:"#0a75a1",points:0},
- {emoji:"🛵",radius:22.2,color:"#65e8b7",dark:"#148260",points:3},
- {emoji:"🚗",radius:26.6,color:"#ffca68",dark:"#b8681f",points:8},
- {emoji:"🚙",radius:31.0,color:"#a58aff",dark:"#5c3bb5",points:20},
- {emoji:"🚕",radius:36.2,color:"#ffe36b",dark:"#b38514",points:50},
- {emoji:"🚓",radius:41.5,color:"#71a9ff",dark:"#2a53a8",points:120},
- {emoji:"🛻",radius:46.9,color:"#ff965e",dark:"#ad4321",points:280},
- {emoji:"🏎️",radius:53.1,color:"#ff596c",dark:"#9e1a3d",points:640},
- {emoji:"🏁",radius:59.3,color:"#d4e2f4",dark:"#5f7394",points:1500},
- {emoji:"🚀",radius:66.5,color:"#ffd35d",dark:"#ad730e",points:3400},
- {emoji:"👑",radius:73.8,color:"#64f3ff",dark:"#1176a6",points:8000}
+ {emoji:"🛴",radius:16.5,color:"#4de1ff",dark:"#0a75a1",points:0},
+ {emoji:"🛵",radius:20.5,color:"#65e8b7",dark:"#148260",points:3},
+ {emoji:"🚗",radius:24.8,color:"#ffca68",dark:"#b8681f",points:8},
+ {emoji:"🚙",radius:29.2,color:"#a58aff",dark:"#5c3bb5",points:20},
+ {emoji:"🚕",radius:34.0,color:"#ffe36b",dark:"#b38514",points:50},
+ {emoji:"🚓",radius:39.0,color:"#71a9ff",dark:"#2a53a8",points:120},
+ {emoji:"🛻",radius:44.2,color:"#ff965e",dark:"#ad4321",points:280},
+ {emoji:"🏎️",radius:50.0,color:"#ff596c",dark:"#9e1a3d",points:640},
+ {emoji:"🏁",radius:56.0,color:"#d4e2f4",dark:"#5f7394",points:1500},
+ {emoji:"🚀",radius:62.5,color:"#ffd35d",dark:"#ad730e",points:3400},
+ {emoji:"👑",radius:69.5,color:"#64f3ff",dark:"#1176a6",points:8000}
 ];
 
-const REWARDS={3:25,4:50,5:100,6:200,7:400,8:800,9:1500,10:5000};
+/* Награда за первое открытие (Ур. 4–7) и постоянный трофейный бонус при каждом слиянии в эксклюзивы (Ур. 8–11) */
+const FIRST_UNLOCK_REWARDS={3:25,4:50,5:100,6:200};
+const EXCLUSIVE_MERGE_REWARDS={7:25,8:50,9:100,10:250};
 const BOOSTER_ICONS={tow:"🚜",shake:"⚡",tune:"🔧"};
 
 const THEMES=[
@@ -1308,12 +1348,46 @@ function resetFrameClock(){
  lastPhysicsTime=0;
 }
 
-/* Спавн с учётом апгрейда «Инженерный расчёт» (+6% к шансу 3-4 ур. за уровень) */
+/* Взвешенная система выпадения уровней 1–7 (Ур. 8–11 эксклюзивные, выпадают только эволюцией) */
 function randLevel(){
- const eng=upgrades.engineer||0;
- const highChance=.5+eng*.06;
- if(Math.random()<highChance)return Math.random()<.5?2:3;
- return Math.random()<.5?0:1;
+ const eng=clamp(upgrades.engineer||0,0,3);
+ const weights=[
+  32.0-3.0*eng, // Ур. 1
+  25.0-2.0*eng, // Ур. 2
+  18.0+1.5*eng, // Ур. 3
+  11.0+1.2*eng, // Ур. 4
+  7.0+1.0*eng,  // Ур. 5
+  4.5+0.8*eng,  // Ур. 6
+  2.5+0.5*eng   // Ур. 7
+ ];
+ let total=0;
+ for(let i=0;i<weights.length;i++)total+=weights[i];
+ let r=Math.random()*total;
+ for(let i=0;i<weights.length;i++){
+  r-=weights[i];
+  if(r<=0)return i;
+ }
+ return 0;
+}
+
+function updateHintVisibility(){
+ const hint=$("hint");
+ const tr=T();
+ if(!gameStarted||gameEnded||paused||isAnyOverlayOpen()){
+  hint.style.display="none";
+  return;
+ }
+ if(selectedBooster==="tow"){
+  hint.style.display="block";
+  hint.style.opacity=".92";
+  hint.textContent=tr.hintTow;
+ }else if(dropCount<2){
+  hint.style.display="block";
+  hint.style.opacity=".76";
+  hint.textContent=tr.hintMove;
+ }else{
+  hint.style.display="none";
+ }
 }
 
 /* ---------- ПРИМЕНЕНИЕ ПЕРЕВОДА КО ВСЕМУ ИНТЕРФЕЙСУ ---------- */
@@ -1331,7 +1405,7 @@ function applyTranslations(){
  $("pauseButton").setAttribute("aria-label",tr.ariaMenu);
  $("garageTopCloseButton").setAttribute("aria-label",tr.ariaClose);
 
- $("hint").textContent=selectedBooster==="tow"?tr.hintTow:tr.hintMove;
+ updateHintVisibility();
 
  $("menuDesc").textContent=tr.menuDesc;
  $("menuBestLbl").textContent=tr.bestUpper;
@@ -1485,7 +1559,6 @@ const TVNav=(()=>{
 
  function focusFirst(container){
   const items=getItems(container);
-  /* Пропускаем верхний крестик в Гараже при авто-фокусе, ставим на первую главную кнопку */
   if(items.length>1&&items[0].id==="garageTopCloseButton"){
    setFocus(items[1]);
    return;
@@ -1610,8 +1683,8 @@ function restoreRunState(data){
  const cupH=Math.max(1,cup.bottom-cup.top);
  objects=[];particles=[];rings=[];texts=[];
  score=Math.max(0,Math.floor(Number(data.score)||0));
- currentLevel=clamp(Math.floor(Number(data.currentLevel)||0),0,10);
- nextLevel=clamp(Math.floor(Number(data.nextLevel)||0),0,3);
+ currentLevel=clamp(Math.floor(Number(data.currentLevel)||0),0,6);
+ nextLevel=clamp(Math.floor(Number(data.nextLevel)||0),0,6);
  maxLevel=clamp(Math.floor(Number(data.maxLevel)||currentLevel),0,10);
  partyElapsed=Math.max(0,Number(data.partyElapsed)||0);
  secondChanceUsed=Boolean(data.secondChanceUsed);
@@ -1638,18 +1711,11 @@ function restoreRunState(data){
   objects.push(o);
  }
 
- if(dropCount>=2||objects.length>=2){
-  $("hint").style.display="none";
-  $("hint").style.opacity="0";
- }else{
-  $("hint").style.display="block";
-  $("hint").style.opacity=".76";
-  $("hint").textContent=T().hintMove;
- }
  $("comboDisplay").classList.remove("show");
 
  gameStarted=true;gameEnded=false;paused=false;
  closeAllOverlays();
+ updateHintVisibility();
  resetFrameClock();
  PlatformSDK.gameplayStart();
  updateUI(true);
@@ -1764,7 +1830,7 @@ function claimMission(id){
 
 /* ---------- УТИЛИТЫ И КЭШИРОВАННОЕ ОБНОВЛЕНИЕ UI ---------- */
 function getCoinMultiplier(){return 1+(upgrades.magnet||0)*0.15}
-function getOverflowLimit(){return 2.5+(upgrades.buffer||0)*0.4}
+function getOverflowLimit(){return 3.0+(upgrades.buffer||0)*0.4}
 function getComboBonus(){return 1+(upgrades.combo||0)*0.15}
 
 function getCurrentChapter(){
@@ -1842,16 +1908,17 @@ function addScore(n){
  }
 }
 
-function showStoryToast(icon,title,text){
+function showStoryToast(icon,title,text,isTrophy=false){
  $("storyToastIcon").textContent=icon;
  $("storyToastTitle").textContent=title;
  $("storyToastText").textContent=text;
+ $("storyToast").classList.toggle("trophy",Boolean(isTrophy));
  $("storyToast").classList.add("show");
  clearTimeout(storyTimer);
- storyTimer=setTimeout(()=>$("storyToast").classList.remove("show"),4200);
+ storyTimer=setTimeout(()=>$("storyToast").classList.remove("show"),4400);
 }
 
-function unlockLevel(i){
+function unlockLevel(i,suppressToast=false){
  if(unlocked.has(i))return;
  unlocked.add(i);
  selectedCarInfo=i;
@@ -1859,17 +1926,20 @@ function unlockLevel(i){
  const tr=T();
  const l=LEVELS[i];
  const lLoc=tr.levels[i];
- const reward=REWARDS[i]||0;
+ const reward=FIRST_UNLOCK_REWARDS[i]||0;
  if(reward){
   coins+=reward;
   floating(width/2,height*.32,"+"+reward+" 🪙","#ffd35d");
  }
 
- showStoryToast(
-  l.emoji,
-  tFmt(tr.unlockTitle,{n:i+1,name:lLoc.name.toUpperCase()})+(reward?" (+"+reward+" 🪙)":""),
-  lLoc.lore
- );
+ if(!suppressToast){
+  showStoryToast(
+   l.emoji,
+   tFmt(tr.unlockTitle,{n:i+1,name:lLoc.name.toUpperCase()})+(reward?" (+"+reward+" 🪙)":""),
+   lLoc.lore,
+   false
+  );
+ }
 
  if(i===10&&!read(STORAGE.hyper,false)){
   save(STORAGE.hyper,true);
@@ -1951,8 +2021,8 @@ function createSprite(level){
  g.fillStyle="#fff";
  g.fillText(l.emoji,cx,cy+1);
 
- if(r>=20){
-  const badgeR=Math.max(5.2,r*.2);
+ if(r>=16){
+  const badgeR=Math.max(5.0,r*.2);
   g.fillStyle="#0d1522dd";
   g.beginPath();
   g.arc(cx,cy+r*.67,badgeR,0,Math.PI*2);
@@ -1987,12 +2057,12 @@ function resizeCanvas(){
  ctx.setTransform(1,0,0,1,0,0);
  ctx.scale(dpr,dpr);
 
- const cw=Math.min(width*.84,430);
+ const cw=Math.min(width*.88,430);
  const cx=width/2;
 
  cup.left=cx-cw/2;
  cup.right=cx+cw/2;
- cup.top=clamp(height*.20,96,128);
+ cup.top=clamp(height*.22,104,136);
  cup.bottom=Math.max(cup.top+160,height-12);
  overflowY=cup.top+Math.min(34,height*.07);
 
@@ -2021,7 +2091,7 @@ function resizeCanvas(){
  }
 
  sprites=LEVELS.map((_,i)=>createSprite(i));
- $("comboDisplay").style.top=(overflowY+10)+"px";
+ $("comboDisplay").style.top=(overflowY+12)+"px";
 }
 
 window.addEventListener("resize",resizeCanvas);
@@ -2091,68 +2161,70 @@ function updateNatureGain(){
 
 function initAudio(){
  if(!soundEnabled)return;
- if(!audio){
-  const A=window.AudioContext||window.webkitAudioContext;
-  if(!A)return;
-  audio=new A();
-  buildSurfBuffer(audio);
+ try{
+  if(!audio){
+   const A=window.AudioContext||window.webkitAudioContext;
+   if(!A)return;
+   audio=new A();
+   buildSurfBuffer(audio);
 
-  const lpf=audio.createBiquadFilter();
-  lpf.type="lowpass";
-  lpf.frequency.value=3900;
-  lpf.Q.value=.55;
+   const lpf=audio.createBiquadFilter();
+   lpf.type="lowpass";
+   lpf.frequency.value=3900;
+   lpf.Q.value=.55;
 
-  const comp=audio.createDynamicsCompressor();
-  comp.threshold.value=-15;
-  comp.knee.value=18;
-  comp.ratio.value=6;
-  comp.attack.value=.004;
-  comp.release.value=.15;
+   const comp=audio.createDynamicsCompressor();
+   comp.threshold.value=-15;
+   comp.knee.value=18;
+   comp.ratio.value=6;
+   comp.attack.value=.004;
+   comp.release.value=.15;
 
-  const master=audio.createGain();
-  master.gain.value=1.08;
-  master.connect(lpf);
-  lpf.connect(comp);
-  comp.connect(audio.destination);
-  audioOut=master;
+   const master=audio.createGain();
+   master.gain.value=1.08;
+   master.connect(lpf);
+   lpf.connect(comp);
+   comp.connect(audio.destination);
+   audioOut=master;
 
-  natureGain=audio.createGain();
-  natureGain.gain.value=0;
-  natureGain.connect(audio.destination);
+   natureGain=audio.createGain();
+   natureGain.gain.value=0;
+   natureGain.connect(audio.destination);
 
-  const surfSrc=audio.createBufferSource();
-  surfSrc.buffer=pinkBuffer;
-  surfSrc.loop=true;
+   const surfSrc=audio.createBufferSource();
+   surfSrc.buffer=pinkBuffer;
+   surfSrc.loop=true;
 
-  const surfFilter=audio.createBiquadFilter();
-  surfFilter.type="lowpass";
-  surfFilter.frequency.value=165;
-  surfFilter.Q.value=.45;
+   const surfFilter=audio.createBiquadFilter();
+   surfFilter.type="lowpass";
+   surfFilter.frequency.value=165;
+   surfFilter.Q.value=.45;
 
-  const surfWaveGain=audio.createGain();
-  surfWaveGain.gain.value=.58;
+   const surfWaveGain=audio.createGain();
+   surfWaveGain.gain.value=.58;
 
-  const waveLfo=audio.createOscillator();
-  waveLfo.type="sine";
-  waveLfo.frequency.value=.11;
-  const waveAmp=audio.createGain();
-  waveAmp.gain.value=.38;
-  const waveFreqAmp=audio.createGain();
-  waveFreqAmp.gain.value=55;
+   const waveLfo=audio.createOscillator();
+   waveLfo.type="sine";
+   waveLfo.frequency.value=.11;
+   const waveAmp=audio.createGain();
+   waveAmp.gain.value=.38;
+   const waveFreqAmp=audio.createGain();
+   waveFreqAmp.gain.value=55;
 
-  waveLfo.connect(waveAmp);
-  waveAmp.connect(surfWaveGain.gain);
-  waveLfo.connect(waveFreqAmp);
-  waveFreqAmp.connect(surfFilter.frequency);
-  waveLfo.start();
+   waveLfo.connect(waveAmp);
+   waveAmp.connect(surfWaveGain.gain);
+   waveLfo.connect(waveFreqAmp);
+   waveFreqAmp.connect(surfFilter.frequency);
+   waveLfo.start();
 
-  surfSrc.connect(surfFilter);
-  surfFilter.connect(surfWaveGain);
-  surfWaveGain.connect(natureGain);
-  surfSrc.start();
- }
- if(audio.state==="suspended")audio.resume().catch(()=>{});
- updateNatureGain();
+   surfSrc.connect(surfFilter);
+   surfFilter.connect(surfWaveGain);
+   surfWaveGain.connect(natureGain);
+   surfSrc.start();
+  }
+  if(audio.state==="suspended")audio.resume().catch(()=>{});
+  updateNatureGain();
+ }catch(_){}
 }
 
 function sfxReady(){
@@ -2334,18 +2406,16 @@ function spawnInitial(){
  previewAge=0;
  dropCount=0;
 
- $("hint").style.display="block";
- $("hint").style.opacity=".76";
- $("hint").textContent=T().hintMove;
-
  unlocked.add(currentLevel);
  persistDeferred();
+ updateHintVisibility();
  updateUI(true);
 }
 
 function spawnNext(){
  currentLevel=nextLevel;
  nextLevel=randLevel();
+ maxLevel=Math.max(maxLevel,currentLevel);
  unlocked.add(currentLevel);
  persistDeferred();
  canDrop=true;
@@ -2364,7 +2434,7 @@ function markContact(a,b){
 
 function getAimY(level){
  const r=LEVELS[level].radius;
- return Math.max(34+r,cup.top-22);
+ return Math.max(38+r,cup.top-18);
 }
 
 function drop(){
@@ -2373,17 +2443,14 @@ function drop(){
 
  const r=LEVELS[currentLevel].radius;
  const x=clamp(pointerX,cup.left+r+3,cup.right-r-3);
- const y=Math.max(getAimY(currentLevel),cup.top+r+4);
+ const y=getAimY(currentLevel);
 
  const o=obj(currentLevel,x,y,{vy:35,av:(Math.random()-.5)*.9});
  objects.push(o);
  currentDrop=o;
 
  dropCount++;
- if(dropCount>=2){
-  $("hint").style.opacity="0";
-  setTimeout(()=>{if(dropCount>=2)$("hint").style.display="none";},260);
- }
+ updateHintVisibility();
  playDrop();
 }
 
@@ -2430,8 +2497,7 @@ canvas.addEventListener("pointerup",e=>{
    charges.tow--;
    persistDeferred();
    selectedBooster=null;
-   $("hint").style.display=dropCount>=2?"none":"block";
-   $("hint").textContent=T().hintMove;
+   updateHintVisibility();
    updateUI();
   }
   return;
@@ -2533,12 +2599,12 @@ function shockwave(x,y,r,color){
 
 function floating(x,y,text,color="#fff"){
  if(texts.length>18)texts.shift();
- texts.push({x:clamp(x,55,width-55),y,text,color,life:.9,max:.9});
+ texts.push({x:clamp(x,60,width-60),y,text,color,life:.95,max:.95});
 }
 
 function fireworks(){
- for(let i=0;i<7;i++){
-  burst(width*(.15+Math.random()*.7),height*(.22+Math.random()*.45),["#64f3ff","#ffd35d","#ff596c","#fff"][i%4],22,1.5);
+ for(let i=0;i<9;i++){
+  burst(width*(.12+Math.random()*.76),height*(.18+Math.random()*.52),["#64f3ff","#ffd35d","#ff596c","#6dffbd","#ffffff"][i%5],24,1.6);
  }
  playMegaFinish();
 }
@@ -2590,25 +2656,30 @@ let objectsDirty=false;
 function merge(a,b){
  if(!a.alive||!b.alive||a.level!==b.level||a.lock>0||b.lock>0)return false;
  objectsDirty=true;
+ const tr=T();
 
+ /* Столкновение двух машин максимального 11-го уровня — супер-салют, очистка места, +10 000 очков и +300 монет */
  if(a.level===10){
   a.alive=b.alive=false;
   const x=(a.x+b.x)/2,y=(a.y+b.y)/2;
   registerCombo();
   addScore(10000);
-  const bonusCoins=Math.round(100*getCoinMultiplier());
+  const bonusCoins=Math.round(300*getCoinMultiplier());
   coins+=bonusCoins;
   stats.mergesTotal++;
   stats.carMerges[10]=(stats.carMerges[10]||0)+1;
   wakeAll();
   fireworks();
-  shockwave(x,y,95,"#64f3ff");
-  floating(x,y,T().megaFinish,"#64f3ff");
-  floating(x,y+24,"+"+bonusCoins+" 🪙","#ffd35d");
-  shakeTime=.32;shakePower=6;
+  burst(x,y,"#ffd35d",32,1.7);
+  shockwave(x,y,105,"#64f3ff");
+  shockwave(x,y,145,"#ffd35d");
+  floating(x,y-8,tr.megaFinish,"#64f3ff");
+  floating(x,y+22,"+"+bonusCoins+" 🪙","#ffd35d");
+  showStoryToast("👑",tr.megaFinishTitle,tFmt(tr.megaFinishDesc,{c:fmt(bonusCoins)}),true);
+  shakeTime=.36;shakePower=7;
   updateMissions("merges",1);
   persistDeferred();
-  updateUI();
+  updateUI(true);
   return true;
  }
 
@@ -2625,17 +2696,39 @@ function merge(a,b){
  addScore(points);
 
  const baseCoin=Math.max(1,Math.floor((points/900+Math.max(0,mult-1)*1.5)/2.6));
- const coinDrop=Math.max(1,Math.round(baseCoin*getCoinMultiplier()));
- coins+=coinDrop;
+ let coinDrop=Math.max(1,Math.round(baseCoin*getCoinMultiplier()));
 
+ /* Бонус при каждом слиянии в эксклюзивную машину (Ур. 8, 9, 10, 11) */
+ const exclBase=EXCLUSIVE_MERGE_REWARDS[level]||0;
+ let exclCoins=0;
+ if(exclBase>0){
+  exclCoins=Math.round(exclBase*getCoinMultiplier());
+  coinDrop+=exclCoins;
+ }
+
+ coins+=coinDrop;
  stats.mergesTotal++;
  stats.carMerges[level]=(stats.carMerges[level]||0)+1;
 
  updateMissions("merges",1);
  updateMissions("level",level+1);
- unlockLevel(level);
+
+ const isExclusive=level>=7;
+ unlockLevel(level,isExclusive);
+
+ if(isExclusive){
+  const lLoc=tr.levels[level];
+  showStoryToast(
+   "🏆",
+   tFmt(tr.exclTrophyTitle,{n:level+1,name:lLoc.name.toUpperCase()}),
+   tFmt(tr.exclTrophyText,{c:fmt(exclCoins),lore:lLoc.lore}),
+   true
+  );
+  floating(x,y-36,"🏆 +"+fmt(exclCoins)+" 🪙","#ffd35d");
+ }
+
  persistDeferred();
- updateUI();
+ updateUI(true);
 
  wakeAll();
  const n=obj(level,x,y,{vx:(a.vx+b.vx)*.12,vy:-40,scale:.58});
@@ -2649,7 +2742,7 @@ function merge(a,b){
  playMerge(level);
  vibrate(14);
 
- if(level>=7){shakeTime=.17;shakePower=level*.38;}
+ if(level>=7){shakeTime=.19;shakePower=level*.42;}
  return true;
 }
 
@@ -2840,21 +2933,27 @@ function physics(dt){
  if(currentDrop&&!currentDrop.alive&&contactTimer<0)contactTimer=.34;
 }
 
+/* Строгая проверка переполнения стакана: любая упавшая машина (>0.6с в стакане), касающаяся или выше красной линии */
 function overflow(dt){
  if(graceTimer>0){graceTimer=Math.max(0,graceTimer-dt);overflowTimer=0;return;}
- let longest=0;
+ let hasViolation=false;
  for(let i=0;i<objects.length;i++){
   const o=objects[i];
-  const settled=o.touched&&o.age>.4&&Math.abs(o.vy)<68&&Math.abs(o.vx)<75;
-  const aboveLine=o.y-o.r<overflowY&&o.y+o.r>cup.top;
-  if(settled&&aboveLine){
+  if(!o.alive)continue;
+  const inCupEnough=o.age>=0.6;
+  const touchesOrAboveLine=(o.y-o.r)<=overflowY;
+  if(inCupEnough&&touchesOrAboveLine){
+   hasViolation=true;
    o.over+=dt;
-   longest=Math.max(longest,o.over);
   }else{
-   o.over=Math.max(0,o.over-dt*1.4);
+   o.over=0;
   }
  }
- overflowTimer=longest;
+ if(hasViolation){
+  overflowTimer+=dt;
+ }else{
+  overflowTimer=0;
+ }
  if(overflowTimer>=getOverflowLimit())endGame();
 }
 
@@ -2892,6 +2991,7 @@ function openMainMenu(){
  $("menuNewRunButton").style.display=hasActiveRun?"block":"none";
 
  $("mainMenuOverlay").classList.add("show");
+ updateHintVisibility();
  updateUI(true);
  TVNav.focusFirst($("mainMenuOverlay"));
 }
@@ -2910,6 +3010,7 @@ function startOrResumeFromMenu(){
   startNewRunImmediate();
  }else{
   paused=false;
+  updateHintVisibility();
   resetFrameClock();
   PlatformSDK.gameplayStart();
  }
@@ -2929,7 +3030,6 @@ function startNewRunImmediate(){
  runSaveTimer=0;
  isCanvasPointerActive=false;
 
- /* Применение апгрейда «Турбо-старт» */
  const startLvl=upgrades.start||0;
  let startBonusCoins=0;
  let startBonusPts=0;
@@ -2971,6 +3071,7 @@ function openPauseMenu(){
  PlatformSDK.gameplayStop();
  closeAllOverlays();
  $("pauseOverlay").classList.add("show");
+ updateHintVisibility();
  updateUI();
  TVNav.focusFirst($("pauseOverlay"));
 }
@@ -2979,6 +3080,7 @@ function resumeFromPause(){
  if(!gameStarted){openMainMenu();return;}
  closeAllOverlays();
  paused=false;
+ updateHintVisibility();
  resetFrameClock();
  PlatformSDK.gameplayStart();
 }
@@ -2991,6 +3093,7 @@ function openSettings(fromOverlay){
  closeAllOverlays();
  renderSettings();
  $("settingsOverlay").classList.add("show");
+ updateHintVisibility();
  TVNav.focusFirst($("settingsOverlay"));
 }
 
@@ -3000,9 +3103,11 @@ function closeSettings(){
  if(!gameStarted||returnOverlay==="main")openMainMenu();
  else if(returnOverlay==="pause"){
   $("pauseOverlay").classList.add("show");
+  updateHintVisibility();
   TVNav.focusFirst($("pauseOverlay"));
  }else{
   paused=false;
+  updateHintVisibility();
   resetFrameClock();
   PlatformSDK.gameplayStart();
  }
@@ -3019,7 +3124,8 @@ function renderSettings(){
   b.type="button";
   b.className="lang-btn"+(lang===opt.code?" active":"");
   b.textContent=opt.label;
-  b.addEventListener("click",()=>{
+  b.addEventListener("click",e=>{
+   e.stopPropagation();
    const hadTv=Boolean(TVNav.current);
    setLanguage(opt.code,true);
    if(hadTv){
@@ -3053,7 +3159,8 @@ function renderSettings(){
   b.type="button";
   b.className="fps-btn"+(targetFps===val?" active":"");
   b.textContent=val===0?tr.fpsMax:(val+" FPS");
-  b.addEventListener("click",()=>{
+  b.addEventListener("click",e=>{
+   e.stopPropagation();
    const hadTv=Boolean(TVNav.current);
    targetFps=val;
    save(STORAGE.fps,targetFps);
@@ -3069,38 +3176,41 @@ function renderSettings(){
  });
 }
 
-$("toggleSfxBtn").addEventListener("click",()=>{
+$("toggleSfxBtn").addEventListener("click",e=>{
+ e.stopPropagation();
  sfxEnabled=!sfxEnabled;
  save(STORAGE.sfx,sfxEnabled);
  if(sfxEnabled&&soundEnabled){initAudio();playReward();}
  renderSettings();
 });
-$("toggleNatureBtn").addEventListener("click",()=>{
+$("toggleNatureBtn").addEventListener("click",e=>{
+ e.stopPropagation();
  natureEnabled=!natureEnabled;
  save(STORAGE.nature,natureEnabled);
  if(soundEnabled){initAudio();updateNatureGain();}
  renderSettings();
 });
-$("toggleVibroBtn").addEventListener("click",()=>{
+$("toggleVibroBtn").addEventListener("click",e=>{
+ e.stopPropagation();
  vibroEnabled=!vibroEnabled;
  save(STORAGE.vibro,vibroEnabled);
  if(vibroEnabled&&soundEnabled)vibrate(20);
  renderSettings();
 });
 
-$("startGameButton").addEventListener("click",startOrResumeFromMenu);
-$("menuNewRunButton").addEventListener("click",()=>{initAudio();clearRunState();startNewRunImmediate();});
-$("menuGarageButton").addEventListener("click",()=>openGarage("main"));
-$("menuDailyButton").addEventListener("click",()=>openDaily("main"));
-$("menuSettingsButton").addEventListener("click",()=>openSettings("main"));
+$("startGameButton").addEventListener("click",e=>{e.stopPropagation();startOrResumeFromMenu();});
+$("menuNewRunButton").addEventListener("click",e=>{e.stopPropagation();initAudio();clearRunState();startNewRunImmediate();});
+$("menuGarageButton").addEventListener("click",e=>{e.stopPropagation();openGarage("main");});
+$("menuDailyButton").addEventListener("click",e=>{e.stopPropagation();openDaily("main");});
+$("menuSettingsButton").addEventListener("click",e=>{e.stopPropagation();openSettings("main");});
 
 $("pauseButton").addEventListener("click",e=>{e.stopPropagation();openPauseMenu();});
-$("resumeButton").addEventListener("click",resumeFromPause);
-$("pauseGarageButton").addEventListener("click",()=>openGarage("pause"));
-$("pauseSettingsButton").addEventListener("click",()=>openSettings("pause"));
-$("pauseRestartButton").addEventListener("click",restart);
-$("pauseToMenuButton").addEventListener("click",()=>{saveRunState();openMainMenu();});
-$("settingsCloseButton").addEventListener("click",closeSettings);
+$("resumeButton").addEventListener("click",e=>{e.stopPropagation();resumeFromPause();});
+$("pauseGarageButton").addEventListener("click",e=>{e.stopPropagation();openGarage("pause");});
+$("pauseSettingsButton").addEventListener("click",e=>{e.stopPropagation();openSettings("pause");});
+$("pauseRestartButton").addEventListener("click",e=>{e.stopPropagation();restart();});
+$("pauseToMenuButton").addEventListener("click",e=>{e.stopPropagation();saveRunState();openMainMenu();});
+$("settingsCloseButton").addEventListener("click",e=>{e.stopPropagation();closeSettings();});
 
 function timeText(s){
  s=Math.floor(s);
@@ -3142,6 +3252,7 @@ function endGame(){
  dblBtn.style.display=!rewardDoubled&&scoreReward>0?"block":"none";
 
  $("gameOver").classList.add("show");
+ updateHintVisibility();
  updateUI(true);
  TVNav.focusFirst($("gameOver"));
 }
@@ -3184,21 +3295,38 @@ function secondChance(){
   secondChanceUsed=true;
   secondChancePending=false;
   gameEnded=false;
-  graceTimer=1.8;
+  graceTimer=2.0;
   $("gameOver").classList.remove("show");
   TVNav.clear();
+
+  /* Очищаем верх стакана от всех машин, находящихся в верхней зоне (и мелких наверху) */
+  const clearLine=overflowY+115;
+  let removed=0;
   objects=objects.filter(o=>{
-   if(o.level<=3){
+   if((o.y-o.r)<clearLine){
     burst(o.x,o.y,LEVELS[o.level].color,14);
+    removed++;
     return false;
    }
    o.over=0;
    return true;
   });
+  if(removed===0){
+   objects=objects.filter(o=>{
+    if(o.level<=3){
+     burst(o.x,o.y,LEVELS[o.level].color,14);
+     return false;
+    }
+    o.over=0;
+    return true;
+   });
+  }
+
   wakeAll();
   overflowTimer=0;
   if(!canDrop&&contactTimer<0)contactTimer=.2;
   saveRunState();
+  updateHintVisibility();
   resetFrameClock();
   PlatformSDK.gameplayStart();
   floating(width/2,height*.45,T().secondChancePop,"#ff8ba0");
@@ -3239,6 +3367,7 @@ function openBonus(type){
  $("bonusBuyButton").disabled=coins<price;
  $("bonusNote").textContent=tr.bonusNote;
  $("bonusOverlay").classList.add("show");
+ updateHintVisibility();
  TVNav.focusFirst($("bonusOverlay"));
 }
 
@@ -3247,6 +3376,7 @@ function closeBonus(){
  TVNav.clear();
  bonusType=null;
  if(!gameStarted)openMainMenu();
+ else updateHintVisibility();
 }
 
 $("bonusCloseButton").addEventListener("click",closeBonus);
@@ -3292,14 +3422,7 @@ function activate(type){
 
  if(type==="tow"){
   selectedBooster=selectedBooster==="tow"?null:"tow";
-  if(selectedBooster){
-   $("hint").style.display="block";
-   $("hint").style.opacity=".9";
-   $("hint").textContent=tr.hintTow;
-  }else{
-   $("hint").style.display=dropCount>=2?"none":"block";
-   $("hint").textContent=tr.hintMove;
-  }
+  updateHintVisibility();
   updateUI(true);
   return;
  }
@@ -3317,8 +3440,9 @@ function activate(type){
   playShake();
  }else if(type==="tune"){
   if(!canDrop){floating(width/2,70,tr.waitNext,"#ffc85b");return;}
-  if(currentLevel>=5){floating(width/2,70,tr.maxTune,"#ffc85b");return;}
+  if(currentLevel>=6){floating(width/2,70,tr.maxTune,"#ffc85b");return;}
   currentLevel++;
+  maxLevel=Math.max(maxLevel,currentLevel);
   unlocked.add(currentLevel);
   charges.tune--;
   persistDeferred();
@@ -3377,6 +3501,7 @@ function openDaily(fromOverlay){
  closeAllOverlays();
  renderDailyContent();
  $("dailyOverlay").classList.add("show");
+ updateHintVisibility();
  TVNav.focusFirst($("dailyOverlay"));
 }
 
@@ -3386,6 +3511,7 @@ function closeDaily(){
  if(!gameStarted||returnOverlay==="main")openMainMenu();
  else{
   paused=false;
+  updateHintVisibility();
   resetFrameClock();
   PlatformSDK.gameplayStart();
  }
@@ -3393,8 +3519,9 @@ function closeDaily(){
 }
 
 $("dailyButton").addEventListener("click",e=>{e.stopPropagation();openDaily(null);});
-$("dailyCloseButton").addEventListener("click",closeDaily);
-$("dailyClaimButton").addEventListener("click",()=>{
+$("dailyCloseButton").addEventListener("click",e=>{e.stopPropagation();closeDaily();});
+$("dailyClaimButton").addEventListener("click",e=>{
+ e.stopPropagation();
  if(!canClaimDaily())return;
  const idx=dailyState.streak%7;
  const reward=DAILY_REWARDS[idx];
@@ -3652,6 +3779,7 @@ function openGarage(fromOverlay){
  closeAllOverlays();
  renderGarageTab(garageTab);
  $("garageOverlay").classList.add("show");
+ updateHintVisibility();
  updateUI(true);
  TVNav.focusFirst($("garageOverlay"));
 }
@@ -3662,11 +3790,11 @@ function closeGarage(){
  if(!gameStarted||returnOverlay==="main")openMainMenu();
  else if(returnOverlay==="pause"){
   $("pauseOverlay").classList.add("show");
+  updateHintVisibility();
   TVNav.focusFirst($("pauseOverlay"));
  }else{
   paused=false;
-  $("hint").style.display=dropCount>=2?"none":"block";
-  $("hint").textContent=T().hintMove;
+  updateHintVisibility();
   resetFrameClock();
   PlatformSDK.gameplayStart();
  }
@@ -3675,8 +3803,8 @@ function closeGarage(){
 
 $("headerGarageButton").addEventListener("click",e=>{e.stopPropagation();openGarage(null);});
 $("evolutionButton").addEventListener("click",e=>{e.stopPropagation();openGarage(null);});
-$("garageCloseButton").addEventListener("click",closeGarage);
-$("garageTopCloseButton").addEventListener("click",closeGarage);
+$("garageCloseButton").addEventListener("click",e=>{e.stopPropagation();closeGarage();});
+$("garageTopCloseButton").addEventListener("click",e=>{e.stopPropagation();closeGarage();});
 
 function switchGarageTab(tab){
  const hadTv=Boolean(TVNav.current);
@@ -3703,16 +3831,16 @@ function drawCup(){
  const {left,right,top,bottom}=cup;
  const limit=getOverflowLimit();
  const danger=overflowTimer>0;
- const pulse=danger?(.55+Math.sin(performance.now()*.02)*.45):0;
+ const blink=danger?(.45+Math.sin(performance.now()*.022)*.55):0;
 
  ctx.save();
 
  if(danger){
-  const warnGrad=ctx.createLinearGradient(0,top,0,overflowY+30);
-  warnGrad.addColorStop(0,"rgba(255,40,65,"+(0.12+0.18*pulse)+")");
-  warnGrad.addColorStop(1,"rgba(255,40,65,0)");
+  const warnGrad=ctx.createLinearGradient(0,top,0,overflowY+36);
+  warnGrad.addColorStop(0,"rgba(255,35,60,"+(0.14+0.24*blink)+")");
+  warnGrad.addColorStop(1,"rgba(255,35,60,0)");
   ctx.fillStyle=warnGrad;
-  ctx.fillRect(left+2,top,right-left-4,overflowY-top+30);
+  ctx.fillRect(left+2,top,right-left-4,overflowY-top+36);
  }
 
  const grad=ctx.createLinearGradient(left,top,right,bottom);
@@ -3742,17 +3870,17 @@ function drawCup(){
  ctx.closePath();
  ctx.fill();
 
- ctx.setLineDash([8,7]);
+ ctx.setLineDash([8,6]);
  if(danger){
-  ctx.strokeStyle="rgba(255,45,70,"+(.24+.22*pulse)+")";
-  ctx.lineWidth=6+2*pulse;
+  ctx.strokeStyle="rgba(255,40,65,"+(.35+.45*blink)+")";
+  ctx.lineWidth=7+3*blink;
   ctx.beginPath();
   ctx.moveTo(left-5,overflowY);
   ctx.lineTo(right+5,overflowY);
   ctx.stroke();
  }
- ctx.strokeStyle=danger?"rgba(255,60,82,"+(.72+.28*pulse)+")":"rgba(255,70,93,.72)";
- ctx.lineWidth=danger?2.5:1.8;
+ ctx.strokeStyle=danger?("rgba(255,"+Math.round(70+145*blink)+","+Math.round(90+120*blink)+",1)"):"rgba(255,70,93,.72)";
+ ctx.lineWidth=danger?3:1.8;
  ctx.beginPath();
  ctx.moveTo(left-5,overflowY);
  ctx.lineTo(right+5,overflowY);
@@ -3760,10 +3888,22 @@ function drawCup(){
  ctx.setLineDash([]);
 
  if(danger){
-  ctx.fillStyle="#ff7e8b";
+  const rem=Math.max(0,limit-overflowTimer).toFixed(1);
+  const label=tFmt(T().danger,{s:rem});
   ctx.font="900 12px Arial";
+  const tw=ctx.measureText(label).width;
+  const bw=tw+18,bh=21,bx=width/2-bw/2,by=overflowY-27;
+  ctx.fillStyle="rgba(28,8,14,.92)";
+  ctx.strokeStyle="rgba(255,75,98,"+(.65+.35*blink)+")";
+  ctx.lineWidth=1.5;
+  ctx.beginPath();
+  ctx.roundRect?ctx.roundRect(bx,by,bw,bh,7):ctx.rect(bx,by,bw,bh);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle="#ff9aa8";
   ctx.textAlign="center";
-  ctx.fillText(tFmt(T().danger,{s:Math.max(0,limit-overflowTimer).toFixed(1)}),width/2,overflowY-8);
+  ctx.textBaseline="middle";
+  ctx.fillText(label,width/2,by+bh/2+.5);
  }
 
  ctx.restore();
