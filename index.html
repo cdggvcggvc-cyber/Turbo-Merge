@@ -3,8 +3,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 
-
-
 <title>TURBO MERGE</title>
 <style>
 :root{
@@ -21,6 +19,15 @@ body{display:flex;flex-direction:column}
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;transition:transform .08s,opacity .15s,filter .15s}
 button:active:not(:disabled){transform:scale(.96)}
 button:disabled{opacity:.42;cursor:not-allowed}
+
+/* Чёткая неоновая подсветка выбранной с пульта Smart TV кнопки */
+.tv-focus{
+ outline:3px solid #42e8ff!important;
+ outline-offset:2px;
+ box-shadow:0 0 14px rgba(66,232,255,.7)!important;
+ position:relative;
+ z-index:4
+}
 
 .header{
  flex:none;padding:calc(env(safe-area-inset-top) + 4px) 9px 5px;
@@ -349,7 +356,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}
 <main class="game-area" id="gameArea">
  <canvas id="game"></canvas>
  <div class="missions" id="missionChips"></div>
- <div class="hint" id="hint">ВОДИ ПАЛЬЦЕМ ИЛИ СТРЕЛКАМИ • ПРОБЕЛ — СБРОС</div>
+ <div class="hint" id="hint">ВОДИ ПАЛЬЦЕМ ИЛИ СТРЕЛКАМИ • ENTER / ПРОБЕЛ — СБРОС</div>
  <div class="combo" id="comboDisplay"></div>
 
  <div class="story-toast" id="storyToast">
@@ -415,7 +422,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}
    <div class="settings-title"><span>⚡ Частота кадров (FPS)</span><span id="settingsFpsLabel">120 FPS</span></div>
    <div class="fps-grid" id="settingsFpsGrid"></div>
   </div>
-  <p style="margin-bottom:8px">Управление: на телефоне — палец, на ПК — мышь или клавиши ← → / A D и Пробел / ↓ для сброса.</p>
+  <p style="margin-bottom:8px">Управление: на телефоне — палец; на Smart TV и ПК — стрелки ← → для крана, Enter / ↓ / Пробел для сброса, Назад — Пауза.</p>
   <button class="garage-close" id="settingsCloseButton" type="button">ГОТОВО</button>
  </div></div>
 
@@ -608,6 +615,23 @@ const PlatformSDK=(()=>{
    try{
     ysdk=await window.YaGames.init();
     ysdk.features?.LoadingAPI?.ready?.();
+
+    if(typeof ysdk.on==="function"){
+     ysdk.on("game_api_pause",()=>{
+      if(gameStarted&&!gameEnded&&!paused&&!isAnyOverlayOpen()){
+       openPauseMenu();
+      }else{
+       clearTimeout(dropletTimer);
+       if(audio&&audio.state==="running")audio.suspend().catch(()=>{});
+      }
+     });
+     ysdk.on("game_api_resume",()=>{
+      if(soundEnabled&&audio&&audio.state==="suspended"&&!document.hidden){
+       audio.resume().then(()=>updateNatureGain()).catch(()=>{});
+      }
+     });
+    }
+
     try{
      player=await ysdk.getPlayer({scopes:false});
      const cloud=await player.getData(["best","coins","unlocked","themes","upgrades","stats"]);
@@ -808,6 +832,157 @@ function resetFrameClock(){
  lastPhysicsTime=0;
 }
 
+/* ---------- D-PAD МЕНЕДЖЕР ФОКУСА ДЛЯ SMART TV / ЯНДЕКС ТВ ---------- */
+const OVERLAY_IDS=[
+ "bonusOverlay",
+ "dailyOverlay",
+ "settingsOverlay",
+ "garageOverlay",
+ "pauseOverlay",
+ "gameOver",
+ "mainMenuOverlay"
+];
+
+function getActiveOverlay(){
+ for(let i=0;i<OVERLAY_IDS.length;i++){
+  const el=$(OVERLAY_IDS[i]);
+  if(el&&el.classList.contains("show"))return el;
+ }
+ return null;
+}
+
+const TVNav=(()=>{
+ let currentEl=null;
+
+ function isVisibleEnabled(el){
+  if(!el||el.disabled)return false;
+  if(el.getClientRects().length===0)return false;
+  const st=getComputedStyle(el);
+  return st.display!=="none"&&st.visibility!=="hidden"&&st.pointerEvents!=="none";
+ }
+
+ function getItems(container){
+  if(!container)return[];
+  const raw=container.querySelectorAll("button, .garage-card.unlocked");
+  const out=[];
+  for(let i=0;i<raw.length;i++){
+   if(isVisibleEnabled(raw[i]))out.push(raw[i]);
+  }
+  return out;
+ }
+
+ function clear(){
+  if(currentEl){
+   currentEl.classList.remove("tv-focus");
+   currentEl=null;
+  }
+  document.querySelectorAll(".tv-focus").forEach(el=>el.classList.remove("tv-focus"));
+ }
+
+ function setFocus(el){
+  clear();
+  if(!el||!isVisibleEnabled(el))return;
+  currentEl=el;
+  el.classList.add("tv-focus");
+  try{el.scrollIntoView({block:"nearest",inline:"nearest"});}catch(_){}
+ }
+
+ function focusFirst(container){
+  const items=getItems(container);
+  setFocus(items.length?items[0]:null);
+ }
+
+ function focusFirstIn(preferredContainer,fallbackContainer){
+  const items=getItems(preferredContainer);
+  if(items.length){
+   setFocus(items[0]);
+   return;
+  }
+  const fb=getItems(fallbackContainer);
+  setFocus(fb.length?fb[fb.length-1]:null);
+ }
+
+ function focusByIndex(container,idx){
+  const items=getItems(container);
+  if(!items.length){clear();return;}
+  const safeIdx=clamp(idx,0,items.length-1);
+  setFocus(items[safeIdx]);
+ }
+
+ function move(dir){
+  const ov=getActiveOverlay();
+  if(!ov)return;
+  const items=getItems(ov);
+  if(!items.length){clear();return;}
+
+  let idx=items.indexOf(currentEl);
+  if(idx<0){
+   setFocus(items[0]);
+   return;
+  }
+
+  const curRect=items[idx].getBoundingClientRect();
+  const cx=curRect.left+curRect.width/2;
+  const cy=curRect.top+curRect.height/2;
+
+  let bestEl=null;
+  let bestScore=Infinity;
+
+  for(let i=0;i<items.length;i++){
+   if(i===idx)continue;
+   const r=items[i].getBoundingClientRect();
+   const tx=r.left+r.width/2;
+   const ty=r.top+r.height/2;
+   const dx=tx-cx;
+   const dy=ty-cy;
+
+   if(dir==="left"||dir==="right"){
+    /* Сначала ищем соседа на той же горизонтальной линии */
+    if(Math.abs(dy)<=26&&((dir==="right"&&dx>4)||(dir==="left"&&dx<-4))){
+     const s=Math.abs(dx)+Math.abs(dy)*2;
+     if(s<bestScore){bestScore=s;bestEl=items[i];}
+    }
+   }else{
+    /* Для вверх/вниз ищем ближайший элемент строго ниже или выше */
+    if((dir==="down"&&dy>10)||(dir==="up"&&dy<-10)){
+     const s=Math.abs(dy)+Math.abs(dx)*1.45;
+     if(s<bestScore){bestScore=s;bestEl=items[i];}
+    }
+   }
+  }
+
+  /* Циклический переход, если дошли до края списка/сетки */
+  if(!bestEl){
+   if(dir==="right"||dir==="down"){
+    bestEl=items[(idx+1)%items.length];
+   }else{
+    bestEl=items[(idx-1+items.length)%items.length];
+   }
+  }
+
+  setFocus(bestEl);
+ }
+
+ function trigger(){
+  const ov=getActiveOverlay();
+  if(!ov)return;
+  if(!currentEl||!isVisibleEnabled(currentEl)||!ov.contains(currentEl)){
+   focusFirst(ov);
+   return;
+  }
+  const el=currentEl;
+  try{el.blur();}catch(_){}
+  el.click();
+ }
+
+ return {clear,setFocus,focusFirst,focusFirstIn,focusByIndex,getItems,move,trigger,get current(){return currentEl;}};
+})();
+
+/* При касании пальцем или мышью убираем ТВ-рамку фокуса */
+window.addEventListener("pointerdown",e=>{
+ if(e.pointerType==="touch"||e.pointerType==="mouse")TVNav.clear();
+},{passive:true});
+
 /* ---------- СОХРАНЕНИЕ И ВОССТАНОВЛЕНИЕ НЕЗАВЕРШЁННОЙ ПАРТИИ ---------- */
 function readSavedRun(){
  const data=read(STORAGE.run,null);
@@ -998,7 +1173,11 @@ function claimMission(id){
  persistAllNow();
  updateUI(true);
  renderMissionChips();
- if($("garageOverlay").classList.contains("show"))renderGarageTab("missions");
+ if($("garageOverlay").classList.contains("show")){
+  const hadTvFocus=Boolean(TVNav.current);
+  renderGarageTab("missions");
+  if(hadTvFocus)TVNav.focusFirstIn($("garageContent"),$("garageOverlay"));
+ }
 
  floating(width/2,height*.45,"+"+stage.reward+" 🪙","#ffd35d");
  playReward();
@@ -1319,7 +1498,6 @@ function updateNatureGain(){
  const active=soundEnabled&&natureEnabled&&!document.hidden;
  const t=audio.currentTime;
  natureGain.gain.cancelScheduledValues(t);
- /* Громкость прибоя увеличена в 2.5 раза (0.055 -> 0.14) */
  natureGain.gain.setTargetAtTime(active?.14:0,t,.35);
  if(active)scheduleWaterDroplet();
  else clearTimeout(dropletTimer);
@@ -1352,7 +1530,6 @@ function initAudio(){
   comp.connect(audio.destination);
   audioOut=master;
 
-  /* Тёплый морской прибой (lowpass <= 225 Гц без шипения) */
   natureGain=audio.createGain();
   natureGain.gain.value=0;
   natureGain.connect(audio.destination);
@@ -1454,7 +1631,6 @@ function playImpact(speed){
  synthPulse(135+power*35,48,.055,.028+.095*power,0,"sine",.004);
 }
 
-/* 11 уникальных звуков слияния: ярче и разборчивее на ~20% поверх прибоя */
 function playMerge(level){
  switch(level){
   case 0:
@@ -1573,7 +1749,7 @@ function spawnInitial(){
 
  $("hint").style.display="block";
  $("hint").style.opacity=".76";
- $("hint").textContent="ВОДИ ПАЛЬЦЕМ ИЛИ СТРЕЛКАМИ • ПРОБЕЛ — СБРОС";
+ $("hint").textContent="ВОДИ ПАЛЬЦЕМ ИЛИ СТРЕЛКАМИ • ENTER / ПРОБЕЛ — СБРОС";
 
  unlocked.add(currentLevel);
  persistDeferred();
@@ -1674,40 +1850,80 @@ canvas.addEventListener("pointerup",e=>{
 
 canvas.addEventListener("contextmenu",e=>e.preventDefault());
 
-/* Клавиатурное управление для ПК-игроков (ArrowLeft/Right/A/D + Space/ArrowDown/S) */
 function isAnyOverlayOpen(){
- return $("mainMenuOverlay").classList.contains("show")||
-  $("pauseOverlay").classList.contains("show")||
-  $("settingsOverlay").classList.contains("show")||
-  $("gameOver").classList.contains("show")||
-  $("bonusOverlay").classList.contains("show")||
-  $("dailyOverlay").classList.contains("show")||
-  $("garageOverlay").classList.contains("show");
+ return Boolean(getActiveOverlay());
 }
 
+function handleBackAction(){
+ if($("bonusOverlay").classList.contains("show")){closeBonus();return true;}
+ if($("dailyOverlay").classList.contains("show")){closeDaily();return true;}
+ if($("settingsOverlay").classList.contains("show")){closeSettings();return true;}
+ if($("garageOverlay").classList.contains("show")){closeGarage();return true;}
+ if($("pauseOverlay").classList.contains("show")){resumeFromPause();return true;}
+ if($("gameOver").classList.contains("show")){
+  gameStarted=false;clearRunState();openMainMenu();return true;
+ }
+ if($("mainMenuOverlay").classList.contains("show"))return true;
+ if(gameStarted&&!gameEnded&&!paused){
+  openPauseMenu();
+  return true;
+ }
+ return false;
+}
+
+function isBackKey(e){
+ return e.key==="Escape"||e.key==="Backspace"||e.key==="BrowserBack"||
+  e.key==="GoBack"||e.key==="XF86Back"||
+  e.keyCode===27||e.keyCode===8||e.keyCode===461||e.keyCode===10009;
+}
+
+/* Клавиатурное и D-pad управление (Smart TV / Яндекс ТВ / ПК) */
 window.addEventListener("keydown",e=>{
- if(e.code==="ArrowLeft"||e.code==="KeyA"){
-  if(gameStarted&&!paused&&!isAnyOverlayOpen())e.preventDefault();
+ if(isBackKey(e)){
+  if(handleBackAction())e.preventDefault();
+  return;
+ }
+
+ const activeOv=getActiveOverlay();
+ if(activeOv){
+  if(e.key==="ArrowUp"||e.key==="Up"||e.keyCode===38){
+   e.preventDefault();
+   TVNav.move("up");
+  }else if(e.key==="ArrowDown"||e.key==="Down"||e.keyCode===40){
+   e.preventDefault();
+   TVNav.move("down");
+  }else if(e.key==="ArrowLeft"||e.key==="Left"||e.keyCode===37){
+   e.preventDefault();
+   TVNav.move("left");
+  }else if(e.key==="ArrowRight"||e.key==="Right"||e.keyCode===39){
+   e.preventDefault();
+   TVNav.move("right");
+  }else if(e.key==="Enter"||e.code==="NumpadEnter"||e.keyCode===13){
+   e.preventDefault();
+   if(!e.repeat){initAudio();TVNav.trigger();}
+  }
+  return;
+ }
+
+ /* Активный заезд */
+ if(e.code==="ArrowLeft"||e.key==="ArrowLeft"||e.key==="Left"||e.code==="KeyA"||e.keyCode===37){
+  if(gameStarted&&!paused)e.preventDefault();
   keys.left=true;
- }else if(e.code==="ArrowRight"||e.code==="KeyD"){
-  if(gameStarted&&!paused&&!isAnyOverlayOpen())e.preventDefault();
+ }else if(e.code==="ArrowRight"||e.key==="ArrowRight"||e.key==="Right"||e.code==="KeyD"||e.keyCode===39){
+  if(gameStarted&&!paused)e.preventDefault();
   keys.right=true;
- }else if(e.code==="Space"||e.code==="ArrowDown"||e.code==="KeyS"){
-  if(!gameStarted||gameEnded||paused||isAnyOverlayOpen())return;
+ }else if(e.code==="Space"||e.code==="ArrowDown"||e.key==="ArrowDown"||e.key==="Down"||e.code==="KeyS"||e.key==="Enter"||e.code==="NumpadEnter"||e.keyCode===13||e.keyCode===40){
+  if(!gameStarted||gameEnded||paused)return;
   e.preventDefault();
   if(e.repeat)return;
   initAudio();
   drop();
- }else if(e.code==="Escape"){
-  if(gameStarted&&!gameEnded&&!paused&&!isAnyOverlayOpen()){
-   openPauseMenu();
-  }
  }
 });
 
 window.addEventListener("keyup",e=>{
- if(e.code==="ArrowLeft"||e.code==="KeyA")keys.left=false;
- else if(e.code==="ArrowRight"||e.code==="KeyD")keys.right=false;
+ if(e.code==="ArrowLeft"||e.key==="ArrowLeft"||e.key==="Left"||e.code==="KeyA"||e.keyCode===37)keys.left=false;
+ else if(e.code==="ArrowRight"||e.key==="ArrowRight"||e.key==="Right"||e.code==="KeyD"||e.keyCode===39)keys.right=false;
 });
 
 /* ---------- ЭФФЕКТЫ (O(1) удаление без фризов) ---------- */
@@ -2061,6 +2277,7 @@ function closeAllOverlays(){
  $("bonusOverlay").classList.remove("show");
  $("dailyOverlay").classList.remove("show");
  $("garageOverlay").classList.remove("show");
+ TVNav.clear();
 }
 
 function openMainMenu(){
@@ -2085,6 +2302,7 @@ function openMainMenu(){
 
  $("mainMenuOverlay").classList.add("show");
  updateUI(true);
+ TVNav.focusFirst($("mainMenuOverlay"));
 }
 
 function startOrResumeFromMenu(){
@@ -2143,6 +2361,7 @@ function openPauseMenu(){
  closeAllOverlays();
  $("pauseOverlay").classList.add("show");
  updateUI();
+ TVNav.focusFirst($("pauseOverlay"));
 }
 
 function resumeFromPause(){
@@ -2157,13 +2376,17 @@ function openSettings(fromOverlay){
  closeAllOverlays();
  renderSettings();
  $("settingsOverlay").classList.add("show");
+ TVNav.focusFirst($("settingsOverlay"));
 }
 
 function closeSettings(){
  $("settingsOverlay").classList.remove("show");
+ TVNav.clear();
  if(returnOverlay==="main")openMainMenu();
- else if(returnOverlay==="pause")$("pauseOverlay").classList.add("show");
- else{
+ else if(returnOverlay==="pause"){
+  $("pauseOverlay").classList.add("show");
+  TVNav.focusFirst($("pauseOverlay"));
+ }else{
   paused=false;
   resetFrameClock();
   PlatformSDK.gameplayStart();
@@ -2196,10 +2419,15 @@ function renderSettings(){
   b.className="fps-btn"+(targetFps===opt.value?" active":"");
   b.textContent=opt.label;
   b.addEventListener("click",()=>{
+   const hadTv=Boolean(TVNav.current);
    targetFps=opt.value;
    save(STORAGE.fps,targetFps);
    resetFrameClock();
    renderSettings();
+   if(hadTv){
+    const activeBtn=grid.querySelector(".fps-btn.active");
+    if(activeBtn)TVNav.setFocus(activeBtn);
+   }
    playReward();
   });
   grid.appendChild(b);
@@ -2279,6 +2507,7 @@ function endGame(){
 
  $("gameOver").classList.add("show");
  updateUI(true);
+ TVNav.focusFirst($("gameOver"));
 }
 
 $("doubleCoinsButton").addEventListener("click",()=>{
@@ -2298,6 +2527,7 @@ $("doubleCoinsButton").addEventListener("click",()=>{
   $("earnedCoins").textContent="Награда удвоена: +"+fmt(scoreReward*2)+" 🪙";
   btn.textContent="✓ НАГРАДА ПОЛУЧЕНА";
   btn.disabled=true;
+  if($("gameOver").classList.contains("show"))TVNav.focusFirst($("gameOver"));
  },(ok)=>{
   doubleCoinsPending=false;
   if(!ok&&!rewardDoubled){
@@ -2319,6 +2549,7 @@ function secondChance(){
   gameEnded=false;
   graceTimer=1.8;
   $("gameOver").classList.remove("show");
+  TVNav.clear();
   objects=objects.filter(o=>{
    if(o.level<=3){
     burst(o.x,o.y,LEVELS[o.level].color,14);
@@ -2371,10 +2602,12 @@ function openBonus(type){
  $("bonusBuyButton").disabled=coins<price;
  $("bonusNote").textContent="Цена покупки за заезд: 80 → 160 → 300 🪙. Реклама даёт +1 заряд бесплатно.";
  $("bonusOverlay").classList.add("show");
+ TVNav.focusFirst($("bonusOverlay"));
 }
 
 function closeBonus(){
  $("bonusOverlay").classList.remove("show");
+ TVNav.clear();
  bonusType=null;
 }
 
@@ -2426,7 +2659,7 @@ function activate(type){
    $("hint").textContent="НАЖМИ НА МАШИНУ, ЧТОБЫ ЭВАКУИРОВАТЬ (ИЛИ СНОВА НА КНОПКУ)";
   }else{
    $("hint").style.display=dropCount>=2?"none":"block";
-   $("hint").textContent="ВОДИ ПАЛЬЦЕМ ИЛИ СТРЕЛКАМИ • ПРОБЕЛ — СБРОС";
+   $("hint").textContent="ВОДИ ПАЛЬЦЕМ ИЛИ СТРЕЛКАМИ • ENTER / ПРОБЕЛ — СБРОС";
   }
   updateUI(true);
   return;
@@ -2501,10 +2734,12 @@ function openDaily(fromOverlay){
  btn.disabled=!canClaimDaily();
  btn.textContent=canClaimDaily()?"🎁 ЗАБРАТЬ НАГРАДУ":"✓ НАГРАДА УЖЕ ПОЛУЧЕНА СЕГОДНЯ";
  $("dailyOverlay").classList.add("show");
+ TVNav.focusFirst($("dailyOverlay"));
 }
 
 function closeDaily(){
  $("dailyOverlay").classList.remove("show");
+ TVNav.clear();
  if(returnOverlay==="main")openMainMenu();
  else{
   paused=false;
@@ -2531,7 +2766,7 @@ $("dailyClaimButton").addEventListener("click",()=>{
  floating(width/2,height*.4,"ДЕНЬ "+reward.day+": "+reward.label,"#ffd35d");
 });
 
-/* ---------- МИССИИ (БЕЗ ПЕРЕСОЗДАНИЯ DOM И БЕЗ ДУБЛЯ ЧИСЕЛ) ---------- */
+/* ---------- МИССИИ И ГАРАЖ ---------- */
 function initMissionChips(){
  const el=$("missionChips");
  el.innerHTML="";
@@ -2605,7 +2840,15 @@ function renderGarageTab(tab){
     '<div class="car-name">'+(ok?l.name:"Секретно")+'</div>'+
     '<div class="car-points">'+(ok?(i?"+"+fmt(l.points)+" очк.":"Старт"):"Собери пару")+'</div>';
    if(ok){
-    d.addEventListener("click",()=>{selectedCarInfo=i;renderGarageTab("cars");});
+    d.addEventListener("click",()=>{
+     const hadTv=Boolean(TVNav.current);
+     selectedCarInfo=i;
+     renderGarageTab("cars");
+     if(hadTv){
+      const selCard=root.querySelector(".garage-card.selected-car");
+      if(selCard)TVNav.setFocus(selCard);
+     }
+    });
    }
    grid.appendChild(d);
   });
@@ -2616,7 +2859,7 @@ function renderGarageTab(tab){
  if(tab==="upgrades"){
   const list=document.createElement("div");
   list.className="upgrade-list";
-  UPGRADES.forEach(u=>{
+  UPGRADES.forEach((u,uIdx)=>{
    const lvl=upgrades[u.id]||0;
    const isMax=lvl>=u.max;
    const price=u.basePrice+lvl*u.step;
@@ -2645,11 +2888,17 @@ function renderGarageTab(tab){
    btn.disabled=isMax||coins<price;
    btn.addEventListener("click",()=>{
     if(isMax||coins<price)return;
+    const hadTv=Boolean(TVNav.current);
     coins-=price;
     upgrades[u.id]=lvl+1;
     persistAllNow();
     updateUI(true);
     renderGarageTab("upgrades");
+    if(hadTv){
+     const btns=root.querySelectorAll("button.claim:not(:disabled)");
+     if(btns.length)TVNav.setFocus(btns[Math.min(uIdx,btns.length-1)]);
+     else TVNav.setFocus($("garageCloseButton"));
+    }
     playTune();
    });
 
@@ -2687,12 +2936,14 @@ function renderGarageTab(tab){
      coins-=t.price;
      ownedThemes.add(t.id);
     }
+    const hadTv=Boolean(TVNav.current);
     activeTheme=t.id;
     theme=t;
     persistAllNow();
     applyTheme();
     renderGarageTab("themes");
     updateUI(true);
+    if(hadTv)TVNav.focusFirstIn($("garageContent"),$("garageOverlay"));
     playReward();
    });
    d.append(sw,name,price,btn);
@@ -2754,16 +3005,20 @@ function openGarage(fromOverlay){
  renderGarageTab(garageTab);
  $("garageOverlay").classList.add("show");
  updateUI(true);
+ TVNav.focusFirst($("garageOverlay"));
 }
 
 function closeGarage(){
  $("garageOverlay").classList.remove("show");
+ TVNav.clear();
  if(returnOverlay==="main")openMainMenu();
- else if(returnOverlay==="pause")$("pauseOverlay").classList.add("show");
- else{
+ else if(returnOverlay==="pause"){
+  $("pauseOverlay").classList.add("show");
+  TVNav.focusFirst($("pauseOverlay"));
+ }else{
   paused=false;
   $("hint").style.display=dropCount>=2?"none":"block";
-  $("hint").textContent="ВОДИ ПАЛЬЦЕМ ИЛИ СТРЕЛКАМИ • ПРОБЕЛ — СБРОС";
+  $("hint").textContent="ВОДИ ПАЛЬЦЕМ ИЛИ СТРЕЛКАМИ • ENTER / ПРОБЕЛ — СБРОС";
   resetFrameClock();
   PlatformSDK.gameplayStart();
  }
@@ -2774,10 +3029,17 @@ $("headerGarageButton").addEventListener("click",()=>openGarage(null));
 $("evolutionButton").addEventListener("click",()=>openGarage(null));
 $("garageCloseButton").addEventListener("click",closeGarage);
 
-$("carsTab").addEventListener("click",()=>{garageTab="cars";renderGarageTab(garageTab);});
-$("upgradesTab").addEventListener("click",()=>{garageTab="upgrades";renderGarageTab(garageTab);});
-$("themesTab").addEventListener("click",()=>{garageTab="themes";renderGarageTab(garageTab);});
-$("missionsTab").addEventListener("click",()=>{garageTab="missions";renderGarageTab(garageTab);});
+function switchGarageTab(tab){
+ const hadTv=Boolean(TVNav.current);
+ garageTab=tab;
+ renderGarageTab(garageTab);
+ if(hadTv)TVNav.focusFirstIn($("garageContent"),$("garageOverlay"));
+}
+
+$("carsTab").addEventListener("click",()=>switchGarageTab("cars"));
+$("upgradesTab").addEventListener("click",()=>switchGarageTab("upgrades"));
+$("themesTab").addEventListener("click",()=>switchGarageTab("themes"));
+$("missionsTab").addEventListener("click",()=>switchGarageTab("missions"));
 
 /* ---------- ТЕМЫ И ОПТИМИЗИРОВАННЫЙ РЕНДЕРИНГ ---------- */
 function applyTheme(){
@@ -3107,7 +3369,6 @@ try {
 }
 </script>
 
-
 <script id="pwa-studio-runtime" data-pwa-studio="true">
 try{
  var _wl=null;
@@ -3123,7 +3384,6 @@ try{
   });
  }
 }catch(e){}
-
 
 try{
  function _studioResize(){
