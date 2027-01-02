@@ -76,19 +76,20 @@ button:disabled{opacity:.42;cursor:not-allowed}
 canvas{display:block;width:100%;height:100%;touch-action:none}
 .missions{
  position:absolute;top:6px;left:8px;right:8px;display:flex;gap:5px;justify-content:center;
- pointer-events:auto;z-index:2
+ pointer-events:none;z-index:2
 }
 .mission-chip{
  position:relative;flex:1;max-width:33.33%;min-width:0;min-height:28px;
  background:#101a29e0;border:1px solid #34465c;border-radius:9px;padding:5px 6px;
  font-size:9px;font-weight:800;color:#d6e2ef;
  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;
- display:flex;align-items:center;justify-content:center
+ display:flex;align-items:center;justify-content:center;pointer-events:none
 }
 .mission-chip.ready{
  background:linear-gradient(130deg,#25573f,#3e642e);
  border-color:#8cff9c;color:#e7ffe0;
- box-shadow:0 0 12px rgba(102,240,124,.38)
+ box-shadow:0 0 12px rgba(102,240,124,.38);
+ pointer-events:auto;cursor:pointer
 }
 .mission-chip.ready::after{
  content:"";position:absolute;top:-20%;left:-60%;width:45%;height:140%;
@@ -578,7 +579,7 @@ const I18N={
   claimed:"Получено",claim:"Забрать",inProgress:"В процессе",
   noteMissions:"Ежедневные задания сбрасываются каждые сутки.",
   claimChip:"Забрать +🪙{r}",doneChip:"✓ Готово",
-  danger:"⚠️ {s}с",sec:"с",
+  danger:"⚠️ {s}с",sec:"с",blockedDrop:"МЕСТА НЕТ!",
   unlockTitle:"ОТКРЫТА МОДЕЛЬ УР. {n}: {name}",
   exclTrophyTitle:"🏆 ЭКСКЛЮЗИВ УР. {n}: {name}!",
   exclTrophyText:"Трофей за эволюцию: +{c} 🪙! {lore}",
@@ -667,7 +668,7 @@ const I18N={
   claimed:"Claimed",claim:"Claim",inProgress:"Active",
   noteMissions:"Daily missions reset every 24 hours.",
   claimChip:"Claim +🪙{r}",doneChip:"✓ Done",
-  danger:"⚠️ {s}s",sec:"s",
+  danger:"⚠️ {s}s",sec:"s",blockedDrop:"NO SPACE!",
   unlockTitle:"UNLOCKED LV. {n}: {name}",
   exclTrophyTitle:"🏆 EXCLUSIVE LV. {n}: {name}!",
   exclTrophyText:"Evolution trophy: +{c} 🪙! {lore}",
@@ -756,7 +757,7 @@ const I18N={
   claimed:"Alındı",claim:"Al",inProgress:"Devam ediyor",
   noteMissions:"Günlük görevler her 24 saatte bir yenilenir.",
   claimChip:"Al +🪙{r}",doneChip:"✓ Tamam",
-  danger:"⚠️ {s}sn",sec:"sn",
+  danger:"⚠️ {s}sn",sec:"sn",blockedDrop:"YER YOK!",
   unlockTitle:"YENİ MODEL SV. {n}: {name}",
   exclTrophyTitle:"🏆 ÖZEL SV. {n}: {name}!",
   exclTrophyText:"Evrim kupası: +{c} 🪙! {lore}",
@@ -845,7 +846,7 @@ const I18N={
   claimed:"Listo",claim:"Reclamar",inProgress:"En curso",
   noteMissions:"Las misiones diarias se reinician cada 24 horas.",
   claimChip:"Cobrar +🪙{r}",doneChip:"✓ Listo",
-  danger:"⚠️ {s}s",sec:"s",
+  danger:"⚠️ {s}s",sec:"s",blockedDrop:"¡SIN ESPACIO!",
   unlockTitle:"DESBLOQUEADO NV. {n}: {name}",
   exclTrophyTitle:"🏆 EXCLUSIVO NV. {n}: {name}!",
   exclTrophyText:"Trofeo de evolución: +{c} 🪙! {lore}",
@@ -934,7 +935,7 @@ const I18N={
   claimed:"Recebido",claim:"Resgatar",inProgress:"Em curso",
   noteMissions:"As missões diárias reiniciam a cada 24 horas.",
   claimChip:"Pegar +🪙{r}",doneChip:"✓ Feito",
-  danger:"⚠️ {s}s",sec:"s",
+  danger:"⚠️ {s}s",sec:"s",blockedDrop:"SEM ESPAÇO!",
   unlockTitle:"DESBLOQUEADO NV. {n}: {name}",
   exclTrophyTitle:"🏆 EXCLUSIVO NV. {n}: {name}!",
   exclTrophyText:"Troféu de evolução: +{c} 🪙! {lore}",
@@ -1010,6 +1011,8 @@ const T=()=>I18N[lang]||I18N.en;
 function tFmt(str,vars){
  return String(str).replace(/\{(\w+)\}/g,(_,k)=>vars[k]!==undefined?vars[k]:"");
 }
+
+function getTodayStr(){return new Date().toISOString().slice(0,10);}
 
 /* ---------- СЮЖЕТ, МОДЕЛИ И БАЛАНС (ровно 11 уровней машин) ---------- */
 const CHAPTER_RANGES=[{min:0,max:2},{min:3,max:5},{min:6,max:7},{min:8,max:10}];
@@ -1099,6 +1102,7 @@ const area=$("gameArea");
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const fmt=n=>Math.floor(n).toLocaleString(LOCALES[lang]||"en-US");
+const safeInt=(v,fallback=0)=>{const n=Math.floor(Number(v));return Number.isFinite(n)&&n>=0?n:fallback;};
 
 function read(key,fallback){
  try{
@@ -1151,12 +1155,20 @@ const PlatformSDK=(()=>{
      player=await ysdk.getPlayer({scopes:false});
      const cloud=await player.getData(["best","coins","unlocked","themes","upgrades","stats"]);
      if(cloud){
-      if(cloud.best>best){best=cloud.best;save(STORAGE.best,best);}
-      if(cloud.coins>coins){coins=cloud.coins;save(STORAGE.coins,coins);}
-      if(Array.isArray(cloud.unlocked)){cloud.unlocked.forEach(x=>unlocked.add(x));save(STORAGE.unlocked,[...unlocked]);}
-      if(Array.isArray(cloud.themes)){cloud.themes.forEach(x=>ownedThemes.add(x));save(STORAGE.themes,[...ownedThemes]);}
-      if(cloud.upgrades){
-       for(const k of Object.keys(upgrades))upgrades[k]=Math.max(upgrades[k]||0,cloud.upgrades[k]||0);
+      if(safeInt(cloud.best)>best){best=safeInt(cloud.best);save(STORAGE.best,best);}
+      if(safeInt(cloud.coins)>coins){coins=safeInt(cloud.coins);save(STORAGE.coins,coins);}
+      if(Array.isArray(cloud.unlocked)){
+       cloud.unlocked.forEach(x=>{const n=safeInt(x,-1);if(n>=0&&n<=10)unlocked.add(n);});
+       save(STORAGE.unlocked,[...unlocked]);
+      }
+      if(Array.isArray(cloud.themes)){
+       cloud.themes.forEach(x=>{if(typeof x==="string")ownedThemes.add(x);});
+       save(STORAGE.themes,[...ownedThemes]);
+      }
+      if(cloud.upgrades&&typeof cloud.upgrades==="object"){
+       UPGRADES.forEach(u=>{
+        upgrades[u.id]=clamp(Math.max(upgrades[u.id]||0,safeInt(cloud.upgrades[u.id],0)),0,u.max);
+       });
        save(STORAGE.upgrades,upgrades);
       }
       updateUI(true);
@@ -1175,12 +1187,15 @@ const PlatformSDK=(()=>{
   }catch(_){}
  }
 
- function submitScore(bestScore){
+ async function submitScore(bestScore){
   if(!ysdk||typeof ysdk.getLeaderboards!=="function")return;
   try{
-   ysdk.getLeaderboards().then(lb=>{
-    lb?.setLeaderboardScore?.("main",Math.floor(bestScore));
-   }).catch(()=>{});
+   if(typeof ysdk.isAvailableMethod==="function"){
+    const avail=await ysdk.isAvailableMethod("leaderboards.setScore").catch(()=>false);
+    if(!avail)return;
+   }
+   const lb=await ysdk.getLeaderboards();
+   await lb?.setLeaderboardScore?.("main",Math.floor(bestScore));
   }catch(_){}
  }
 
@@ -1214,21 +1229,25 @@ const PlatformSDK=(()=>{
    adActive=false;
    paused=wasPaused;
    resumeAudioAfterAd();
-   if(!paused)gameplayStart();
    resetFrameClock();
    if(rewarded&&typeof onReward==="function")onReward();
    if(typeof onClose==="function")onClose(rewarded);
+   if(!paused&&gameStarted&&!gameEnded)gameplayStart();
   };
 
   if(ysdk?.adv?.showRewardedVideo){
    let gotReward=false;
-   ysdk.adv.showRewardedVideo({
-    callbacks:{
-     onRewarded:()=>{gotReward=true},
-     onClose:()=>finish(gotReward),
-     onError:()=>finish(false)
-    }
-   });
+   try{
+    ysdk.adv.showRewardedVideo({
+     callbacks:{
+      onRewarded:()=>{gotReward=true},
+      onClose:()=>finish(gotReward),
+      onError:()=>finish(false)
+     }
+    });
+   }catch(_){
+    finish(false);
+   }
   }else{
    setTimeout(()=>finish(true),1200);
   }
@@ -1246,25 +1265,24 @@ const PlatformSDK=(()=>{
     keys.left=false;keys.right=false;isCanvasPointerActive=false;
     gameplayStop();
     pauseAudioForAd();
-    ysdk.adv.showFullscreenAdv({
-     callbacks:{
-      onClose:()=>{
-       adActive=false;
-       paused=wasPaused;
-       resumeAudioAfterAd();
-       if(!paused)gameplayStart();
-       resetFrameClock();
-       resolve();
-      },
-      onError:()=>{
-       adActive=false;
-       paused=wasPaused;
-       resumeAudioAfterAd();
-       resetFrameClock();
-       resolve();
+    const done=()=>{
+     adActive=false;
+     paused=wasPaused;
+     resumeAudioAfterAd();
+     if(!paused&&gameStarted&&!gameEnded)gameplayStart();
+     resetFrameClock();
+     resolve();
+    };
+    try{
+     ysdk.adv.showFullscreenAdv({
+      callbacks:{
+       onClose:done,
+       onError:done
       }
-     }
-    });
+     });
+    }catch(_){
+     done();
+    }
    });
   }
   return Promise.resolve();
@@ -1288,27 +1306,53 @@ let overflowY=0;
 
 let objects=[],particles=[],rings=[],texts=[];
 let score=0;
-let best=Math.max(0,Number(read(STORAGE.best,0))||0);
-let coins=Math.max(0,Number(read(STORAGE.coins,0))||0);
+let best=safeInt(read(STORAGE.best,0),0);
+let coins=safeInt(read(STORAGE.coins,0),0);
 
-let unlocked=new Set(Array.isArray(read(STORAGE.unlocked,[0]))?read(STORAGE.unlocked,[0]):[0]);
+const rawUnlocked=read(STORAGE.unlocked,[0]);
+let unlocked=new Set(
+ Array.isArray(rawUnlocked)
+  ?rawUnlocked.map(x=>safeInt(x,-1)).filter(x=>x>=0&&x<=10)
+  :[0]
+);
 unlocked.add(0);
 
-let charges=Object.assign({tow:1,shake:1,tune:1},read(STORAGE.charges,{}));
+const rawCharges=read(STORAGE.charges,{});
+let charges={
+ tow:safeInt(rawCharges?.tow,1),
+ shake:safeInt(rawCharges?.shake,1),
+ tune:safeInt(rawCharges?.tune,1)
+};
 let adUses={tow:0,shake:0,tune:0};
 
-let ownedThemes=new Set(Array.isArray(read(STORAGE.themes,["neon"]))?read(STORAGE.themes,["neon"]):["neon"]);
+const rawThemes=read(STORAGE.themes,["neon"]);
+let ownedThemes=new Set(Array.isArray(rawThemes)?rawThemes.filter(x=>typeof x==="string"):["neon"]);
 ownedThemes.add("neon");
 
 let activeTheme=read(STORAGE.theme,"neon");
+if(!ownedThemes.has(activeTheme))activeTheme="neon";
 let theme=THEMES.find(t=>t.id===activeTheme)||THEMES[0];
 
-let upgrades=Object.assign({magnet:0,buffer:0,combo:0,start:0,engineer:0},read(STORAGE.upgrades,{}));
-let stats=Object.assign({games:0,mergesTotal:0,carMerges:Array(11).fill(0)},read(STORAGE.stats,{}));
-if(!Array.isArray(stats.carMerges)||stats.carMerges.length<11)stats.carMerges=Array(11).fill(0);
+const rawUpgrades=read(STORAGE.upgrades,{});
+let upgrades={};
+UPGRADES.forEach(u=>{
+ upgrades[u.id]=clamp(safeInt(rawUpgrades?.[u.id],0),0,u.max);
+});
 
-const today=new Date().toISOString().slice(0,10);
-let dailyState=Object.assign({streak:0,lastClaim:""},read(STORAGE.daily,{}));
+const rawStats=read(STORAGE.stats,{});
+let stats={
+ games:safeInt(rawStats?.games,0),
+ mergesTotal:safeInt(rawStats?.mergesTotal,0),
+ carMerges:Array.isArray(rawStats?.carMerges)
+  ?Array.from({length:11},(_,i)=>safeInt(rawStats.carMerges[i],0))
+  :Array(11).fill(0)
+};
+
+const rawDaily=read(STORAGE.daily,{});
+let dailyState={
+ streak:safeInt(rawDaily?.streak,0),
+ lastClaim:typeof rawDaily?.lastClaim==="string"?rawDaily.lastClaim:""
+};
 
 let targetFps=Number(read(STORAGE.fps,120));
 if(![0,30,60,120].includes(targetFps))targetFps=120;
@@ -1319,7 +1363,8 @@ let contactTimer=-1;
 let gameStarted=false,gameEnded=false,paused=true;
 let secondChanceUsed=false,secondChancePending=false;
 let rewardDoubled=false,doubleCoinsPending=false;
-let overflowTimer=0,graceTimer=0;
+let overflowSustainTimer=0,overflowTimer=0,graceTimer=0;
+let restartInProgress=false;
 
 let combo=0,comboTime=0,comboBest=0;
 let selectedBooster=null,bonusType=null;
@@ -1342,6 +1387,7 @@ let vibroEnabled=read(STORAGE.vibro,true)!==false;
 let audio=null,audioOut=null,natureGain=null,pinkBuffer=null;
 let dropletTimer=null,lastImpactTime=0;
 const particlesMax=120;
+const OVERFLOW_CONFIRM_DELAY=0.4;
 
 function resetFrameClock(){
  lastFrameTime=0;
@@ -1647,7 +1693,7 @@ window.addEventListener("pointerdown",e=>{
 function readSavedRun(){
  const data=read(STORAGE.run,null);
  if(!data||typeof data!=="object"||!Array.isArray(data.items))return null;
- if((Number(data.score)||0)<=0&&data.items.length===0)return null;
+ if(safeInt(data.score,0)<=0&&data.items.length===0)return null;
  return data;
 }
 
@@ -1662,12 +1708,12 @@ function saveRunState(){
  const items=[];
  for(let i=0;i<objects.length;i++){
   const o=objects[i];
-  if(!o.alive)continue;
+  if(!o.alive||!Number.isFinite(o.x)||!Number.isFinite(o.y))continue;
   items.push({
    level:o.level,
    nx:Number(clamp((o.x-cup.left)/cupW,0,1).toFixed(4)),
    ny:Number(clamp((o.y-cup.top)/cupH,0,1).toFixed(4)),
-   rot:Number(o.rot.toFixed(3))
+   rot:Number((Number.isFinite(o.rot)?o.rot:0).toFixed(3))
   });
  }
  if(score<=0&&items.length===0){clearRunState();return;}
@@ -1682,30 +1728,31 @@ function restoreRunState(data){
  const cupW=Math.max(1,cup.right-cup.left);
  const cupH=Math.max(1,cup.bottom-cup.top);
  objects=[];particles=[];rings=[];texts=[];
- score=Math.max(0,Math.floor(Number(data.score)||0));
- currentLevel=clamp(Math.floor(Number(data.currentLevel)||0),0,6);
- nextLevel=clamp(Math.floor(Number(data.nextLevel)||0),0,6);
- maxLevel=clamp(Math.floor(Number(data.maxLevel)||currentLevel),0,10);
+ score=safeInt(data.score,0);
+ currentLevel=clamp(safeInt(data.currentLevel,0),0,6);
+ nextLevel=clamp(safeInt(data.nextLevel,0),0,6);
+ maxLevel=clamp(safeInt(data.maxLevel,currentLevel),0,10);
+ unlocked.add(currentLevel);
  partyElapsed=Math.max(0,Number(data.partyElapsed)||0);
  secondChanceUsed=Boolean(data.secondChanceUsed);
  secondChancePending=false;
  rewardDoubled=false;doubleCoinsPending=false;scoreReward=0;
- dropCount=Math.max(0,Number(data.dropCount)||0);
+ dropCount=safeInt(data.dropCount,0);
  combo=0;comboTime=0;comboBest=0;
  selectedBooster=null;
  canDrop=true;currentDrop=null;contactTimer=-1;
- overflowTimer=0;graceTimer=.9;
+ overflowSustainTimer=0;overflowTimer=0;graceTimer=.9;
  pointerX=width/2;craneX=pointerX;previewAge=0;
 
  for(let i=0;i<data.items.length;i++){
   const it=data.items[i];
-  const lvl=clamp(Math.floor(Number(it.level)||0),0,10);
+  const lvl=clamp(safeInt(it.level,0),0,10);
   const r=LEVELS[lvl].radius;
-  const nx=clamp(Number(it.nx)??.5,0,1);
-  const ny=clamp(Number(it.ny)??.85,0,1);
+  const nx=clamp(Number.isFinite(Number(it.nx))?Number(it.nx):.5,0,1);
+  const ny=clamp(Number.isFinite(Number(it.ny))?Number(it.ny):.85,0,1);
   const x=clamp(cup.left+nx*cupW,cup.left+r,cup.right-r);
   const y=clamp(cup.top+ny*cupH,cup.top+r,cup.bottom-r);
-  const o=obj(lvl,x,y,{rot:Number(it.rot)||0});
+  const o=obj(lvl,x,y,{rot:Number.isFinite(Number(it.rot))?Number(it.rot):0});
   o.touched=true;
   o.age=1;
   objects.push(o);
@@ -1727,7 +1774,7 @@ const MISSION_REWARDS={merges:[80,160,320],combo:[100,190,360],level:[120,230,42
 
 function makeMissions(){
  return {
-  date:today,
+  date:getTodayStr(),
   items:[
    {id:"merges",stage:0,progress:0,claimed:false},
    {id:"combo",stage:0,progress:0,claimed:false},
@@ -1736,17 +1783,23 @@ function makeMissions(){
  };
 }
 
-let missions=read(STORAGE.missions,null);
-if(!missions||missions.date!==today||!Array.isArray(missions.items)){
- missions=makeMissions();
-}else{
- for(const id of ["merges","combo","level"]){
-  if(!missions.items.some(m=>m.id===id))missions.items.push({id,stage:0,progress:0,claimed:false});
+function ensureMissionsToday(){
+ const t=getTodayStr();
+ if(!missions||missions.date!==t||!Array.isArray(missions.items)){
+  missions=makeMissions();
+  save(STORAGE.missions,missions);
+ }else{
+  for(const id of ["merges","combo","level"]){
+   if(!missions.items.some(m=>m.id===id))missions.items.push({id,stage:0,progress:0,claimed:false});
+  }
  }
 }
 
+let missions=read(STORAGE.missions,null);
+ensureMissionsToday();
+
 function getMissionStage(m){
- const idx=Math.min(m.stage||0,2);
+ const idx=clamp(safeInt(m.stage,0),0,2);
  const trM=T().missions;
  return{
   goal:MISSION_GOALS[m.id][idx],
@@ -1785,6 +1838,7 @@ function persistDeferred(){
 }
 
 function updateMissions(type,value=1){
+ ensureMissionsToday();
  const m=missions.items.find(x=>x.id===type);
  if(!m||m.claimed)return;
  const stage=getMissionStage(m);
@@ -1801,6 +1855,7 @@ function updateMissions(type,value=1){
 }
 
 function claimMission(id){
+ ensureMissionsToday();
  const m=missions.items.find(x=>x.id===id);
  if(!m)return;
  const stage=getMissionStage(m);
@@ -1830,7 +1885,7 @@ function claimMission(id){
 
 /* ---------- УТИЛИТЫ И КЭШИРОВАННОЕ ОБНОВЛЕНИЕ UI ---------- */
 function getCoinMultiplier(){return 1+(upgrades.magnet||0)*0.15}
-function getOverflowLimit(){return 3.0+(upgrades.buffer||0)*0.4}
+function getOverflowLimit(){return 2.8+(upgrades.buffer||0)*0.4}
 function getComboBonus(){return 1+(upgrades.combo||0)*0.15}
 
 function getCurrentChapter(){
@@ -1844,7 +1899,7 @@ function vibrate(pattern){
  try{navigator.vibrate(pattern)}catch(_){}
 }
 
-function canClaimDaily(){return dailyState.lastClaim!==today}
+function canClaimDaily(){return dailyState.lastClaim!==getTodayStr()}
 
 const uiCache={score:-1,best:-1,coins:-1,next:-1,cur:-1,unlockedSize:-1,sound:null,daily:null,sel:undefined,charges:"",lang:""};
 function updateUI(force=false){
@@ -2407,6 +2462,7 @@ function spawnInitial(){
  dropCount=0;
 
  unlocked.add(currentLevel);
+ updateMissions("level",currentLevel+1);
  persistDeferred();
  updateHintVisibility();
  updateUI(true);
@@ -2417,6 +2473,7 @@ function spawnNext(){
  nextLevel=randLevel();
  maxLevel=Math.max(maxLevel,currentLevel);
  unlocked.add(currentLevel);
+ updateMissions("level",currentLevel+1);
  persistDeferred();
  canDrop=true;
  currentDrop=null;
@@ -2437,14 +2494,38 @@ function getAimY(level){
  return Math.max(38+r,cup.top-18);
 }
 
+/* Проверка перекрытия точки сброса с уже лежащими у красной линии шарами */
+function isSpawnBlocked(x,level){
+ const r=LEVELS[level].radius;
+ const y=getAimY(level);
+ for(let i=0;i<objects.length;i++){
+  const o=objects[i];
+  if(!o.alive)continue;
+  const settled=o.touched||o.age>=0.4;
+  if(!settled)continue;
+  if((o.y-o.r)<=overflowY){
+   const dx=x-o.x,dy=y-o.y;
+   if(Math.hypot(dx,dy)<r+o.r+2)return true;
+   if((o.y-o.r)<=cup.top&&Math.abs(dx)<(r+o.r)*0.8)return true;
+  }
+ }
+ return false;
+}
+
 function drop(){
  if(!canDrop||!gameStarted||gameEnded||paused||selectedBooster)return;
- canDrop=false;
 
  const r=LEVELS[currentLevel].radius;
  const x=clamp(pointerX,cup.left+r+3,cup.right-r-3);
  const y=getAimY(currentLevel);
 
+ if(isSpawnBlocked(x,currentLevel)){
+  shakeTime=.08;shakePower=2.5;
+  floating(x,y+r+10,T().blockedDrop,"#ff6b7d");
+  return;
+ }
+
+ canDrop=false;
  const o=obj(currentLevel,x,y,{vy:35,av:(Math.random()-.5)*.9});
  objects.push(o);
  currentDrop=o;
@@ -2494,7 +2575,7 @@ canvas.addEventListener("pointerup",e=>{
   const target=hit(e.clientX-r.left,e.clientY-r.top);
   if(target){
    remove(target);
-   charges.tow--;
+   charges.tow=Math.max(0,(charges.tow||0)-1);
    persistDeferred();
    selectedBooster=null;
    updateHintVisibility();
@@ -2687,6 +2768,7 @@ function merge(a,b){
  const level=a.level+1;
  const x=(a.x+b.x)/2;
  const y=(a.y+b.y)/2;
+ const inheritedAge=Math.max(a.age,b.age);
  a.alive=b.alive=false;
 
  registerCombo();
@@ -2733,6 +2815,8 @@ function merge(a,b){
  wakeAll();
  const n=obj(level,x,y,{vx:(a.vx+b.vx)*.12,vy:-40,scale:.58});
  n.lock=.16;
+ n.touched=true;
+ n.age=inheritedAge;
  objects.push(n);
  maxLevel=Math.max(maxLevel,level);
 
@@ -2759,7 +2843,17 @@ function remove(o){
  updateUI();
 }
 
+function sanitizeObj(o){
+ if(!Number.isFinite(o.x))o.x=(cup.left+cup.right)*.5;
+ if(!Number.isFinite(o.y))o.y=cup.top+o.r;
+ if(!Number.isFinite(o.vx))o.vx=0;
+ if(!Number.isFinite(o.vy))o.vy=0;
+ if(!Number.isFinite(o.av))o.av=0;
+ if(!Number.isFinite(o.rot))o.rot=0;
+}
+
 function resolveWalls(o,subDt){
+ sanitizeObj(o);
  if(o.sleeping)return;
  const atLeft=o.x-o.r<=cup.left+.5;
  const atRight=o.x+o.r>=cup.right-.5;
@@ -2801,24 +2895,34 @@ function resolveWalls(o,subDt){
 }
 
 function collide(a,b){
+ if(!a.alive||!b.alive)return;
  if(a.sleeping&&b.sleeping)return;
+ sanitizeObj(a);
+ sanitizeObj(b);
 
- let dx=b.x-a.x,dy=b.y-a.y;
+ const dx=b.x-a.x,dy=b.y-a.y;
  const min=a.r+b.r;
  const d2=dx*dx+dy*dy;
  if(d2>=min*min)return;
 
  markContact(a,b);
- if(Math.abs(dx)<.01)dx=(a.x<(cup.left+cup.right)*.5?.02:-.02);
 
- const d=Math.sqrt(d2)||.0001;
- const nx=dx/d,ny=dy/d;
+ let d,nx,ny;
+ if(d2<1e-6){
+  d=0.001;
+  nx=a.x<(cup.left+cup.right)*.5?1:-1;
+  ny=0;
+ }else{
+  d=Math.sqrt(d2);
+  nx=dx/d;
+  ny=dy/d;
+ }
+
  const over=min-d;
-
  const rvx=b.vx-a.vx,rvy=b.vy-a.vy;
  const vn=rvx*nx+rvy*ny;
 
- if((a.sleeping||b.sleeping)&&(Math.abs(vn)>18||over>1.2)){
+ if((a.sleeping||b.sleeping)&&(Math.abs(vn)>15||over>0.8)){
   a.sleeping=b.sleeping=false;
   a.sleepTimer=b.sleepTimer=0;
  }
@@ -2827,9 +2931,9 @@ function collide(a,b){
  const invMb=1/(b.r*b.r);
  const invMassSum=invMa+invMb;
 
- const slop=.6;
+ const slop=.35;
  if(over>slop){
-  const corr=(over-slop)*.42/invMassSum;
+  const corr=(over-slop)*.5/invMassSum;
   if(!a.sleeping){a.x-=nx*corr*invMa;a.y-=ny*corr*invMa;}
   if(!b.sleeping){b.x+=nx*corr*invMb;b.y+=ny*corr*invMb;}
  }
@@ -2859,6 +2963,11 @@ function collide(a,b){
    b.av-=(jt*invMb/b.r)*.65;
   }
  }
+
+ a.vx=clamp(a.vx,-1500,1500);
+ a.vy=clamp(a.vy,-1500,1500);
+ b.vx=clamp(b.vx,-1500,1500);
+ b.vy=clamp(b.vy,-1500,1500);
 }
 
 function physics(dt){
@@ -2870,6 +2979,7 @@ function physics(dt){
   for(let i=0;i<objects.length;i++){
    const o=objects[i];
    if(!o.alive)continue;
+   sanitizeObj(o);
    o.age+=subDt;
    o.lock=Math.max(0,o.lock-subDt);
    o.scale+=(1-o.scale)*(1-Math.exp(-12*subDt));
@@ -2896,8 +3006,12 @@ function physics(dt){
     if(!b.alive)continue;
     const dx=b.x-a.x,dy=b.y-a.y,sum=a.r+b.r;
     if(dx*dx+dy*dy<sum*sum){
-     if(a.level===b.level&&a.lock<=0&&b.lock<=0)merge(a,b);
-     else collide(a,b);
+     if(a.level===b.level&&a.lock<=0&&b.lock<=0){
+      merge(a,b);
+      if(!a.alive)break;
+     }else{
+      collide(a,b);
+     }
     }
    }
   }
@@ -2933,28 +3047,52 @@ function physics(dt){
  if(currentDrop&&!currentDrop.alive&&contactTimer<0)contactTimer=.34;
 }
 
-/* Строгая проверка переполнения стакана: любая упавшая машина (>0.6с в стакане), касающаяся или выше красной линии */
+/* Честная проверка переполнения стакана:
+   1) учитываются уже упавшие (коснувшиеся стакана/кучи или старше 0.55с) шары,
+   2) при удержании (ball.y - ball.r) < dangerLineY дольше 0.4с запускается визуальный таймер,
+   3) по истечении таймера гарантированно срабатывает Game Over. */
 function overflow(dt){
- if(graceTimer>0){graceTimer=Math.max(0,graceTimer-dt);overflowTimer=0;return;}
+ if(graceTimer>0){
+  graceTimer=Math.max(0,graceTimer-dt);
+  overflowSustainTimer=0;
+  overflowTimer=0;
+  return;
+ }
+
+ const dangerLineY=overflowY;
  let hasViolation=false;
+
  for(let i=0;i<objects.length;i++){
   const o=objects[i];
   if(!o.alive)continue;
-  const inCupEnough=o.age>=0.6;
-  const touchesOrAboveLine=(o.y-o.r)<=overflowY;
-  if(inCupEnough&&touchesOrAboveLine){
+  const settled=o.touched||o.age>=0.55;
+  const aboveLine=(o.y-o.r)<dangerLineY;
+  if(settled&&aboveLine){
    hasViolation=true;
    o.over+=dt;
   }else{
    o.over=0;
   }
  }
+
  if(hasViolation){
-  overflowTimer+=dt;
+  if(overflowTimer<=0){
+   overflowSustainTimer+=dt;
+   if(overflowSustainTimer>=OVERFLOW_CONFIRM_DELAY){
+    overflowTimer=Math.max(0.001,overflowSustainTimer-OVERFLOW_CONFIRM_DELAY);
+   }
+  }else{
+   overflowTimer+=dt;
+  }
+  if(overflowTimer>=getOverflowLimit())endGame();
  }else{
-  overflowTimer=0;
+  if(overflowTimer>0){
+   overflowTimer=Math.max(0,overflowTimer-dt*2.5);
+   if(overflowTimer===0)overflowSustainTimer=0;
+  }else{
+   overflowSustainTimer=Math.max(0,overflowSustainTimer-dt*2.5);
+  }
  }
- if(overflowTimer>=getOverflowLimit())endGame();
 }
 
 /* ---------- НАВИГАЦИЯ: ГЛАВНОЕ МЕНЮ, ПАУЗА, НАСТРОЙКИ, КОНЕЦ ИГРЫ ---------- */
@@ -3021,7 +3159,7 @@ function startNewRunImmediate(){
  clearTimeout(storyTimer);
  $("storyToast").classList.remove("show");
  objects=[];particles=[];rings=[];texts=[];
- score=0;overflowTimer=0;graceTimer=0;
+ score=0;overflowSustainTimer=0;overflowTimer=0;graceTimer=0;
  gameStarted=true;gameEnded=false;paused=false;
  secondChanceUsed=false;secondChancePending=false;
  rewardDoubled=false;doubleCoinsPending=false;
@@ -3221,6 +3359,7 @@ function endGame(){
  if(gameEnded)return;
  const tr=T();
  gameEnded=true;
+ paused=true;
  keys.left=false;keys.right=false;isCanvasPointerActive=false;
  selectedBooster=null;
  clearRunState();
@@ -3295,12 +3434,13 @@ function secondChance(){
   secondChanceUsed=true;
   secondChancePending=false;
   gameEnded=false;
+  paused=false;
   graceTimer=2.0;
   $("gameOver").classList.remove("show");
   TVNav.clear();
 
-  /* Очищаем верх стакана от всех машин, находящихся в верхней зоне (и мелких наверху) */
-  const clearLine=overflowY+115;
+  /* Очищаем верх стакана от машин в верхней зоне (адаптировано под высоту стакана) */
+  const clearLine=Math.min(overflowY+115,cup.top+(cup.bottom-cup.top)*0.48);
   let removed=0;
   objects=objects.filter(o=>{
    if((o.y-o.r)<clearLine){
@@ -3323,10 +3463,12 @@ function secondChance(){
   }
 
   wakeAll();
+  overflowSustainTimer=0;
   overflowTimer=0;
   if(!canDrop&&contactTimer<0)contactTimer=.2;
   saveRunState();
   updateHintVisibility();
+  updateUI(true);
   resetFrameClock();
   PlatformSDK.gameplayStart();
   floating(width/2,height*.45,T().secondChancePop,"#ff8ba0");
@@ -3341,9 +3483,17 @@ function secondChance(){
 $("secondChanceButton").addEventListener("click",secondChance);
 
 async function restart(){
+ if(restartInProgress)return;
+ restartInProgress=true;
  $("restartButton").disabled=true;
- await showInterstitialAd();
- $("restartButton").disabled=false;
+ $("pauseRestartButton").disabled=true;
+ try{
+  await showInterstitialAd();
+ }finally{
+  restartInProgress=false;
+  $("restartButton").disabled=false;
+  $("pauseRestartButton").disabled=false;
+ }
  clearRunState();
  startNewRunImmediate();
 }
@@ -3355,7 +3505,12 @@ $("gameOverMenuButton").addEventListener("click",()=>{gameStarted=false;clearRun
 function boosterPrice(type){return [80,160,300][Math.min(2,adUses[type]||0)]}
 
 function openBonus(type){
+ if(gameEnded)return;
  bonusType=type;
+ paused=true;
+ keys.left=false;keys.right=false;isCanvasPointerActive=false;
+ PlatformSDK.gameplayStop();
+
  const tr=T();
  const price=boosterPrice(type);
  $("bonusIcon").textContent=BOOSTER_ICONS[type];
@@ -3375,8 +3530,14 @@ function closeBonus(){
  $("bonusOverlay").classList.remove("show");
  TVNav.clear();
  bonusType=null;
- if(!gameStarted)openMainMenu();
- else updateHintVisibility();
+ if(!gameStarted){
+  openMainMenu();
+ }else if(!gameEnded){
+  paused=false;
+  updateHintVisibility();
+  resetFrameClock();
+  PlatformSDK.gameplayStart();
+ }
 }
 
 $("bonusCloseButton").addEventListener("click",closeBonus);
@@ -3387,16 +3548,18 @@ $("bonusAdButton").addEventListener("click",()=>{
  btn.disabled=true;
  btn.textContent=T().loading;
  showRewardedAd(()=>{
-  charges[type]++;
+  charges[type]=(charges[type]||0)+1;
   adUses[type]=(adUses[type]||0)+1;
   persistAllNow();
   closeBonus();
   updateUI(true);
   floating(width/2,height*.5,T().adCharge,"#ffc85b");
   playReward();
- },()=>{
-  btn.disabled=false;
-  btn.textContent=T().getAd;
+ },(ok)=>{
+  if(!ok){
+   btn.disabled=false;
+   btn.textContent=T().getAd;
+  }
  });
 });
 
@@ -3405,7 +3568,7 @@ $("bonusBuyButton").addEventListener("click",()=>{
  const p=boosterPrice(bonusType);
  if(coins<p)return;
  coins-=p;
- charges[bonusType]++;
+ charges[bonusType]=(charges[bonusType]||0)+1;
  adUses[bonusType]=(adUses[bonusType]||0)+1;
  persistAllNow();
  closeBonus();
@@ -3418,7 +3581,7 @@ function activate(type){
  if(!gameStarted||gameEnded||paused)return;
  const tr=T();
  initAudio();
- if(charges[type]<=0){openBonus(type);return;}
+ if((charges[type]||0)<=0){openBonus(type);return;}
 
  if(type==="tow"){
   selectedBooster=selectedBooster==="tow"?null:"tow";
@@ -3434,7 +3597,7 @@ function activate(type){
    o.vy-=130+Math.random()*280;
    burst(o.x,o.y,LEVELS[o.level].color,3,.5);
   }
-  charges.shake--;
+  charges.shake=Math.max(0,(charges.shake||0)-1);
   shakeTime=.22;shakePower=4.5;
   floating(width/2,height*.5,tr.shakePop,"#42e8ff");
   playShake();
@@ -3443,8 +3606,9 @@ function activate(type){
   if(currentLevel>=6){floating(width/2,70,tr.maxTune,"#ffc85b");return;}
   currentLevel++;
   maxLevel=Math.max(maxLevel,currentLevel);
-  unlocked.add(currentLevel);
-  charges.tune--;
+  unlockLevel(currentLevel);
+  updateMissions("level",currentLevel+1);
+  charges.tune=Math.max(0,(charges.tune||0)-1);
   persistDeferred();
   floating(width/2,70,tr.tunePop,"#42e8ff");
   burst(craneX,getAimY(currentLevel),LEVELS[currentLevel].color,18);
@@ -3467,7 +3631,8 @@ function getPrevDateStr(){
 
 function renderDailyContent(){
  const tr=T();
- if(dailyState.lastClaim&&dailyState.lastClaim!==today&&dailyState.lastClaim!==getPrevDateStr()){
+ const t=getTodayStr();
+ if(dailyState.lastClaim&&dailyState.lastClaim!==t&&dailyState.lastClaim!==getPrevDateStr()){
   dailyState.streak=0;
  }
  const activeDay=(dailyState.streak%7);
@@ -3526,9 +3691,9 @@ $("dailyClaimButton").addEventListener("click",e=>{
  const idx=dailyState.streak%7;
  const reward=DAILY_REWARDS[idx];
  if(reward.coins)coins+=reward.coins;
- if(reward.booster)charges[reward.booster]++;
+ if(reward.booster)charges[reward.booster]=(charges[reward.booster]||0)+1;
  dailyState.streak=(dailyState.streak+1);
- dailyState.lastClaim=today;
+ dailyState.lastClaim=getTodayStr();
  persistAllNow();
  updateUI(true);
  openDaily(returnOverlay);
@@ -3551,6 +3716,7 @@ function initMissionChips(){
 }
 
 function renderMissionChips(){
+ ensureMissionsToday();
  const tr=T();
  const el=$("missionChips");
  const chips=el.children;
@@ -3729,6 +3895,7 @@ function renderGarageTab(tab){
  }
 
  if(tab==="missions"){
+  ensureMissionsToday();
   const list=document.createElement("div");
   list.className="mission-list";
   missions.items.forEach(m=>{
@@ -3953,29 +4120,47 @@ function drawAim(){
  const x=clamp(craneX,cup.left+r+3,cup.right-r-3);
  const y=getAimY(currentLevel);
  const landY=findLandingY(x,r);
+ const blocked=isSpawnBlocked(x,currentLevel);
 
  ctx.save();
 
- const beamGrad=ctx.createLinearGradient(0,y+r,0,landY);
- beamGrad.addColorStop(0,theme.cup+"66");
- beamGrad.addColorStop(1,theme.cup+"11");
- ctx.setLineDash([5,6]);
- ctx.strokeStyle=beamGrad;
- ctx.lineWidth=1.6;
- ctx.beginPath();
- ctx.moveTo(x,y+r+2);
- ctx.lineTo(x,landY);
- ctx.stroke();
- ctx.setLineDash([]);
+ if(blocked){
+  ctx.setLineDash([5,6]);
+  ctx.strokeStyle="rgba(255,70,93,.75)";
+  ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.moveTo(x,y+r+2);
+  ctx.lineTo(x,Math.max(y+r+14,overflowY));
+  ctx.stroke();
+  ctx.setLineDash([]);
 
- ctx.strokeStyle=LEVELS[currentLevel].color+"55";
- ctx.lineWidth=1.5;
- ctx.beginPath();
- ctx.arc(x,landY,r,0,Math.PI*2);
- ctx.stroke();
+  ctx.strokeStyle="rgba(255,70,93,.85)";
+  ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.arc(x,y,r+3,0,Math.PI*2);
+  ctx.stroke();
+ }else{
+  const beamGrad=ctx.createLinearGradient(0,y+r,0,landY);
+  beamGrad.addColorStop(0,theme.cup+"66");
+  beamGrad.addColorStop(1,theme.cup+"11");
+  ctx.setLineDash([5,6]);
+  ctx.strokeStyle=beamGrad;
+  ctx.lineWidth=1.6;
+  ctx.beginPath();
+  ctx.moveTo(x,y+r+2);
+  ctx.lineTo(x,landY);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.strokeStyle=LEVELS[currentLevel].color+"55";
+  ctx.lineWidth=1.5;
+  ctx.beginPath();
+  ctx.arc(x,landY,r,0,Math.PI*2);
+  ctx.stroke();
+ }
 
  const railY=Math.max(30,y-r-8);
- ctx.strokeStyle="#6a819c";
+ ctx.strokeStyle=blocked?"#ff5e73":"#6a819c";
  ctx.lineWidth=2;
  ctx.beginPath();
  ctx.moveTo(x-12,railY);
@@ -4011,10 +4196,9 @@ function renderEffects(){
   ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
   ctx.fill();
  }
-
  if(texts.length){
-  ctx.font="900 17px system-ui,Arial";
   ctx.textAlign="center";
+   ctx.font="900 17px system-ui,Arial";
   for(let i=0;i<texts.length;i++){
    const t=texts[i];
    ctx.globalAlpha=Math.max(0,t.life/t.max);
